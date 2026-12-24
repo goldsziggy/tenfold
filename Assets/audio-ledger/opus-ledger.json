@@ -1,0 +1,142 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-24T00:06:23.363Z",
+  "generator": "scripts/build-fallback-cutouts.mjs",
+  "totalFiles": 11,
+  "totalBytes": 147773,
+  "entries": [
+    {
+      "id": "cardstock_fold",
+      "file": "public/assets/audio/cardstock_fold.ogg",
+      "kind": "sfx",
+      "codec": "libopus",
+      "sampleRateHz": 48000,
+      "channels": 1,
+      "targetLufs": -18,
+      "durationSec": 0.26,
+      "bytes": 910,
+      "sha256": "7a60f4b11babaeefe526af0453dd21832a4279c6f5fdf8089d2e6a1faf04b9e8"
+    },
+    {
+      "id": "paper_flip",
+      "file": "public/assets/audio/paper_flip.ogg",
+      "kind": "sfx",
+      "codec": "libopus",
+      "sampleRateHz": 48000,
+      "channels": 1,
+      "targetLufs": -18,
+      "durationSec": 0.16,
+      "bytes": 689,
+      "sha256": "3469c3ff65bddfc9c295193be392c7ddfc43ae472a05c82026d3c7f7fad2cdd9"
+    },
+    {
+      "id": "block_snap",
+      "file": "public/assets/audio/block_snap.ogg",
+      "kind": "sfx",
+      "codec": "libopus",
+      "sampleRateHz": 48000,
+      "channels": 1,
+      "targetLufs": -18,
+      "durationSec": 0.15,
+      "bytes": 632,
+      "sha256": "aed3deff5266f403dec598851b01047b589532d6950b3d8a0e6b15083d4e7947"
+    },
+    {
+      "id": "domino_clack",
+      "file": "public/assets/audio/domino_clack.ogg",
+      "kind": "sfx",
+      "codec": "libopus",
+      "sampleRateHz": 48000,
+      "channels": 1,
+      "targetLufs": -18,
+      "durationSec": 0.2,
+      "bytes": 766,
+      "sha256": "1af485d3e9a1fcc7e0260910c16a8e72518ef47ef2252e7e2fc50debd9d4562d"
+    },
+    {
+      "id": "split_flap_tick",
+      "file": "public/assets/audio/split_flap_tick.ogg",
+      "kind": "sfx",
+      "codec": "libopus",
+      "sampleRateHz": 48000,
+      "channels": 1,
+      "targetLufs": -18,
+      "durationSec": 0.11,
+      "bytes": 489,
+      "sha256": "e8d7a0143f0c31cbea9b5ff5a74692a0230d3d253163366fb64b70675202c055"
+    },
+    {
+      "id": "tape_zip",
+      "file": "public/assets/audio/tape_zip.ogg",
+      "kind": "sfx",
+      "codec": "libopus",
+      "sampleRateHz": 48000,
+      "channels": 1,
+      "targetLufs": -18,
+      "durationSec": 0.34,
+      "bytes": 1334,
+      "sha256": "233fb210a7ddc10be0478c0247f2b261a4962eb11a1e547fdd74bc2160c21710"
+    },
+    {
+      "id": "bullseye_chime",
+      "file": "public/assets/audio/bullseye_chime.ogg",
+      "kind": "sfx",
+      "codec": "libopus",
+      "sampleRateHz": 48000,
+      "channels": 1,
+      "targetLufs": -18,
+      "durationSec": 0.52,
+      "bytes": 1960,
+      "sha256": "baa38ae2726ba0416bfac838cca5c2835f72522f98c86f48f78fcb7eb86c5f5c"
+    },
+    {
+      "id": "exact_zero_stamp",
+      "file": "public/assets/audio/exact_zero_stamp.ogg",
+      "kind": "sfx",
+      "codec": "libopus",
+      "sampleRateHz": 48000,
+      "channels": 1,
+      "targetLufs": -18,
+      "durationSec": 0.58,
+      "bytes": 2508,
+      "sha256": "b783207016241173d7aaec2f3f86a2b3c710c8be9cba4ab5e85eddecb4c1be71"
+    },
+    {
+      "id": "gachapon_crank",
+      "file": "public/assets/audio/gachapon_crank.ogg",
+      "kind": "sfx",
+      "codec": "libopus",
+      "sampleRateHz": 48000,
+      "channels": 1,
+      "targetLufs": -18,
+      "durationSec": 0.46,
+      "bytes": 1688,
+      "sha256": "46a82547d21aa04828663bbd5687c6cab4781b9bd55900ca256f510cc772e4b1"
+    },
+    {
+      "id": "latch_lock",
+      "file": "public/assets/audio/latch_lock.ogg",
+      "kind": "sfx",
+      "codec": "libopus",
+      "sampleRateHz": 48000,
+      "channels": 1,
+      "targetLufs": -18,
+      "durationSec": 0.24,
+      "bytes": 833,
+      "sha256": "0980b7f59d82c9795eee9b662336d5b18538235e123597d66b46b89a1e0841a9"
+    },
+    {
+      "id": "zone1_marimba_loop",
+      "file": "public/assets/audio/zone1_marimba_loop.ogg",
+      "kind": "bgm_loop",
+      "codec": "libopus",
+      "sampleRateHz": 48000,
+      "channels": 2,
+      "targetLufs": -19,
+      "durationSec": 16,
+      "seamlessLoop": true,
+      "bytes": 135964,
+      "sha256": "f3ee557076951ef290de4343161dbbf059374842755426a08f2750160ef697a3"
+    }
+  ]
+}

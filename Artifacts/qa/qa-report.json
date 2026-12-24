@@ -1,0 +1,52 @@
+{
+  "status": "PASS",
+  "timestamp": "2026-12-24T00:16:07.781Z",
+  "viewport": {
+    "width": 1280,
+    "height": 800
+  },
+  "consoleErrors": [],
+  "pageErrors": [],
+  "hudBottomMidBattleChildMutations": 0,
+  "tacticalGap": {
+    "active": true,
+    "playerCol": 1,
+    "targetCol": 6,
+    "gap": 5,
+    "targetName": "Pipcub",
+    "targetStability": 5,
+    "targetArmor": 1,
+    "captureMode": "exact_zero"
+  },
+  "latchPrompt": "8 + _ = 10",
+  "latchSolvedDigit": 2,
+  "rpcQueueTargetFacts": {
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": {
+      "queued": 1,
+      "totalQueue": 1
+    }
+  },
+  "customDraftNodes": 8,
+  "themeHarmonization": {
+    "appDataTheme": "obsidian",
+    "htmlDataTheme": "obsidian",
+    "apiVisualTheme": "obsidian"
+  },
+  "frameBudget": {
+    "sampleCount": 60,
+    "avgMs": 16.67,
+    "p95Ms": 17.2,
+    "maxMs": 17.4,
+    "targetAvgMs": 16.7,
+    "withinTargetAvg": true
+  },
+  "screenshots": [
+    "Artifacts/qa/01_overworld_plaza.png",
+    "Artifacts/qa/02_battle_opten.png",
+    "Artifacts/qa/03_balance_latch.png",
+    "Artifacts/qa/04_figura_folio.png",
+    "Artifacts/qa/05_looseleaf_drafts.png"
+  ]
+}

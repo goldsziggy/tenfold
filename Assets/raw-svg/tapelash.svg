@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <clipPath id="clip-torso"><rect x="0" y="0" width="224" height="224"/></clipPath>
+    <clipPath id="clip-head"><rect x="0" y="0" width="232" height="224"/></clipPath>
+    <clipPath id="clip-wing"><rect x="0" y="0" width="224" height="232"/></clipPath>
+    <clipPath id="clip-limb"><rect x="0" y="0" width="176" height="232"/></clipPath>
+    <clipPath id="clip-eyelet"><rect x="0" y="0" width="48" height="48"/></clipPath>
+    <pattern id="riso-hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#1B1B1B" stroke-opacity="0.11" stroke-width="1.5"/>
+    </pattern>
+  </defs>
+  <g id="base_torso" transform="translate(16, 16)" clip-path="url(#clip-torso)" stroke-linejoin="round" stroke-linecap="round">
+    
+        <!-- Yellow Steel Carpenter-Tape Casing Chameleon Body -->
+        <path d="M 48 164 C 46 92, 110 72, 162 106 L 166 168 L 54 168 Z" fill="#E5A93C" stroke="#1B1B1B" stroke-width="3.2"/>
+        <!-- Steel ruler graduation ticks along curved back -->
+        <path d="M 56 140 C 64 98, 114 82, 156 108" fill="none" stroke="#1B1B1B" stroke-width="2"/>
+        <line x1="84" y1="95" x2="88" y2="112" stroke="#1B1B1B" stroke-width="2.2"/>
+        <line x1="106" y1="90" x2="108" y2="108" stroke="#1B1B1B" stroke-width="2.2"/>
+        <line x1="128" y1="94" x2="126" y2="112" stroke="#1B1B1B" stroke-width="2.2"/>
+        <text x="96" y="118" dy="0.35em" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="13" fill="#1B1B1B" text-anchor="middle" >2</text>
+        <text x="118" y="118" dy="0.35em" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="13" fill="#1B1B1B" text-anchor="middle" >3</text>
+        <!-- Circular carpenter-tape center casing & black clip -->
+        <circle cx="110" cy="134" r="30" fill="#F6CF75" stroke="#1B1B1B" stroke-width="2.8"/>
+        <rect x="98" y="114" width="24" height="38" rx="6" fill="#1B1B1B"/>
+        <circle cx="110" cy="134" r="7" fill="#E5A93C"/>
+        <!-- Back chameleon foot -->
+        <path d="M 64 168 L 58 206 L 86 208 L 86 168 Z" fill="#B87C1E" stroke="#1B1B1B" stroke-width="2.8"/>
+      
+  </g>
+  <g id="head_dial" transform="translate(264, 16)" clip-path="url(#clip-head)" stroke-linejoin="round" stroke-linecap="round">
+    
+        <!-- Chameleon Head + Uncoiling 1-5 Inch Yellow Steel Tape Tongue! -->
+        <polygon points="36,138 56,74 118,104 104,150 42,150" fill="#E5A93C" stroke="#1B1B1B" stroke-width="3.2"/>
+        <polygon points="56,74 96,94 64,114" fill="#F6CF75" stroke="#1B1B1B" stroke-width="2.4"/>
+        <!-- Iconic Turret Chameleon Eye -->
+        <circle cx="82" cy="112" r="18" fill="#F6CF75" stroke="#1B1B1B" stroke-width="2.8"/>
+        <circle cx="84" cy="112" r="10" fill="#FFFDF6" stroke="#1B1B1B" stroke-width="2.4"/>
+        <circle cx="86" cy="112" r="5" fill="#1B1B1B"/>
+        <!-- Uncoiling Steel Tape Tongue (1..5 numbered!) -->
+        <rect x="98" y="128" width="114" height="22" rx="2" fill="#F6CF75" stroke="#1B1B1B" stroke-width="2.8"/>
+        <!-- Hook tip at end of carpenter tape -->
+        <polygon points="212,126 222,126 222,158 212,158" fill="#DCD8CE" stroke="#1B1B1B" stroke-width="2.6"/>
+        
+          <line x1="116" y1="128" x2="116" y2="136" stroke="#1B1B1B" stroke-width="2"/>
+          <text x="109" y="141" dy="0.35em" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="11" fill="#1B1B1B" text-anchor="middle" >1</text>
+        
+          <line x1="136" y1="128" x2="136" y2="136" stroke="#1B1B1B" stroke-width="2"/>
+          <text x="129" y="141" dy="0.35em" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="11" fill="#1B1B1B" text-anchor="middle" >2</text>
+        
+          <line x1="156" y1="128" x2="156" y2="136" stroke="#1B1B1B" stroke-width="2"/>
+          <text x="149" y="141" dy="0.35em" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="11" fill="#1B1B1B" text-anchor="middle" >3</text>
+        
+          <line x1="176" y1="128" x2="176" y2="136" stroke="#1B1B1B" stroke-width="2"/>
+          <text x="169" y="141" dy="0.35em" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="11" fill="#1B1B1B" text-anchor="middle" >4</text>
+        
+          <line x1="196" y1="128" x2="196" y2="136" stroke="#1B1B1B" stroke-width="2"/>
+          <text x="189" y="141" dy="0.35em" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="11" fill="#1B1B1B" text-anchor="middle" >5</text>
+        
+      
+  </g>
+  <g id="wing_flap" transform="translate(16, 264)" clip-path="url(#clip-wing)" stroke-linejoin="round" stroke-linecap="round">
+    
+        <!-- Coiled Yellow Steel Tape Spiral Tail -->
+        <circle cx="112" cy="126" r="48" fill="#E5A93C" stroke="#1B1B1B" stroke-width="3.2"/>
+        <circle cx="112" cy="126" r="32" fill="#F6CF75" stroke="#1B1B1B" stroke-width="2.8"/>
+        <circle cx="112" cy="126" r="16" fill="#E5A93C" stroke="#1B1B1B" stroke-width="2.6"/>
+        <circle cx="112" cy="126" r="5" fill="#1B1B1B"/>
+        <!-- Ruler ticks around spiral -->
+        <line x1="112" y1="78" x2="112" y2="88" stroke="#1B1B1B" stroke-width="2.2"/>
+        <line x1="150" y1="100" x2="142" y2="106" stroke="#1B1B1B" stroke-width="2.2"/>
+        <line x1="74" y1="100" x2="82" y2="106" stroke="#1B1B1B" stroke-width="2.2"/>
+        <line x1="112" y1="164" x2="112" y2="174" stroke="#1B1B1B" stroke-width="2.2"/>
+      
+  </g>
+  <g id="fore_limb" transform="translate(264, 264)" clip-path="url(#clip-limb)" stroke-linejoin="round" stroke-linecap="round">
+    
+        <!-- Grasping chameleon front limb -->
+        <path d="M 38 22 L 66 24 L 78 68 L 92 78 L 50 82 L 44 66 Z" fill="#E5A93C" stroke="#1B1B1B" stroke-width="3"/>
+      
+  </g>
+  <g id="brass_eyelet" transform="translate(452, 264)" clip-path="url(#clip-eyelet)" stroke-linejoin="round" stroke-linecap="round">
+    
+    <circle cx="24" cy="24" r="14" fill="#E5A93C" stroke="#1B1B1B" stroke-width="2.6"/>
+    <circle cx="24" cy="24" r="10.2" fill="#F6CF75" stroke="#B87C1E" stroke-width="1.5"/>
+    <path d="M 16 18 A 10 10 0 0 1 30 16" fill="none" stroke="#FFFDF6" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="24" cy="24" r="5.2" fill="#1B1B1B"/>
+    <circle cx="24" cy="24" r="2.2" fill="#FAF7F0"/>
+  
+  </g>
+</svg>

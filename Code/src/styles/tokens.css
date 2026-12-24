@@ -1,0 +1,128 @@
+:root {
+  /* Locked Bauhaus Pop-Up x OP-TEN Design Tokens */
+  --tf-console-putty: #F0F1F4;
+  --tf-console-bezel: #DCD8CE;
+  --tf-console-seam: #B8B5AC;
+  --tf-rail-groove: #2B2E34;
+  --tf-binder-ivory: #FAF7F0;
+  --tf-mat-viridian: #1B4D3E;
+  --tf-kraft-cardboard: #C89F72;
+  --tf-beechwood: #E3C598;
+  --tf-ink-carbon: #1B1B1B;
+  --tf-signal-orange: #FF5A1F;
+  --tf-cobalt-arc: #2563EB;
+  --tf-mustard-ten: #E5A93C;
+  --tf-scarlet-fold: #D14124;
+
+  /* Outer Desk-Mat Perimeter (Harmonizable via ?visualTheme=) */
+  --tf-desk-perimeter: #143A2F;
+  --tf-desk-grid-line: rgba(250, 247, 240, 0.14);
+
+  /* Proportional Integer Block Ramp (1..10, width = N * 24px) */
+  --tf-block-unit: 24px;
+  --tf-block-1: #F3E5AB;
+  --tf-block-2: #E87D4B;
+  --tf-block-3: #6CC08A;
+  --tf-block-4: #4A8FE2;
+  --tf-block-5: #F2C94C;
+  --tf-block-6: #2D936C;
+  --tf-block-7: #3B4CCA;
+  --tf-block-8: #9B51E0;
+  --tf-block-9: #D14124;
+  --tf-block-10: #E5A93C;
+
+  /* Typography — Zero External CDN Fonts, Crisp Technical System Stacks */
+  --tf-font-sans: "DIN Alternate", "Bahnschrift", "Helvetica Neue", "Segoe UI", system-ui, sans-serif;
+  --tf-font-mono: "JetBrains Mono", "Cascadia Mono", "SFMono-Regular", "Consolas", ui-monospace, monospace;
+
+  /* Elevation — Crisp Graphic Shadows, Zero Heavy Blur */
+  --tf-border-ink: 2px solid var(--tf-ink-carbon);
+  --tf-shadow-hard: 3px 3px 0px rgba(27, 27, 27, 0.28);
+  --tf-shadow-card: 0 4px 0 rgba(27, 27, 27, 0.18);
+  --tf-radius-chassis: 12px;
+  --tf-radius-key: 6px;
+}
+
+/* XploreOS 4-Theme Outer Desk-Mat Perimeter Harmonization */
+[data-theme="obsidian"] {
+  --tf-desk-perimeter: #0E1117;
+  --tf-desk-grid-line: rgba(240, 241, 244, 0.08);
+}
+
+[data-theme="toybox"] {
+  --tf-desk-perimeter: #EEF6FF;
+  --tf-desk-grid-line: rgba(37, 99, 235, 0.12);
+}
+
+[data-theme="fieldcraft"] {
+  --tf-desk-perimeter: #E8E2D5;
+  --tf-desk-grid-line: rgba(27, 77, 62, 0.14);
+}
+
+[data-theme="maker"] {
+  --tf-desk-perimeter: #D8DCE3;
+  --tf-desk-grid-line: rgba(27, 27, 27, 0.10);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--tf-desk-perimeter);
+  background-image:
+    linear-gradient(to right, var(--tf-desk-grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--tf-desk-grid-line) 1px, transparent 1px);
+  background-size: 32px 32px;
+  color: var(--tf-ink-carbon);
+  font-family: var(--tf-font-sans);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+.tf-shell {
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+}
+
+.tf-stage-frame {
+  position: relative;
+  width: min(1280px, calc(100vw - 16px));
+  height: min(800px, calc(100vh - 16px));
+  aspect-ratio: 16 / 10;
+  background: var(--tf-mat-viridian);
+  border: var(--tf-border-ink);
+  border-radius: 10px;
+  box-shadow: 0 10px 0 rgba(27, 27, 27, 0.35);
+  overflow: hidden;
+}
+
+#diorama-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: auto;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+button:focus-visible,
+[tabindex]:focus-visible {
+  outline: 3px solid var(--tf-signal-orange);
+  outline-offset: 2px;
+}

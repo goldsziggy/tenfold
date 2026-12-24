@@ -1,0 +1,27 @@
+{
+  "name": "tenfold",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "TENFOLD — The Pop-Up Math Construct Adventure (Standalone Vite + TypeScript + Hinged 2D Papercraft Runtime + OP-TEN HUD)",
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 4174",
+    "test": "vitest run",
+    "build:assets": "node scripts/build-fallback-cutouts.mjs && node scripts/fetch-bake-open-assets.mjs",
+    "build:zip": "pnpm run build && node scripts/package-zip.mjs",
+    "test:e2e": "node tests/e2e/verify-tenfold.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "archiver": "^7.0.1",
+    "fake-indexeddb": "^6.0.0",
+    "playwright-core": "^1.50.0",
+    "sharp": "^0.33.5",
+    "typescript": "^5.7.3",
+    "vite": "^6.0.11",
+    "vitest": "^3.0.5"
+  }
+}

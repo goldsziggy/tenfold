@@ -1,0 +1,23 @@
+{
+  "id": "tenfold",
+  "name": "TENFOLD: The Pop-Up Math Construct Adventure",
+  "version": "1.0.0",
+  "mediaType": "xplore-module",
+  "category": "educational-tactics-rpg",
+  "entry": "./index.html",
+  "frontCoverUrl": "./assets/cover_2x3.webp",
+  "manualUrl": "./manual.json",
+  "standalone": true,
+  "offlineCapable": true,
+  "description": "Unfold a Bauhaus pop-up math diorama on a sunlit drafting mat. Snap, slice, and split proportional integer blocks on the OP-TEN console, measure spatial gaps, parry with Make-10 Balance Latches, and fold-capture 150 mathematical toy constructs into your 3-ring Figura Folio.",
+  "controlsMap": {
+    "move": ["WASD", "Arrow Keys"],
+    "interact": ["SPACE", "ENTER"],
+    "blocks": ["0-9"],
+    "operations": ["+ (Snap)", "- (Slice)", "S (Split)", "F (Fuse-10)", "X (Array)"],
+    "fire": ["ENTER"],
+    "folio": ["TAB", "ESC"]
+  },
+  "hostEvents": ["tenfold:milestone"],
+  "mcpApi": "window.TenfoldAPI"
+}

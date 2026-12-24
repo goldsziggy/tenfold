@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <clipPath id="clip-torso"><rect x="0" y="0" width="224" height="224"/></clipPath>
+    <clipPath id="clip-head"><rect x="0" y="0" width="232" height="224"/></clipPath>
+    <clipPath id="clip-wing"><rect x="0" y="0" width="224" height="232"/></clipPath>
+    <clipPath id="clip-limb"><rect x="0" y="0" width="176" height="232"/></clipPath>
+    <clipPath id="clip-eyelet"><rect x="0" y="0" width="48" height="48"/></clipPath>
+    <pattern id="riso-hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#1B1B1B" stroke-opacity="0.11" stroke-width="1.5"/>
+    </pattern>
+  </defs>
+  <g id="base_torso" transform="translate(16, 16)" clip-path="url(#clip-torso)" stroke-linejoin="round" stroke-linecap="round">
+    
+        <!-- Stained beechwood + signal-orange 90-degree right triangle body -->
+        <polygon points="48,176 164,176 164,68" fill="#E3C598" stroke="#1B1B1B" stroke-width="3.2"/>
+        <polygon points="48,176 164,176 112,122" fill="#FF5A1F" stroke="#1B1B1B" stroke-width="2.6"/>
+        <polygon points="48,176 164,176 164,68" fill="url(#riso-hatch)"/>
+        <!-- 90-degree carpenter square angle symbol -->
+        <polyline points="142,176 142,154 164,154" fill="none" stroke="#1B1B1B" stroke-width="2.8"/>
+        <text x="128" y="164" dy="0.35em" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="14" fill="#FFFDF6" text-anchor="middle" >90°</text>
+        <text x="138" y="118" dy="0.35em" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="22" fill="#1B1B1B" text-anchor="middle" >3</text>
+        <!-- Back sprinting wood leg -->
+        <polygon points="66,176 90,176 74,212 52,212" fill="#C89F72" stroke="#1B1B1B" stroke-width="2.8"/>
+      
+  </g>
+  <g id="head_dial" transform="translate(264, 16)" clip-path="url(#clip-head)" stroke-linejoin="round" stroke-linecap="round">
+    
+        <!-- Sharp tangram triangle runner head -->
+        <polygon points="44,126 98,64 168,118 76,144" fill="#FF5A1F" stroke="#1B1B1B" stroke-width="3"/>
+        <polygon points="98,64 134,92 86,108" fill="#E5A93C" stroke="#1B1B1B" stroke-width="2.4"/>
+        <!-- Expressive eye -->
+        <circle cx="112" cy="108" r="10" fill="#FFFDF6" stroke="#1B1B1B" stroke-width="2.6"/>
+        <circle cx="115" cy="108" r="5" fill="#1B1B1B"/>
+        <circle cx="117" cy="106" r="1.8" fill="#FFFDF6"/>
+      
+  </g>
+  <g id="wing_flap" transform="translate(16, 264)" clip-path="url(#clip-wing)" stroke-linejoin="round" stroke-linecap="round">
+    
+        <!-- Trailing stained-wood tangram tail fin -->
+        <polygon points="164,118 72,74 108,154" fill="#2563EB" stroke="#1B1B1B" stroke-width="3"/>
+        <line x1="92" y1="98" x2="148" y2="118" stroke="#FFFDF6" stroke-width="2"/>
+        <text x="116" y="114" dy="0.35em" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="13" fill="#FFFDF6" text-anchor="middle" >45°</text>
+      
+  </g>
+  <g id="fore_limb" transform="translate(264, 264)" clip-path="url(#clip-limb)" stroke-linejoin="round" stroke-linecap="round">
+    
+        <!-- Front sprinting beechwood triangle leg -->
+        <polygon points="42,28 70,34 86,98 56,98" fill="#E3C598" stroke="#1B1B1B" stroke-width="3"/>
+        <polygon points="54,96 92,96 86,108 50,108" fill="#1B1B1B" stroke="#1B1B1B" stroke-width="2.2"/>
+      
+  </g>
+  <g id="brass_eyelet" transform="translate(452, 264)" clip-path="url(#clip-eyelet)" stroke-linejoin="round" stroke-linecap="round">
+    
+    <circle cx="24" cy="24" r="14" fill="#E5A93C" stroke="#1B1B1B" stroke-width="2.6"/>
+    <circle cx="24" cy="24" r="10.2" fill="#F6CF75" stroke="#B87C1E" stroke-width="1.5"/>
+    <path d="M 16 18 A 10 10 0 0 1 30 16" fill="none" stroke="#FFFDF6" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="24" cy="24" r="5.2" fill="#1B1B1B"/>
+    <circle cx="24" cy="24" r="2.2" fill="#FAF7F0"/>
+  
+  </g>
+</svg>

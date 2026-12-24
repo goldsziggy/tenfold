@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "project": "TENFOLD — The Pop-Up Math Construct Adventure",
+  "licensePolicy": "100% original procedural Bauhaus vector-ink SVG-to-WebP cutouts, procedural WebAudio/Opus foley, and CC0-compatible procedural paper/mat micro-textures. Zero unlicensed or external CDN assets.",
+  "assets": [
+    {
+      "id": "figura-cutouts-v1",
+      "kind": "2d-hinged-cutout-atlases",
+      "source": "Generated locally via scripts/build-fallback-cutouts.mjs (and optional ElevenLabs pipeline scripts/gen-figuras-elevenai.mjs)",
+      "license": "MIT / Project Original",
+      "outputDir": "public/assets/figuras/"
+    },
+    {
+      "id": "paper-mat-textures-v1",
+      "kind": "procedural-paper-grain-and-cutting-mat",
+      "source": "Baked locally via scripts/fetch-bake-open-assets.mjs (CC0-inspired risograph paper grain & kraft cardboard fibers)",
+      "license": "CC0-1.0",
+      "outputDir": "public/assets/textures/"
+    },
+    {
+      "id": "acoustic-foley-opus-v1",
+      "kind": "audio-opus-ogg",
+      "source": "Mastered locally via scripts/build-fallback-cutouts.mjs + ffmpeg (and optional ElevenLabs pipeline scripts/gen-audio-elevenai.mjs)",
+      "license": "MIT / Project Original",
+      "outputDir": "public/assets/audio/"
+    }
+  ]
+}

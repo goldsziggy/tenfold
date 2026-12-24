@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TENFOLD — The Pop-Up Math Construct Adventure</title>
+  </head>
+  <body>
+    <div id="tenfold-app" class="tf-shell" data-mode="title" data-theme="default">
+      <div class="tf-stage-frame">
+        <canvas id="diorama-canvas" width="1280" height="800" aria-label="TENFOLD Pop-Up Diorama Stage"></canvas>
+
+        <!-- Pre-allocated Top Hardware Split-Flap Telemetry Layer -->
+        <header id="hud-top" class="tf-hud-top" aria-live="polite"></header>
+
+        <!-- Pre-allocated Center Balance-Latch Counter Overlay -->
+        <section id="latch-overlay" class="tf-latch-overlay" hidden aria-live="assertive"></section>
+
+        <!-- Pre-allocated Bottom OP-TEN Synthesizer Deck -->
+        <footer id="hud-bottom" class="tf-hud-bottom"></footer>
+
+        <!-- Pre-allocated Overworld Keycap Prompt & Quick Bar -->
+        <div id="overworld-bar" class="tf-overworld-bar" hidden></div>
+
+        <!-- Pre-allocated Plaza Station Modal (Origami Press / Gachapon / Architect Studio) -->
+        <section id="station-overlay" class="tf-station-overlay" hidden role="dialog" aria-modal="true"></section>
+
+        <!-- Pre-allocated Looseleaf Drafts 8-Node Blueprint Map Overlay -->
+        <section id="drafts-overlay" class="tf-drafts-overlay" hidden role="dialog" aria-modal="true"></section>
+
+        <!-- Pre-allocated 3-Ring Archival Figura Folio & Block-Fusion Workbench -->
+        <section id="folio-modal" class="tf-folio-modal" hidden role="dialog" aria-modal="true"></section>
+
+        <!-- Pre-allocated Title & Launch Overlay -->
+        <section id="title-overlay" class="tf-title-overlay"></section>
+      </div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
