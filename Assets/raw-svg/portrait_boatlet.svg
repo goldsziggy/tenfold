@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="260" viewBox="0 0 440 260">
+  <defs>
+    
+    <pattern id="riso-hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(42)">
+      <line x1="0" y1="0" x2="0" y2="7" stroke="#1B1B1B" stroke-opacity="0.09" stroke-width="1.3"/>
+    </pattern>
+    <pattern id="riso-dots" width="8" height="8" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="0.9" fill="#1B1B1B" fill-opacity="0.09"/>
+      <circle cx="6" cy="6" r="0.9" fill="#1B1B1B" fill-opacity="0.07"/>
+    </pattern>
+    <pattern id="wood-grain" width="18" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(-14)">
+      <path d="M 0 3 Q 9 1.5, 18 3 M 0 8.5 Q 9 10, 18 8.5" fill="none" stroke="#754C29" stroke-opacity="0.18" stroke-width="1.1"/>
+    </pattern>
+    <pattern id="paper-fold-grain" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(25)">
+      <line x1="0" y1="0" x2="0" y2="10" stroke="#1B1B1B" stroke-opacity="0.055" stroke-width="1"/>
+    </pattern>
+    <linearGradient id="grad-gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F6CF65"/>
+      <stop offset="55%" stop-color="#E5A93C"/>
+      <stop offset="100%" stop-color="#B57B1B"/>
+    </linearGradient>
+    <linearGradient id="grad-tape" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FCE07A"/>
+      <stop offset="60%" stop-color="#F0BF42"/>
+      <stop offset="100%" stop-color="#D49A24"/>
+    </linearGradient>
+    <linearGradient id="grad-brass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#EBC978"/>
+      <stop offset="50%" stop-color="#D4A44C"/>
+      <stop offset="100%" stop-color="#7A561E"/>
+    </linearGradient>
+    <linearGradient id="grad-bakelite" x1="0" y1="0" x2="0.8" y2="1">
+      <stop offset="0%" stop-color="#FFFDF6"/>
+      <stop offset="55%" stop-color="#FAF5E6"/>
+      <stop offset="100%" stop-color="#EFE7D4"/>
+    </linearGradient>
+    <linearGradient id="grad-beech" x1="0" y1="0" x2="0.6" y2="1">
+      <stop offset="0%" stop-color="#F0D9B5"/>
+      <stop offset="55%" stop-color="#E3C598"/>
+      <stop offset="100%" stop-color="#C89F72"/>
+    </linearGradient>
+    <linearGradient id="grad-scarlet" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0%" stop-color="#E85D3F"/>
+      <stop offset="55%" stop-color="#D14124"/>
+      <stop offset="100%" stop-color="#9A2B15"/>
+    </linearGradient>
+    <linearGradient id="grad-steel" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#EEF1F4"/>
+      <stop offset="55%" stop-color="#D4D9DF"/>
+      <stop offset="100%" stop-color="#8F98A3"/>
+    </linearGradient>
+  
+    <pattern id="bp-grid-minor" width="16" height="16" patternUnits="userSpaceOnUse">
+      <path d="M 16 0 L 0 0 0 16" fill="none" stroke="#B7CDD8" stroke-opacity="0.58" stroke-width="0.9"/>
+    </pattern>
+    <pattern id="bp-grid-major" width="64" height="64" patternUnits="userSpaceOnUse">
+      <path d="M 64 0 L 0 0 0 64" fill="none" stroke="#97B5C4" stroke-opacity="0.55" stroke-width="1.2"/>
+    </pattern>
+  </defs>
+
+  <!-- Archival #FAF7F0 cyan-gray quad-grid drafting card (matching 04_figura_folio.jpg!) -->
+  <rect x="0" y="0" width="440" height="260" fill="#FAF7F0"/>
+  <rect x="8" y="8" width="424" height="244" rx="6" fill="url(#bp-grid-minor)"/>
+  <rect x="8" y="8" width="424" height="244" rx="6" fill="url(#bp-grid-major)"/>
+  <!-- Subtle archival card inner hairline border & corner registration crosshairs -->
+  <rect x="8" y="8" width="424" height="244" rx="6" fill="none" stroke="#CFC7B6" stroke-width="1.4"/>
+  <path d="M 16 24 L 16 16 L 24 16 M 416 16 L 424 16 L 424 24 M 16 236 L 16 244 L 24 244 M 416 244 L 424 244 L 424 236"
+        fill="none" stroke="#8FA8B5" stroke-width="1.3"/>
+
+  <!-- Subtle grounded contact drop-shadow under assembled Figura -->
+  <ellipse cx="218" cy="226" rx="88" ry="11" fill="#9FB0B8" fill-opacity="0.45"/>
+  <ellipse cx="218" cy="226" rx="59.8" ry="6.4" fill="#1B1B1B" fill-opacity="0.14"/>
+
+  <!-- Fully Assembled Heroic Figura -->
+  
+    <g transform="translate(218, 148) scale(0.88)" stroke-linejoin="round" stroke-linecap="round">
+      
+      <g transform="translate(-112.0, -162.0)">
+        
+        <!-- Classic central origami boat peak & twin newsprint sails -->
+        <polygon points="112,26 36,184 112,184" fill="#FFFDF6" stroke="#1B1B1B" stroke-width="2.6"/>
+        <polygon points="112,26 188,184 112,184" fill="#FAF7F0" stroke="#1B1B1B" stroke-width="2.6"/>
+        <polygon points="112,26 188,184 112,184" fill="url(#riso-hatch)"/>
+        <!-- Cobalt architectural sail bands -->
+        <polygon points="60,126 112,126 112,142 52,142" fill="#2563EB" stroke="#1B1B1B" stroke-width="2"/>
+        <polygon points="112,126 164,126 172,142 112,142" fill="#1A44A8" stroke="#1B1B1B" stroke-width="2"/>
+        <!-- Center valley fold spine -->
+        <line x1="112" y1="26" x2="112" y2="184" stroke="#1B1B1B" stroke-width="2.6"/>
+        <line x1="112" y1="56" x2="152" y2="184" stroke="#1B1B1B" stroke-opacity="0.35" stroke-width="1.5" stroke-dasharray="4,3"/>
+      
+      </g>
+      <g transform="translate(-112.0, -112.0)">
+        
+        <!-- Folded archival newspaper boat hull -->
+        <polygon points="18,128 206,128 176,196 48,196" fill="#FAF7F0" stroke="#1B1B1B" stroke-width="2.6"/>
+        <!-- Inner folded newsprint crease shadow -->
+        <polygon points="18,128 112,156 206,128 176,196 48,196" fill="#F0F1F4" stroke="#1B1B1B" stroke-width="2.2"/>
+        <polygon points="112,156 206,128 176,196 112,196" fill="url(#riso-hatch)"/>
+        <!-- Cobalt Bauhaus waterline stripe -->
+        <polygon points="39,174 185,174 176,196 48,196" fill="#2563EB" stroke="#1B1B1B" stroke-width="2.4"/>
+        <!-- Symmetrical miniature newsprint text rules (no backwards glyphs!) -->
+        <line x1="42" y1="142" x2="88" y2="148" stroke="#1B1B1B" stroke-opacity="0.3" stroke-width="1.8"/>
+        <line x1="46" y1="150" x2="90" y2="156" stroke="#1B1B1B" stroke-opacity="0.3" stroke-width="1.8"/>
+        <line x1="136" y1="148" x2="182" y2="142" stroke="#1B1B1B" stroke-opacity="0.3" stroke-width="1.8"/>
+        <line x1="134" y1="156" x2="178" y2="150" stroke="#1B1B1B" stroke-opacity="0.3" stroke-width="1.8"/>
+        <!-- 4 symmetrical brass porthole rivets (2 + 2 even pairs!) -->
+        
+    <circle cx="72" cy="185" r="4.2" fill="#D4A44C" stroke="#1B1B1B" stroke-width="1.3"/>
+    <circle cx="70.8" cy="183.8" r="1.4" fill="#FFFDF6"/>
+  
+        
+    <circle cx="96" cy="185" r="4.2" fill="#D4A44C" stroke="#1B1B1B" stroke-width="1.3"/>
+    <circle cx="94.8" cy="183.8" r="1.4" fill="#FFFDF6"/>
+  
+        
+    <circle cx="128" cy="185" r="4.2" fill="#D4A44C" stroke="#1B1B1B" stroke-width="1.3"/>
+    <circle cx="126.8" cy="183.8" r="1.4" fill="#FFFDF6"/>
+  
+        
+    <circle cx="152" cy="185" r="4.2" fill="#D4A44C" stroke="#1B1B1B" stroke-width="1.3"/>
+    <circle cx="150.8" cy="183.8" r="1.4" fill="#FFFDF6"/>
+  
+        <!-- Folded paper wave keel stand grounded at y=212 -->
+        <polygon points="56,196 168,196 156,212 68,212" fill="#4A8FE2" stroke="#1B1B1B" stroke-width="2.4"/>
+        <polygon points="56,196 112,204 168,196 156,212 68,212" fill="#2F68B2" fill-opacity="0.35"/>
+      
+      </g>
+      <g transform="translate(-2.0, -114.0)">
+        
+        <!-- Folded origami newsprint bow mascot + signal orange pennant -->
+        <polygon points="34,118 94,76 140,126 66,144" fill="#FAF7F0" stroke="#1B1B1B" stroke-width="2.6"/>
+        <polygon points="94,76 140,126 102,135" fill="#2563EB" stroke="#1B1B1B" stroke-width="2.2"/>
+        <polygon points="34,118 94,76 102,135 66,144" fill="url(#paper-fold-grain)"/>
+        <!-- Friendly crisp eye & smile -->
+        <circle cx="80" cy="111" r="5.5" fill="#1B1B1B"/>
+        <circle cx="82" cy="109" r="2" fill="#FFFDF6"/>
+        <path d="M 88 124 Q 98 131 108 122" fill="none" stroke="#1B1B1B" stroke-width="2.4"/>
+        <!-- Signal orange folded pennant -->
+        <line x1="74" y1="90" x2="74" y2="40" stroke="#1B1B1B" stroke-width="2.8"/>
+        <polygon points="74,42 132,57 74,72" fill="#FF5A1F" stroke="#1B1B1B" stroke-width="2.4"/>
+        <line x1="76" y1="57" x2="116" y2="57" stroke="#FFFDF6" stroke-width="1.6" stroke-dasharray="4,3"/>
+      
+      </g>
+      <g transform="translate(-58.0, 10.0)">
+        
+        <!-- Stained-beechwood & signal-orange cardstock oar -->
+        <rect x="47" y="24" width="14" height="36" rx="4" fill="url(#grad-beech)" stroke="#1B1B1B" stroke-width="2.4"/>
+        <polygon points="40,58 68,58 74,90 34,90" fill="#FF5A1F" stroke="#1B1B1B" stroke-width="2.5"/>
+        <polygon points="54,58 68,58 74,90 54,90" fill="#CC3E0E" fill-opacity="0.45"/>
+        <line x1="54" y1="58" x2="54" y2="88" stroke="#1B1B1B" stroke-width="1.8"/>
+      
+      </g>
+      <g transform="translate(-24.0, 10.0)">
+        
+    <circle cx="24" cy="24" r="6.2" fill="url(#grad-brass)" stroke="#1B1B1B" stroke-width="1.8"/>
+    <circle cx="24" cy="24" r="4.4" fill="none" stroke="#EBC978" stroke-width="0.9" stroke-opacity="0.85"/>
+    <path d="M 20.6 21.4 A 4.4 4.4 0 0 1 26.8 20.8" fill="none" stroke="#FFFDF6" stroke-width="1.3" stroke-linecap="round"/>
+    <circle cx="24" cy="24" r="2.3" fill="#7A561E" stroke="#1B1B1B" stroke-width="1"/>
+    <circle cx="24.2" cy="24.2" r="1.1" fill="#3D290D"/>
+  
+      </g>
+    </g>
+  
+
+  <!-- Authentic Blueprint Drafting Annotations -->
+  <g stroke-linecap="round" stroke-linejoin="round">
+    
+      <line x1="220" y1="54" x2="292" y2="48" stroke="#1B1B1B" stroke-width="1.2" stroke-dasharray="3,2"/>
+      <circle cx="220" cy="54" r="2.5" fill="#2563EB"/>
+      <text x="298" y="48" dy="0.35em" font-family="Courier New, Consolas, monospace" font-weight="700" font-size="9.5" fill="#2563EB" text-anchor="start" letter-spacing="0.4">TWIN EVEN SAILS</text>
+      <line x1="138" y1="196" x2="72" y2="216" stroke="#1B1B1B" stroke-width="1.2"/>
+      <circle cx="138" cy="196" r="2.5" fill="#2563EB"/>
+      <text x="18" y="232" dy="0.35em" font-family="Courier New, Consolas, monospace" font-weight="700" font-size="9.5" fill="#1B1B1B" text-anchor="start" letter-spacing="0.4">EVEN HULL · 2+2=4</text>
+      <text x="312" y="232" dy="0.35em" font-family="Courier New, Consolas, monospace" font-weight="700" font-size="9.5" fill="#2563EB" text-anchor="start" letter-spacing="0.4">NEWSPRINT SKIFF</text>
+    
+  </g>
+</svg>

@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="260" viewBox="0 0 440 260">
+  <defs>
+    
+    <pattern id="riso-hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(42)">
+      <line x1="0" y1="0" x2="0" y2="7" stroke="#1B1B1B" stroke-opacity="0.09" stroke-width="1.3"/>
+    </pattern>
+    <pattern id="riso-dots" width="8" height="8" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="0.9" fill="#1B1B1B" fill-opacity="0.09"/>
+      <circle cx="6" cy="6" r="0.9" fill="#1B1B1B" fill-opacity="0.07"/>
+    </pattern>
+    <pattern id="wood-grain" width="18" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(-14)">
+      <path d="M 0 3 Q 9 1.5, 18 3 M 0 8.5 Q 9 10, 18 8.5" fill="none" stroke="#754C29" stroke-opacity="0.18" stroke-width="1.1"/>
+    </pattern>
+    <pattern id="paper-fold-grain" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(25)">
+      <line x1="0" y1="0" x2="0" y2="10" stroke="#1B1B1B" stroke-opacity="0.055" stroke-width="1"/>
+    </pattern>
+    <linearGradient id="grad-gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F6CF65"/>
+      <stop offset="55%" stop-color="#E5A93C"/>
+      <stop offset="100%" stop-color="#B57B1B"/>
+    </linearGradient>
+    <linearGradient id="grad-tape" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FCE07A"/>
+      <stop offset="60%" stop-color="#F0BF42"/>
+      <stop offset="100%" stop-color="#D49A24"/>
+    </linearGradient>
+    <linearGradient id="grad-brass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#EBC978"/>
+      <stop offset="50%" stop-color="#D4A44C"/>
+      <stop offset="100%" stop-color="#7A561E"/>
+    </linearGradient>
+    <linearGradient id="grad-bakelite" x1="0" y1="0" x2="0.8" y2="1">
+      <stop offset="0%" stop-color="#FFFDF6"/>
+      <stop offset="55%" stop-color="#FAF5E6"/>
+      <stop offset="100%" stop-color="#EFE7D4"/>
+    </linearGradient>
+    <linearGradient id="grad-beech" x1="0" y1="0" x2="0.6" y2="1">
+      <stop offset="0%" stop-color="#F0D9B5"/>
+      <stop offset="55%" stop-color="#E3C598"/>
+      <stop offset="100%" stop-color="#C89F72"/>
+    </linearGradient>
+    <linearGradient id="grad-scarlet" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0%" stop-color="#E85D3F"/>
+      <stop offset="55%" stop-color="#D14124"/>
+      <stop offset="100%" stop-color="#9A2B15"/>
+    </linearGradient>
+    <linearGradient id="grad-steel" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#EEF1F4"/>
+      <stop offset="55%" stop-color="#D4D9DF"/>
+      <stop offset="100%" stop-color="#8F98A3"/>
+    </linearGradient>
+  
+    <pattern id="bp-grid-minor" width="16" height="16" patternUnits="userSpaceOnUse">
+      <path d="M 16 0 L 0 0 0 16" fill="none" stroke="#B7CDD8" stroke-opacity="0.58" stroke-width="0.9"/>
+    </pattern>
+    <pattern id="bp-grid-major" width="64" height="64" patternUnits="userSpaceOnUse">
+      <path d="M 64 0 L 0 0 0 64" fill="none" stroke="#97B5C4" stroke-opacity="0.55" stroke-width="1.2"/>
+    </pattern>
+  </defs>
+
+  <!-- Archival #FAF7F0 cyan-gray quad-grid drafting card (matching 04_figura_folio.jpg!) -->
+  <rect x="0" y="0" width="440" height="260" fill="#FAF7F0"/>
+  <rect x="8" y="8" width="424" height="244" rx="6" fill="url(#bp-grid-minor)"/>
+  <rect x="8" y="8" width="424" height="244" rx="6" fill="url(#bp-grid-major)"/>
+  <!-- Subtle archival card inner hairline border & corner registration crosshairs -->
+  <rect x="8" y="8" width="424" height="244" rx="6" fill="none" stroke="#CFC7B6" stroke-width="1.4"/>
+  <path d="M 16 24 L 16 16 L 24 16 M 416 16 L 424 16 L 424 24 M 16 236 L 16 244 L 24 244 M 416 244 L 424 244 L 424 236"
+        fill="none" stroke="#8FA8B5" stroke-width="1.3"/>
+
+  <!-- Subtle grounded contact drop-shadow under assembled Figura -->
+  <ellipse cx="222" cy="232" rx="88" ry="11" fill="#9FB0B8" fill-opacity="0.45"/>
+  <ellipse cx="222" cy="232" rx="59.8" ry="6.4" fill="#1B1B1B" fill-opacity="0.14"/>
+
+  <!-- Fully Assembled Heroic Figura -->
+  
+    <g transform="translate(222, 152) scale(0.88)" stroke-linejoin="round" stroke-linecap="round">
+      
+      <g transform="translate(-220.0, -112.0)">
+        
+        <!-- Sharp beechwood & ochre tangram tail triangle -->
+        <polygon points="166,124 124,96 102,136 146,148" fill="#E5A93C" stroke="#1B1B1B" stroke-width="2.5"/>
+        <polygon points="166,124 124,96 102,136 146,148" fill="url(#wood-grain)"/>
+      
+      </g>
+      <g transform="translate(-112.0, -112.0)">
+        
+        <!-- 7-Piece Stained Beechwood & Bauhaus Tangram Stag Body (01_creature_taxonomy.jpg) -->
+        <!-- Piece 1: Signal Orange rump trapezoid/triangle -->
+        <polygon points="34,116 74,116 74,158 34,158" fill="#FF5A1F" stroke="#1B1B1B" stroke-width="2.5"/>
+        <!-- Piece 2: Large Cobalt Blue back right-triangle -->
+        <polygon points="74,116 146,88 74,158" fill="#2563EB" stroke="#1B1B1B" stroke-width="2.5"/>
+        <!-- Piece 3: Large Stained Beechwood belly right-triangle -->
+        <polygon points="74,158 146,88 146,158" fill="url(#grad-beech)" stroke="#1B1B1B" stroke-width="2.5"/>
+        <!-- Piece 4: Forest Emerald chest diamond/triangle -->
+        <polygon points="118,112 162,112 146,158 118,136" fill="#1B4D3E" stroke="#1B1B1B" stroke-width="2.5"/>
+        <!-- Piece 5: Orange front chest wedge -->
+        <polygon points="118,136 146,158 122,172" fill="#FF5A1F" stroke="#1B1B1B" stroke-width="2.4"/>
+        <!-- Woodgrain overlay across all stained wood polygons -->
+        <polygon points="34,116 146,88 162,112 146,158 34,158" fill="url(#wood-grain)"/>
+        <!-- Subtle white 90° corner marker inside wood piece -->
+        <polyline points="134,158 134,146 146,146" fill="none" stroke="#FFFDF6" stroke-width="1.8"/>
+        <!-- Hind stained-wood tangram leg (emerald thigh + cobalt lower leg) -->
+        <polygon points="44,158 76,158 62,188 46,188" fill="#1B4D3E" stroke="#1B1B1B" stroke-width="2.5"/>
+        <polygon points="46,188 64,188 52,212 40,212" fill="#2563EB" stroke="#1B1B1B" stroke-width="2.5"/>
+        <polygon points="44,158 76,158 52,212 40,212" fill="url(#wood-grain)"/>
+      
+      </g>
+      <g transform="translate(-18.0, 10.0)">
+        
+        <!-- Angular front tangram leg (orange thigh + cobalt/forest hoof aligned to ground) -->
+        <polygon points="36,22 64,24 74,60 48,60" fill="#FF5A1F" stroke="#1B1B1B" stroke-width="2.5"/>
+        <polygon points="48,60 74,60 62,88 46,88" fill="#2563EB" stroke="#1B1B1B" stroke-width="2.5"/>
+        <polygon points="36,22 74,60 62,88 46,88" fill="url(#wood-grain)"/>
+      
+      </g>
+      <g transform="translate(-24.0, -164.0)">
+        
+        <!-- Faceted Tangram Stag Neck, Head & Branching Stained-Wood Antlers -->
+        <polygon points="40,152 74,98 106,112 72,158" fill="#2563EB" stroke="#1B1B1B" stroke-width="2.5"/>
+        <polygon points="74,98 106,112 96,132 62,134" fill="url(#grad-beech)" stroke="#1B1B1B" stroke-width="2.2"/>
+        <!-- Signal-orange triangular stag head -->
+        <polygon points="74,98 160,104 116,132" fill="#FF5A1F" stroke="#1B1B1B" stroke-width="2.6"/>
+        <polygon points="74,98 160,104 112,116" fill="#E85D3F" stroke="#1B1B1B" stroke-width="1.8"/>
+        <polygon points="40,152 74,98 160,104 116,132 72,158" fill="url(#wood-grain)"/>
+        <!-- Alert crisp stag eye -->
+        <circle cx="114" cy="110" r="4.6" fill="#1B1B1B"/>
+        <circle cx="115.5" cy="108.5" r="1.7" fill="#FFFDF6"/>
+        <!-- Branching Stained-Wood & Emerald Tangram Antlers -->
+        <polygon points="82,96 58,34 88,72" fill="url(#grad-beech)" stroke="#1B1B1B" stroke-width="2.3"/>
+        <polygon points="74,66 46,56 76,78" fill="#E5A93C" stroke="#1B1B1B" stroke-width="2.1"/>
+        <polygon points="94,94 128,28 116,84" fill="#C89F72" stroke="#1B1B1B" stroke-width="2.3"/>
+        <polygon points="106,68 144,44 122,78" fill="#1B4D3E" stroke="#1B1B1B" stroke-width="2.2"/>
+        <polygon points="116,52 136,24 128,58" fill="#2B6E59" stroke="#1B1B1B" stroke-width="2"/>
+      
+      </g>
+      <g transform="translate(-16.0, -16.0)">
+        
+    <circle cx="24" cy="24" r="6.2" fill="url(#grad-brass)" stroke="#1B1B1B" stroke-width="1.8"/>
+    <circle cx="24" cy="24" r="4.4" fill="none" stroke="#EBC978" stroke-width="0.9" stroke-opacity="0.85"/>
+    <path d="M 20.6 21.4 A 4.4 4.4 0 0 1 26.8 20.8" fill="none" stroke="#FFFDF6" stroke-width="1.3" stroke-linecap="round"/>
+    <circle cx="24" cy="24" r="2.3" fill="#7A561E" stroke="#1B1B1B" stroke-width="1"/>
+    <circle cx="24.2" cy="24.2" r="1.1" fill="#3D290D"/>
+  
+      </g>
+    </g>
+  
+
+  <!-- Authentic Blueprint Drafting Annotations -->
+  <g stroke-linecap="round" stroke-linejoin="round">
+    
+      <!-- Exact 45°, 90°, 135° geometry angle arcs matching 01_creature_taxonomy.jpg! -->
+      <path d="M 218 46 A 24 24 0 0 1 238 38" fill="none" stroke="#1B1B1B" stroke-width="1.4" stroke-dasharray="3,2"/>
+      <line x1="196" y1="50" x2="240" y2="50" stroke="#1B1B1B" stroke-width="1.2"/>
+      <text x="172" y="42" dy="0.35em" font-family="Courier New, Consolas, monospace" font-weight="700" font-size="10.5" fill="#1B1B1B" text-anchor="start" letter-spacing="0.4">45°</text>
+      <path d="M 208 106 A 18 18 0 0 1 226 98" fill="none" stroke="#1B1B1B" stroke-width="1.4"/>
+      <text x="182" y="100" dy="0.35em" font-family="Courier New, Consolas, monospace" font-weight="700" font-size="10.5" fill="#1B1B1B" text-anchor="start" letter-spacing="0.4">90°</text>
+      <path d="M 280 156 A 20 20 0 0 1 274 178" fill="none" stroke="#1B1B1B" stroke-width="1.4"/>
+      <text x="288" y="168" dy="0.35em" font-family="Courier New, Consolas, monospace" font-weight="700" font-size="10.5" fill="#1B1B1B" text-anchor="start" letter-spacing="0.4">135°</text>
+      <line x1="282" y1="204" x2="316" y2="220" stroke="#1B1B1B" stroke-width="1.2"/>
+      <text x="320" y="220" dy="0.35em" font-family="Courier New, Consolas, monospace" font-weight="700" font-size="9.5" fill="#2563EB" text-anchor="start" letter-spacing="0.4">7-PIECE TANGRAM</text>
+    
+  </g>
+</svg>

@@ -1,14 +1,15 @@
 #!/usr/bin/env node
 /**
- * TENFOLD — Procedural Bauhaus Pop-Up x Risograph Cutout & Acoustic Toy-Box Audio Builder
+ * TENFOLD — Bauhaus Risograph x Papercraft Cutout, Blueprint Portrait & Cover Builder
  *
  * Generates:
- *  1. 15 hinged 5-part 512x512 Bauhaus vector-ink SVG cutout sheets -> Assets/raw-svg/<id>.svg
- *  2. Crisp lossless/near-lossless WebP cutout atlases (< 35 KB) -> public/assets/figuras/<id>.webp
+ *  1. 15 hinged 5-part 512x512 Bauhaus Risograph SVG cutout sheets -> Assets/raw-svg/<id>.svg
+ *  2. Crisp WebP cutout atlases (< 35 KB each) -> public/assets/figuras/<id>.webp
  *  3. CutoutRigManifest JSON files -> public/assets/figuras/<id>.json
- *  4. 480x720 Bauhaus Pop-Up cover card -> public/assets/cover_2x3.webp
- *  5. 10 Mono 48kHz Opus SFX (<= 8 KB) + 1 Stereo 48kHz Opus 16s seamless loop (<= 140 KB) -> public/assets/audio/*.ogg
- *  6. Audio mastering ledger -> Assets/audio-ledger/opus-ledger.json
+ *  4. 15 assembled 440x260 archival blueprint portraits (< 22 KB each) -> public/assets/portraits/<id>.webp
+ *     (+ raw portrait SVGs -> Assets/raw-svg/portrait_<id>.svg)
+ *  5. 480x720 Bauhaus Pop-Up cover card -> public/assets/cover_2x3.webp
+ *  6. Optional Opus audio synthesis (only when audio is missing or --rebuild-audio is passed)
  */
 
 import fs from 'node:fs/promises';
@@ -28,40 +29,68 @@ const CODE_DIR = path.resolve(__dirname, '..');
 const WORKSPACE_ROOT = path.resolve(CODE_DIR, '..');
 
 const OUT_FIGURAS_DIR = path.join(CODE_DIR, 'public', 'assets', 'figuras');
+const OUT_PORTRAITS_DIR = path.join(CODE_DIR, 'public', 'assets', 'portraits');
 const OUT_AUDIO_DIR = path.join(CODE_DIR, 'public', 'assets', 'audio');
 const OUT_ASSETS_DIR = path.join(CODE_DIR, 'public', 'assets');
 const RAW_SVG_DIR = path.join(WORKSPACE_ROOT, 'Assets', 'raw-svg');
 const AUDIO_LEDGER_DIR = path.join(WORKSPACE_ROOT, 'Assets', 'audio-ledger');
 
-// Locked Bauhaus & Teenage Engineering Palette
+// ============================================================================
+// LOCKED BAUHAUS & TEENAGE ENGINEERING RISOGRAPH PALETTE
+// ============================================================================
 const P = {
   ink: '#1B1B1B',
+  inkSoft: '#3A3835',
   orange: '#FF5A1F',
+  orangeLight: '#FF8657',
+  orangeDark: '#CC3E0E',
   cobalt: '#2563EB',
+  cobaltLight: '#5C8FF5',
+  cobaltDark: '#1A44A8',
   cream: '#FFFDF6',
   ivory: '#FAF7F0',
   putty: '#DCD8CE',
   puttyLight: '#F0F1F4',
+  puttyDark: '#B8B2A4',
   ochre: '#E5A93C',
-  ochreLight: '#F6CF75',
-  ochreDark: '#B87C1E',
+  ochreBright: '#F6CF65',
+  ochreLight: '#F9DC8A',
+  ochreDark: '#B57B1B',
+  brass: '#D4A44C',
+  brassLight: '#EBC978',
+  brassDark: '#7A561E',
   forest: '#1B4D3E',
-  viridian: '#21614E',
+  forestLight: '#2B6E59',
+  forestDark: '#103328',
   mint: '#2D936C',
   mintLight: '#6CC08A',
+  mintDark: '#1D6B4D',
   scarlet: '#D14124',
-  scarletLight: '#E8684A',
+  scarletLight: '#E85D3F',
   scarletDark: '#9A2B15',
   beech: '#E3C598',
+  beechLight: '#F0D9B5',
   beechMid: '#C89F72',
-  beechDark: '#9F7448',
-  bakelite: '#F4EFE2',
-  bakeliteShade: '#DFD7C4',
+  beechDark: '#946B40',
+  walnut: '#754C29',
+  bakelite: '#FAF5E6',
+  bakeliteMid: '#EFE7D4',
+  bakeliteBevel: '#DDD2B8',
+  bakeliteDeep: '#C6B99B',
   sky: '#4A8FE2',
-  purple: '#9B51E0',
+  skyLight: '#7CB3F0',
+  skyDark: '#2F68B2',
+  indigo: '#5A46C8',
+  indigoDark: '#3E2E96',
   magenta: '#D63E8A',
-  indigo: '#3B4CCA',
+  magentaDark: '#9E2462',
   teal: '#1F8A8A',
+  tealDark: '#136060',
+  steel: '#D4D9DF',
+  steelLight: '#EEF1F4',
+  steelDark: '#8F98A3',
+  yellow: '#F2C94C',
+  yellowDark: '#C99F28',
 };
 
 // Standard 5 non-overlapping 512x512 atlas regions
@@ -89,19 +118,106 @@ function torsoJoint(lx, ly) {
   };
 }
 
-/** Shared detailed brass eyelet grommet (48x48 local space, pivot 24,24). */
-function brassEyeletSvg() {
+// ============================================================================
+// SHARED RISOGRAPH, PAPERCRAFT, BAKELITE & BEECHWOOD SVG PRIMITIVES
+// ============================================================================
+
+/** Shared SVG <defs> used across both 512x512 cutout sheets and 440x260 portraits. */
+function sharedSvgDefs() {
   return `
-    <circle cx="24" cy="24" r="14" fill="${P.ochre}" stroke="${P.ink}" stroke-width="2.6"/>
-    <circle cx="24" cy="24" r="10.2" fill="${P.ochreLight}" stroke="${P.ochreDark}" stroke-width="1.5"/>
-    <path d="M 16 18 A 10 10 0 0 1 30 16" fill="none" stroke="${P.cream}" stroke-width="2" stroke-linecap="round"/>
-    <circle cx="24" cy="24" r="5.2" fill="${P.ink}"/>
-    <circle cx="24" cy="24" r="2.2" fill="${P.ivory}"/>
+    <pattern id="riso-hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(42)">
+      <line x1="0" y1="0" x2="0" y2="7" stroke="${P.ink}" stroke-opacity="0.09" stroke-width="1.3"/>
+    </pattern>
+    <pattern id="riso-dots" width="8" height="8" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="0.9" fill="${P.ink}" fill-opacity="0.09"/>
+      <circle cx="6" cy="6" r="0.9" fill="${P.ink}" fill-opacity="0.07"/>
+    </pattern>
+    <pattern id="wood-grain" width="18" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(-14)">
+      <path d="M 0 3 Q 9 1.5, 18 3 M 0 8.5 Q 9 10, 18 8.5" fill="none" stroke="${P.walnut}" stroke-opacity="0.18" stroke-width="1.1"/>
+    </pattern>
+    <pattern id="paper-fold-grain" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(25)">
+      <line x1="0" y1="0" x2="0" y2="10" stroke="${P.ink}" stroke-opacity="0.055" stroke-width="1"/>
+    </pattern>
+    <linearGradient id="grad-gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="${P.ochreBright}"/>
+      <stop offset="55%" stop-color="${P.ochre}"/>
+      <stop offset="100%" stop-color="${P.ochreDark}"/>
+    </linearGradient>
+    <linearGradient id="grad-tape" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FCE07A"/>
+      <stop offset="60%" stop-color="#F0BF42"/>
+      <stop offset="100%" stop-color="#D49A24"/>
+    </linearGradient>
+    <linearGradient id="grad-brass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="${P.brassLight}"/>
+      <stop offset="50%" stop-color="${P.brass}"/>
+      <stop offset="100%" stop-color="${P.brassDark}"/>
+    </linearGradient>
+    <linearGradient id="grad-bakelite" x1="0" y1="0" x2="0.8" y2="1">
+      <stop offset="0%" stop-color="${P.cream}"/>
+      <stop offset="55%" stop-color="${P.bakelite}"/>
+      <stop offset="100%" stop-color="${P.bakeliteMid}"/>
+    </linearGradient>
+    <linearGradient id="grad-beech" x1="0" y1="0" x2="0.6" y2="1">
+      <stop offset="0%" stop-color="${P.beechLight}"/>
+      <stop offset="55%" stop-color="${P.beech}"/>
+      <stop offset="100%" stop-color="${P.beechMid}"/>
+    </linearGradient>
+    <linearGradient id="grad-scarlet" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0%" stop-color="${P.scarletLight}"/>
+      <stop offset="55%" stop-color="${P.scarlet}"/>
+      <stop offset="100%" stop-color="${P.scarletDark}"/>
+    </linearGradient>
+    <linearGradient id="grad-steel" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="${P.steelLight}"/>
+      <stop offset="55%" stop-color="${P.steel}"/>
+      <stop offset="100%" stop-color="${P.steelDark}"/>
+    </linearGradient>
   `;
 }
 
-/** Draw domino pips cleanly inside a rectangle with independent X/Y spread. */
-function dominoPips(cx, cy, spreadX, count, r = 5.5, color = P.ink, spreadY = spreadX, horizontal6 = false) {
+/** Refined Ø 3mm antique-brass eyelet rivet (48x48 local space, pivot 24,24). */
+function brassEyeletSvg() {
+  return `
+    <circle cx="24" cy="24" r="6.2" fill="url(#grad-brass)" stroke="${P.ink}" stroke-width="1.8"/>
+    <circle cx="24" cy="24" r="4.4" fill="none" stroke="${P.brassLight}" stroke-width="0.9" stroke-opacity="0.85"/>
+    <path d="M 20.6 21.4 A 4.4 4.4 0 0 1 26.8 20.8" fill="none" stroke="${P.cream}" stroke-width="1.3" stroke-linecap="round"/>
+    <circle cx="24" cy="24" r="2.3" fill="${P.brassDark}" stroke="${P.ink}" stroke-width="1"/>
+    <circle cx="24.2" cy="24.2" r="1.1" fill="#3D290D"/>
+  `;
+}
+
+/** Tiny antique-brass mechanical rivet dot for steel/wood joints. */
+function rivetDot(cx, cy, r = 2.6) {
+  return `
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="${P.brass}" stroke="${P.ink}" stroke-width="1.3"/>
+    <circle cx="${(cx - r * 0.28).toFixed(1)}" cy="${(cy - r * 0.28).toFixed(1)}" r="${(r * 0.34).toFixed(1)}" fill="${P.cream}"/>
+  `;
+}
+
+/** Crisp technical-pen text helper. */
+function techText(x, y, text, size = 14, fill = P.ink, extra = '') {
+  return `<text x="${x}" y="${y}" dy="0.35em" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="${size}" fill="${fill}" text-anchor="middle" ${extra}>${text}</text>`;
+}
+
+/** Mono drafting annotation text helper for blueprint portraits. */
+function monoLabel(x, y, text, size = 10, fill = P.ink, anchor = 'start') {
+  return `<text x="${x}" y="${y}" dy="0.35em" font-family="Courier New, Consolas, monospace" font-weight="700" font-size="${size}" fill="${fill}" text-anchor="${anchor}" letter-spacing="0.4">${text}</text>`;
+}
+
+/** Single recessed 3D bakelite domino pip with subtle carved edge catchlight. */
+function recessedPip(cx, cy, r = 4.6, color = P.ink) {
+  const x = Number(cx.toFixed(1));
+  const y = Number(cy.toFixed(1));
+  return `
+    <circle cx="${(x + 0.7).toFixed(1)}" cy="${(y + 0.8).toFixed(1)}" r="${r}" fill="${P.cream}" fill-opacity="0.8"/>
+    <circle cx="${x}" cy="${y}" r="${r}" fill="${color}" stroke="${P.ink}" stroke-width="0.9"/>
+    <circle cx="${(x - r * 0.28).toFixed(1)}" cy="${(y - r * 0.28).toFixed(1)}" r="${(r * 0.24).toFixed(1)}" fill="#4A4742" fill-opacity="0.55"/>
+  `;
+}
+
+/** Draw recessed 3D domino pips cleanly inside a tile quadrant. */
+function dominoPips3D(cx, cy, spreadX, count, r = 4.6, color = P.ink, spreadY = spreadX, horizontal6 = false) {
   const sx = spreadX;
   const sy = spreadY;
   const coords = {
@@ -114,17 +230,1379 @@ function dominoPips(cx, cy, spreadX, count, r = 5.5, color = P.ink, spreadY = sp
       ? [[-sx, -sy], [0, -sy], [sx, -sy], [-sx, sy], [0, sy], [sx, sy]]
       : [[-sx, -sy], [sx, -sy], [-sx, 0], [sx, 0], [-sx, sy], [sx, sy]],
   }[count] || [];
-  return coords
-    .map(([dx, dy]) => `<circle cx="${(cx + dx).toFixed(1)}" cy="${(cy + dy).toFixed(1)}" r="${r}" fill="${color}"/>`)
-    .join('');
+  return coords.map(([dx, dy]) => recessedPip(cx + dx, cy + dy, r, color)).join('');
 }
 
-/** Reusable crisp technical-pen font attributes for etched numerals/labels. */
-function techText(x, y, text, size = 16, fill = P.ink, extra = '') {
-  return `<text x="${x}" y="${y}" dy="0.35em" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="${size}" fill="${fill}" text-anchor="middle" ${extra}>${text}</text>`;
+/** Sculpted 3D-beveled cream bakelite domino tile with warm extruded edge & specular rim. */
+function bakeliteTile3D(x, y, w, h, rx = 10, dx = 7, dy = 6, opts = {}) {
+  const faceFill = opts.faceFill ?? 'url(#grad-bakelite)';
+  const sideFill = opts.sideFill ?? P.bakeliteBevel;
+  const strokeW = opts.strokeW ?? 2.5;
+  const inset = opts.inset ?? 4.5;
+  return `
+    <!-- 3D extruded bakelite depth slab -->
+    <rect x="${x + dx}" y="${y + dy}" width="${w}" height="${h}" rx="${rx}" fill="${sideFill}" stroke="${P.ink}" stroke-width="${strokeW}"/>
+    <!-- Side bevel bridge corners -->
+    <polygon points="${x + w - rx * 0.3},${y + 2} ${x + w + dx - rx * 0.3},${y + dy + 2} ${x + w + dx - 1},${y + h + dy - rx * 0.4} ${x + w - 1},${y + h - rx * 0.4}" fill="${sideFill}"/>
+    <!-- Main front ivory bakelite face -->
+    <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${faceFill}" stroke="${P.ink}" stroke-width="${strokeW}"/>
+    <!-- Subtle inner molded bevel rim -->
+    <rect x="${x + inset}" y="${y + inset}" width="${w - inset * 2}" height="${h - inset * 2}" rx="${Math.max(3, rx - 3)}" fill="none" stroke="${P.bakeliteDeep}" stroke-opacity="0.55" stroke-width="1.3"/>
+    <!-- Top-left polished bakelite specular highlight -->
+    <path d="M ${x + rx} ${y + 3.2} L ${x + w - rx} ${y + 3.2}" fill="none" stroke="${P.cream}" stroke-width="2" stroke-linecap="round" stroke-opacity="0.9"/>
+  `;
 }
 
-/** Build the complete 512x512 SVG + CutoutRigManifest for a Figura definition. */
+/** Brass-inlaid domino center divider bar (horizontal or vertical). */
+function bakeliteDivider(x1, y1, x2, y2) {
+  return `
+    <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${P.ink}" stroke-width="3.2" stroke-linecap="round"/>
+    <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${P.brass}" stroke-width="1.2" stroke-linecap="round"/>
+  `;
+}
+
+/** Real toothed brass clockwork gear polygon with spokes & center axle. */
+function gearSvg(cx, cy, outerR, innerR, teeth = 10, fill = P.ochre, sw = 2) {
+  const pts = [];
+  const step = (Math.PI * 2) / teeth;
+  for (let i = 0; i < teeth; i++) {
+    const a0 = i * step;
+    const a1 = a0 + step * 0.18;
+    const a2 = a0 + step * 0.44;
+    const a3 = a0 + step * 0.62;
+    pts.push(`${(cx + Math.cos(a0) * innerR).toFixed(1)},${(cy + Math.sin(a0) * innerR).toFixed(1)}`);
+    pts.push(`${(cx + Math.cos(a1) * outerR).toFixed(1)},${(cy + Math.sin(a1) * outerR).toFixed(1)}`);
+    pts.push(`${(cx + Math.cos(a2) * outerR).toFixed(1)},${(cy + Math.sin(a2) * outerR).toFixed(1)}`);
+    pts.push(`${(cx + Math.cos(a3) * innerR).toFixed(1)},${(cy + Math.sin(a3) * innerR).toFixed(1)}`);
+  }
+  const holeR = innerR * 0.62;
+  const hubR = innerR * 0.28;
+  return `
+    <polygon points="${pts.join(' ')}" fill="${fill}" stroke="${P.ink}" stroke-width="${sw}" stroke-linejoin="round"/>
+    <circle cx="${cx}" cy="${cy}" r="${holeR.toFixed(1)}" fill="${P.walnut}" stroke="${P.ink}" stroke-width="1.6"/>
+    <line x1="${(cx - holeR).toFixed(1)}" y1="${cy}" x2="${(cx + holeR).toFixed(1)}" y2="${cy}" stroke="${fill}" stroke-width="2.6"/>
+    <line x1="${cx}" y1="${(cy - holeR).toFixed(1)}" x2="${cx}" y2="${(cy + holeR).toFixed(1)}" stroke="${fill}" stroke-width="2.6"/>
+    <circle cx="${cx}" cy="${cy}" r="${hubR.toFixed(1)}" fill="${P.brassLight}" stroke="${P.ink}" stroke-width="1.5"/>
+  `;
+}
+
+/** Crisp 3D isometric wood/enamel block with front, top, and right faces. */
+function isometricCubeSvg(x, y, w, h, dx, dy, frontFill, topFill, sideFill, opts = {}) {
+  const sw = opts.sw ?? 2.3;
+  const grain = opts.grain ? `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#wood-grain)"/>` : '';
+  const innerBevel = opts.innerBevel
+    ? `<rect x="${x + 3.5}" y="${y + 3.5}" width="${w - 7}" height="${h - 7}" rx="2" fill="none" stroke="${P.cream}" stroke-opacity="0.35" stroke-width="1.2"/>`
+    : '';
+  return `
+    <!-- Top isometric face -->
+    <polygon points="${x},${y} ${x + dx},${y - dy} ${x + w + dx},${y - dy} ${x + w},${y}" fill="${topFill}" stroke="${P.ink}" stroke-width="${sw}" stroke-linejoin="round"/>
+    <!-- Right isometric side face -->
+    <polygon points="${x + w},${y} ${x + w + dx},${y - dy} ${x + w + dx},${y + h - dy} ${x + w},${y + h}" fill="${sideFill}" stroke="${P.ink}" stroke-width="${sw}" stroke-linejoin="round"/>
+    <!-- Front face -->
+    <rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${frontFill}" stroke="${P.ink}" stroke-width="${sw}" stroke-linejoin="round"/>
+    ${grain}
+    ${innerBevel}
+    <line x1="${x + 2}" y1="${y + 2}" x2="${x + w - 2}" y2="${y + 2}" stroke="${P.cream}" stroke-opacity="0.35" stroke-width="1.3"/>
+  `;
+}
+
+/** Generate a realistic Archimedes spiral carpenter-tape ribbon SVG path + ticks + numbers! */
+function spiralTapeTailSvg(cx, cy, showNumbers = true) {
+  // Trace a tapering coiled yellow steel tape ribbon from attach point (176,144) curving around (cx,cy)
+  const samples = 44;
+  const outerPts = [];
+  const innerPts = [];
+  const tickLines = [];
+  const labels = [];
+
+  // Angle runs from start (bottom-right where it meets the body) counter-clockwise around 2.15 turns
+  const startTheta = 0.58 * Math.PI;
+  const totalTheta = 2.08 * Math.PI * 2;
+
+  for (let i = 0; i <= samples; i++) {
+    const t = i / samples; // 0 = base near body, 1 = tight inner coil tip
+    const theta = startTheta + t * totalTheta;
+    const rOuter = 66 * (1 - 0.78 * t);
+    const width = 20 * (1 - 0.56 * t);
+    const rInner = Math.max(3, rOuter - width);
+
+    const ox = cx + Math.cos(theta) * rOuter;
+    const oy = cy + Math.sin(theta) * rOuter;
+    const ix = cx + Math.cos(theta) * rInner;
+    const iy = cy + Math.sin(theta) * rInner;
+
+    outerPts.push([ox, oy]);
+    innerPts.push([ix, iy]);
+
+    // Millimeter & quarter-inch ruler ticks along outer edge
+    if (i > 0 && i < samples - 2) {
+      const major = i % 3 === 0;
+      const tickLen = major ? width * 0.42 : width * 0.24;
+      const tx = cx + Math.cos(theta) * (rOuter - tickLen);
+      const ty = cy + Math.sin(theta) * (rOuter - tickLen);
+      tickLines.push(
+        `<line x1="${ox.toFixed(1)}" y1="${oy.toFixed(1)}" x2="${tx.toFixed(1)}" y2="${ty.toFixed(1)}" stroke="${P.ink}" stroke-width="${major ? 1.8 : 1.1}"/>`
+      );
+    }
+
+    // Place crisp inch numbers 1, 2, 3, 4 on the outer visible coil band
+    if (showNumbers && (i === 5 || i === 10 || i === 15 || i === 20)) {
+      const num = i / 5;
+      const rMid = rOuter - width * 0.58;
+      const lx = cx + Math.cos(theta) * rMid;
+      const ly = cy + Math.sin(theta) * rMid;
+      const rotDeg = ((theta * 180) / Math.PI + 90).toFixed(1);
+      labels.push(
+        `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" dy="0.35em" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="10.5" fill="${P.ink}" text-anchor="middle" transform="rotate(${rotDeg} ${lx.toFixed(1)} ${ly.toFixed(1)})">${num}</text>`
+      );
+    }
+  }
+
+  // Smooth curved tape band connecting cleanly to torso socket (no bowtie crossing!)
+  const ox0 = outerPts[0][0].toFixed(1), oy0 = outerPts[0][1].toFixed(1);
+  const ix0 = innerPts[0][0].toFixed(1), iy0 = innerPts[0][1].toFixed(1);
+  const collarPoly = `M ${ox0} ${oy0} Q 146 164, 184 154 L 184 134 Q 148 144, ${ix0} ${iy0} Z`;
+
+  const outerPath = outerPts.map(([x, y], i) => `${i === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${y.toFixed(1)}`).join(' ');
+  const innerRev = [...innerPts].reverse().map(([x, y]) => `L ${x.toFixed(1)} ${y.toFixed(1)}`).join(' ');
+
+  return `
+    <!-- Base collar linking tape tail tightly into torso socket -->
+    <path d="${collarPoly}" fill="${P.ochreDark}" stroke="${P.ink}" stroke-width="2.4" stroke-linejoin="round"/>
+    <!-- Coiled yellow steel tape ribbon -->
+    <path d="${outerPath} ${innerRev} Z" fill="url(#grad-tape)" stroke="${P.ink}" stroke-width="2.5" stroke-linejoin="round"/>
+    <!-- Subtle paper-grain & metallic sheen along outer coil -->
+    <path d="${outerPath} ${innerRev} Z" fill="url(#riso-dots)"/>
+    <!-- Crisp black ruler graduation ticks -->
+    ${tickLines.join('')}
+    <!-- Inch markings 1..4 along coiled tape -->
+    ${labels.join('')}
+    <!-- Inner curled dark coil core eye -->
+    <circle cx="${cx}" cy="${cy}" r="5.5" fill="${P.ochreDark}" stroke="${P.ink}" stroke-width="2"/>
+    ${rivetDot(170, 144, 2.5)}
+  `;
+}
+
+/** Generate an ivory & brass semicircular protractor wing (left or right). */
+function protractorWingSvg(pivotX, pivotY, dir = -1, labelSide = true) {
+  // dir = -1 for left wing extending left/down-outward; dir = +1 for right wing extending right
+  const rOut = 82;
+  const rMid = 64;
+  const rIn = 40;
+  // Semicircle swept cleanly outward from the shoulder hinge
+  const startDeg = dir === -1 ? 115 : -65;
+  const endDeg = dir === -1 ? 265 : 85;
+  const rad = (d) => (d * Math.PI) / 180;
+
+  const pOutStart = [pivotX + Math.cos(rad(startDeg)) * rOut, pivotY + Math.sin(rad(startDeg)) * rOut];
+  const pOutEnd = [pivotX + Math.cos(rad(endDeg)) * rOut, pivotY + Math.sin(rad(endDeg)) * rOut];
+  const pInEnd = [pivotX + Math.cos(rad(endDeg)) * rIn, pivotY + Math.sin(rad(endDeg)) * rIn];
+  const pInStart = [pivotX + Math.cos(rad(startDeg)) * rIn, pivotY + Math.sin(rad(startDeg)) * rIn];
+
+  const ticks = [];
+  const degLabels = [];
+  const numSteps = 12; // every 15 degrees from 0 to 180
+  for (let i = 0; i <= numSteps; i++) {
+    const frac = i / numSteps;
+    const deg = startDeg + frac * (endDeg - startDeg);
+    const a = rad(deg);
+    const major = i % 2 === 0;
+    const rTickIn = major ? rOut - 13 : rOut - 7;
+    ticks.push(
+      `<line x1="${(pivotX + Math.cos(a) * rOut).toFixed(1)}" y1="${(pivotY + Math.sin(a) * rOut).toFixed(1)}" x2="${(pivotX + Math.cos(a) * rTickIn).toFixed(1)}" y2="${(pivotY + Math.sin(a) * rTickIn).toFixed(1)}" stroke="${P.ink}" stroke-width="${major ? 1.8 : 1.1}"/>`
+    );
+    if (labelSide && major && i > 0 && i < numSteps) {
+      const val = i * 15;
+      const rTxt = rOut - 21;
+      const tx = pivotX + Math.cos(a) * rTxt;
+      const ty = pivotY + Math.sin(a) * rTxt;
+      degLabels.push(
+        `<text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" dy="0.35em" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="8.2" fill="${P.ink}" text-anchor="middle">${val}°</text>`
+      );
+    }
+  }
+
+  return `
+    <!-- Outer semicircular ivory protractor blade -->
+    <path d="M ${pOutStart[0].toFixed(1)} ${pOutStart[1].toFixed(1)} A ${rOut} ${rOut} 0 0 1 ${pOutEnd[0].toFixed(1)} ${pOutEnd[1].toFixed(1)} L ${pInEnd[0].toFixed(1)} ${pInEnd[1].toFixed(1)} A ${rIn} ${rIn} 0 0 0 ${pInStart[0].toFixed(1)} ${pInStart[1].toFixed(1)} Z"
+          fill="${P.ivory}" stroke="${P.ink}" stroke-width="2.6" stroke-linejoin="round"/>
+    <!-- Subtle inner track arc -->
+    <path d="M ${(pivotX + Math.cos(rad(startDeg)) * rMid).toFixed(1)} ${(pivotY + Math.sin(rad(startDeg)) * rMid).toFixed(1)} A ${rMid} ${rMid} 0 0 1 ${(pivotX + Math.cos(rad(endDeg)) * rMid).toFixed(1)} ${(pivotY + Math.sin(rad(endDeg)) * rMid).toFixed(1)}"
+          fill="none" stroke="${P.brassDark}" stroke-width="1.3" stroke-dasharray="3,2"/>
+    <!-- Brass mounting cuff & feathered wood shoulder bracket -->
+    <path d="M ${pivotX} ${pivotY} L ${pInStart[0].toFixed(1)} ${pInStart[1].toFixed(1)} A ${rIn} ${rIn} 0 0 1 ${pInEnd[0].toFixed(1)} ${pInEnd[1].toFixed(1)} Z"
+          fill="url(#grad-beech)" stroke="${P.ink}" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M ${pivotX} ${pivotY} L ${(pivotX + Math.cos(rad(startDeg + 18)) * 28).toFixed(1)} ${(pivotY + Math.sin(rad(startDeg + 18)) * 28).toFixed(1)} A 28 28 0 0 1 ${(pivotX + Math.cos(rad(endDeg - 18)) * 28).toFixed(1)} ${(pivotY + Math.sin(rad(endDeg - 18)) * 28).toFixed(1)} Z"
+          fill="url(#grad-brass)" stroke="${P.ink}" stroke-width="2"/>
+    <!-- Protractor degree ticks & angle labels -->
+    ${ticks.join('')}
+    ${degLabels.join('')}
+    <!-- Brass hinge rivets -->
+    ${rivetDot(pivotX + dir * 16, pivotY - 10, 2.3)}
+    ${rivetDot(pivotX + dir * 16, pivotY + 12, 2.3)}
+    <circle cx="${pivotX}" cy="${pivotY}" r="7.5" fill="url(#grad-brass)" stroke="${P.ink}" stroke-width="2.2"/>
+    <circle cx="${pivotX}" cy="${pivotY}" r="2.6" fill="${P.ink}"/>
+  `;
+}
+
+// ============================================================================
+// ALL 15 ZONE 1 FIGURA SPECIFICATIONS (BAUHAUS RISOGRAPH & PAPERCRAFT EDITION)
+// ============================================================================
+
+const FIGURA_SPECS = [
+  // --------------------------------------------------------------------------
+  // 1. FLAPKIT — 2-Fold Paper Fox (ORIGAMI)
+  // --------------------------------------------------------------------------
+  {
+    id: 'flapkit',
+    name: 'Flapkit',
+    family: 'ORIGAMI',
+    joints: { head: [148, 94], wing: [56, 146], limb: [134, 154], eyelet: [134, 114] },
+    pivots: { head: [60, 134], wing: [170, 136], limb: [56, 36] },
+    motion: { torso: 2, head: 7, wing: 12, limb: 10 },
+    portraitPose: { tx: 224, ty: 146, scale: 0.94, shadowRx: 78, shadowRy: 12, shadowY: 228 },
+    blueprintAnnotations: `
+      <line x1="298" y1="62" x2="334" y2="42" stroke="${P.ink}" stroke-width="1.2" stroke-dasharray="3,2"/>
+      <circle cx="298" cy="62" r="2.5" fill="${P.scarlet}"/>
+      ${monoLabel(338, 42, '2-FOLD EARS', 9.5, P.ink)}
+      <line x1="126" y1="124" x2="72" y2="96" stroke="${P.ink}" stroke-width="1.2"/>
+      <circle cx="126" cy="124" r="2.5" fill="${P.scarlet}"/>
+      ${monoLabel(20, 86, 'VALLEY CREASE', 9.5, P.ink)}
+      ${monoLabel(316, 232, 'ORIGAMI FOX · 1/2', 9.5, P.scarlet)}
+    `,
+    svg: {
+      torso: `
+        <!-- Multi-faceted scarlet & archival-cream folded cardstock fox body -->
+        <polygon points="52,148 96,78 158,92 148,180 68,186" fill="${P.scarlet}" stroke="${P.ink}" stroke-width="2.6"/>
+        <!-- Lit shoulder paper fold -->
+        <polygon points="96,78 158,92 118,144 74,116" fill="${P.scarletLight}" stroke="${P.ink}" stroke-width="2.2"/>
+        <!-- Inner cream cardstock chest bib -->
+        <polygon points="118,144 158,92 154,158 128,182" fill="${P.ivory}" stroke="${P.ink}" stroke-width="2.2"/>
+        <!-- Deep fold shadow underbelly -->
+        <polygon points="52,148 118,144 128,182 68,186" fill="${P.scarletDark}" stroke="${P.ink}" stroke-width="2.2"/>
+        <!-- Risograph paper texture over shadow -->
+        <polygon points="52,148 118,144 68,186" fill="url(#riso-hatch)"/>
+        <!-- Folded hind leg + dark paper fox sock -->
+        <polygon points="64,174 96,170 88,200 62,200" fill="${P.scarlet}" stroke="${P.ink}" stroke-width="2.5"/>
+        <polygon points="62,200 88,200 98,212 58,212" fill="${P.ink}" stroke="${P.ink}" stroke-width="2.2"/>
+        <line x1="78" y1="172" x2="74" y2="200" stroke="${P.ink}" stroke-width="1.6" stroke-dasharray="4,3"/>
+        <!-- Crisp origami fold valley crease lines (2 clean folds, symmetrical!) -->
+        <line x1="74" y1="116" x2="148" y2="152" stroke="${P.ink}" stroke-width="1.7" stroke-dasharray="5,3"/>
+        <line x1="96" y1="78" x2="128" y2="182" stroke="${P.cream}" stroke-opacity="0.4" stroke-width="1.4"/>
+      `,
+      head: `
+        <!-- Sharp folded origami fox ears -->
+        <polygon points="48,116 74,34 106,92" fill="${P.scarlet}" stroke="${P.ink}" stroke-width="2.6"/>
+        <polygon points="62,56 76,94 94,90" fill="${P.ivory}" stroke="${P.ink}" stroke-width="2"/>
+        <polygon points="94,90 124,28 144,98" fill="${P.scarletLight}" stroke="${P.ink}" stroke-width="2.6"/>
+        <polygon points="114,50 122,90 134,90" fill="${P.ivory}" stroke="${P.ink}" stroke-width="2"/>
+        <!-- Multi-faceted origami fox head & diamond snout -->
+        <polygon points="46,118 106,88 184,126 112,162 56,146" fill="${P.scarlet}" stroke="${P.ink}" stroke-width="2.6"/>
+        <polygon points="46,118 106,88 124,122 56,146" fill="${P.scarletLight}" stroke="${P.ink}" stroke-width="2"/>
+        <!-- Cream folded lower cheek facet -->
+        <polygon points="104,122 184,126 112,162 84,148" fill="${P.ivory}" stroke="${P.ink}" stroke-width="2.2"/>
+        <polygon points="104,122 184,126 112,162" fill="url(#paper-fold-grain)"/>
+        <!-- Sharp black origami nose tip -->
+        <polygon points="164,116 184,126 168,136 160,126" fill="${P.ink}"/>
+        <!-- Alert folded fox eye -->
+        <polygon points="116,108 134,113 122,124 112,118" fill="${P.ink}"/>
+        <circle cx="122" cy="114" r="2.3" fill="${P.cream}"/>
+        <!-- Cheek crease dash -->
+        <line x1="60" y1="134" x2="144" y2="112" stroke="${P.ink}" stroke-width="1.5" stroke-dasharray="4,3"/>
+      `,
+      wing: `
+        <!-- Sweeping bushy 2-fold origami fox tail with cream tip -->
+        <polygon points="174,138 118,60 30,86 74,162 156,160" fill="${P.scarlet}" stroke="${P.ink}" stroke-width="2.6"/>
+        <polygon points="174,138 118,60 104,124" fill="${P.scarletLight}" stroke="${P.ink}" stroke-width="2.2"/>
+        <!-- Crisp cream folded tail tip -->
+        <polygon points="118,60 30,86 76,120 104,124" fill="${P.ivory}" stroke="${P.ink}" stroke-width="2.4"/>
+        <!-- Shadow underside facet -->
+        <polygon points="74,162 104,124 174,138 156,160" fill="${P.scarletDark}" stroke="${P.ink}" stroke-width="2.2"/>
+        <!-- Two dashed origami fold creases -->
+        <line x1="76" y1="120" x2="168" y2="138" stroke="${P.ink}" stroke-width="1.8" stroke-dasharray="5,3"/>
+        <line x1="118" y1="60" x2="74" y2="162" stroke="${P.ink}" stroke-width="1.5" stroke-dasharray="4,3"/>
+      `,
+      limb: `
+        <!-- Folded front fox foreleg & dark paper paw -->
+        <polygon points="44,28 70,32 76,78 50,78" fill="${P.scarletLight}" stroke="${P.ink}" stroke-width="2.5"/>
+        <polygon points="50,78 76,78 88,94 48,94" fill="${P.ink}" stroke="${P.ink}" stroke-width="2.2"/>
+        <line x1="56" y1="32" x2="62" y2="78" stroke="${P.ink}" stroke-width="1.5" stroke-dasharray="4,3"/>
+      `,
+    },
+  },
+
+  // --------------------------------------------------------------------------
+  // 2. BOATLET — Newspaper Skiff (ORIGAMI)
+  // --------------------------------------------------------------------------
+  {
+    id: 'boatlet',
+    name: 'Boatlet',
+    family: 'ORIGAMI',
+    joints: { head: [154, 122], wing: [112, 128], limb: [108, 152], eyelet: [112, 146] },
+    pivots: { head: [44, 124], wing: [112, 178], limb: [54, 30] },
+    zOrder: { wing_flap: 1, base_torso: 2, head_dial: 3, fore_limb: 4 },
+    motion: { torso: 3, head: 5, wing: 8, limb: 14 },
+    portraitPose: { tx: 218, ty: 148, scale: 0.88, shadowRx: 88, shadowRy: 11, shadowY: 226 },
+    blueprintAnnotations: `
+      <line x1="220" y1="54" x2="292" y2="48" stroke="${P.ink}" stroke-width="1.2" stroke-dasharray="3,2"/>
+      <circle cx="220" cy="54" r="2.5" fill="${P.cobalt}"/>
+      ${monoLabel(298, 48, 'TWIN EVEN SAILS', 9.5, P.cobalt)}
+      <line x1="138" y1="196" x2="72" y2="216" stroke="${P.ink}" stroke-width="1.2"/>
+      <circle cx="138" cy="196" r="2.5" fill="${P.cobalt}"/>
+      ${monoLabel(18, 232, 'EVEN HULL · 2+2=4', 9.5, P.ink)}
+      ${monoLabel(312, 232, 'NEWSPRINT SKIFF', 9.5, P.cobalt)}
+    `,
+    svg: {
+      torso: `
+        <!-- Folded archival newspaper boat hull -->
+        <polygon points="18,128 206,128 176,196 48,196" fill="${P.ivory}" stroke="${P.ink}" stroke-width="2.6"/>
+        <!-- Inner folded newsprint crease shadow -->
+        <polygon points="18,128 112,156 206,128 176,196 48,196" fill="${P.puttyLight}" stroke="${P.ink}" stroke-width="2.2"/>
+        <polygon points="112,156 206,128 176,196 112,196" fill="url(#riso-hatch)"/>
+        <!-- Cobalt Bauhaus waterline stripe -->
+        <polygon points="39,174 185,174 176,196 48,196" fill="${P.cobalt}" stroke="${P.ink}" stroke-width="2.4"/>
+        <!-- Symmetrical miniature newsprint text rules (no backwards glyphs!) -->
+        <line x1="42" y1="142" x2="88" y2="148" stroke="${P.ink}" stroke-opacity="0.3" stroke-width="1.8"/>
+        <line x1="46" y1="150" x2="90" y2="156" stroke="${P.ink}" stroke-opacity="0.3" stroke-width="1.8"/>
+        <line x1="136" y1="148" x2="182" y2="142" stroke="${P.ink}" stroke-opacity="0.3" stroke-width="1.8"/>
+        <line x1="134" y1="156" x2="178" y2="150" stroke="${P.ink}" stroke-opacity="0.3" stroke-width="1.8"/>
+        <!-- 4 symmetrical brass porthole rivets (2 + 2 even pairs!) -->
+        ${rivetDot(72, 185, 4.2)}
+        ${rivetDot(96, 185, 4.2)}
+        ${rivetDot(128, 185, 4.2)}
+        ${rivetDot(152, 185, 4.2)}
+        <!-- Folded paper wave keel stand grounded at y=212 -->
+        <polygon points="56,196 168,196 156,212 68,212" fill="${P.sky}" stroke="${P.ink}" stroke-width="2.4"/>
+        <polygon points="56,196 112,204 168,196 156,212 68,212" fill="${P.skyDark}" fill-opacity="0.35"/>
+      `,
+      head: `
+        <!-- Folded origami newsprint bow mascot + signal orange pennant -->
+        <polygon points="34,118 94,76 140,126 66,144" fill="${P.ivory}" stroke="${P.ink}" stroke-width="2.6"/>
+        <polygon points="94,76 140,126 102,135" fill="${P.cobalt}" stroke="${P.ink}" stroke-width="2.2"/>
+        <polygon points="34,118 94,76 102,135 66,144" fill="url(#paper-fold-grain)"/>
+        <!-- Friendly crisp eye & smile -->
+        <circle cx="80" cy="111" r="5.5" fill="${P.ink}"/>
+        <circle cx="82" cy="109" r="2" fill="${P.cream}"/>
+        <path d="M 88 124 Q 98 131 108 122" fill="none" stroke="${P.ink}" stroke-width="2.4"/>
+        <!-- Signal orange folded pennant -->
+        <line x1="74" y1="90" x2="74" y2="40" stroke="${P.ink}" stroke-width="2.8"/>
+        <polygon points="74,42 132,57 74,72" fill="${P.orange}" stroke="${P.ink}" stroke-width="2.4"/>
+        <line x1="76" y1="57" x2="116" y2="57" stroke="${P.cream}" stroke-width="1.6" stroke-dasharray="4,3"/>
+      `,
+      wing: `
+        <!-- Classic central origami boat peak & twin newsprint sails -->
+        <polygon points="112,26 36,184 112,184" fill="${P.cream}" stroke="${P.ink}" stroke-width="2.6"/>
+        <polygon points="112,26 188,184 112,184" fill="${P.ivory}" stroke="${P.ink}" stroke-width="2.6"/>
+        <polygon points="112,26 188,184 112,184" fill="url(#riso-hatch)"/>
+        <!-- Cobalt architectural sail bands -->
+        <polygon points="60,126 112,126 112,142 52,142" fill="${P.cobalt}" stroke="${P.ink}" stroke-width="2"/>
+        <polygon points="112,126 164,126 172,142 112,142" fill="${P.cobaltDark}" stroke="${P.ink}" stroke-width="2"/>
+        <!-- Center valley fold spine -->
+        <line x1="112" y1="26" x2="112" y2="184" stroke="${P.ink}" stroke-width="2.6"/>
+        <line x1="112" y1="56" x2="152" y2="184" stroke="${P.ink}" stroke-opacity="0.35" stroke-width="1.5" stroke-dasharray="4,3"/>
+      `,
+      limb: `
+        <!-- Stained-beechwood & signal-orange cardstock oar -->
+        <rect x="47" y="24" width="14" height="36" rx="4" fill="url(#grad-beech)" stroke="${P.ink}" stroke-width="2.4"/>
+        <polygon points="40,58 68,58 74,90 34,90" fill="${P.orange}" stroke="${P.ink}" stroke-width="2.5"/>
+        <polygon points="54,58 68,58 74,90 54,90" fill="${P.orangeDark}" fill-opacity="0.45"/>
+        <line x1="54" y1="58" x2="54" y2="88" stroke="${P.ink}" stroke-width="1.8"/>
+      `,
+    },
+  },
+
+  // --------------------------------------------------------------------------
+  // 3. CRANEFOLD — 1/2 & 1/4 Origami Dragon (ORIGAMI — Reference Board Match!)
+  // --------------------------------------------------------------------------
+  {
+    id: 'cranefold',
+    name: 'Cranefold',
+    family: 'ORIGAMI',
+    joints: { head: [150, 88], wing: [102, 108], limb: [138, 150], eyelet: [112, 118] },
+    pivots: { head: [48, 148], wing: [134, 182], limb: [46, 32] },
+    motion: { torso: 2, head: 6, wing: 13, limb: 9 },
+    portraitPose: { tx: 222, ty: 158, scale: 0.78, shadowRx: 86, shadowRy: 11, shadowY: 236 },
+    blueprintAnnotations: `
+      <line x1="138" y1="68" x2="86" y2="48" stroke="${P.ink}" stroke-width="1.2" stroke-dasharray="3,2"/>
+      <circle cx="138" cy="68" r="2.5" fill="${P.scarlet}"/>
+      ${monoLabel(18, 48, 'WING CREASE', 9.5, P.ink)}
+      <line x1="274" y1="190" x2="322" y2="212" stroke="${P.ink}" stroke-width="1.2"/>
+      <circle cx="274" cy="190" r="2.5" fill="${P.scarlet}"/>
+      ${monoLabel(326, 212, 'ORIGAMI DRAGON', 9.5, P.scarlet)}
+      ${monoLabel(18, 28, 'FRACTION FOLDS · 1/2 · 1/4', 9.5, P.ink)}
+    `,
+    svg: {
+      torso: `
+        <!-- Serrated folded scarlet & cream origami dragon tail -->
+        <polygon points="10,110 38,142 26,158 14,138" fill="${P.scarletLight}" stroke="${P.ink}" stroke-width="2.4"/>
+        <polygon points="26,158 58,144 68,176 34,174" fill="${P.scarlet}" stroke="${P.ink}" stroke-width="2.4"/>
+        <polygon points="38,142 56,126 58,144" fill="${P.ivory}" stroke="${P.ink}" stroke-width="2"/>
+        <!-- Multi-faceted origami dragon torso -->
+        <polygon points="58,144 122,110 160,86 154,158 110,184 68,176" fill="${P.scarlet}" stroke="${P.ink}" stroke-width="2.6"/>
+        <!-- Lit dorsal facet & serrated paper spines -->
+        <polygon points="58,144 122,110 116,158" fill="${P.scarletLight}" stroke="${P.ink}" stroke-width="2.2"/>
+        <polygon points="74,132 88,116 96,126" fill="${P.scarletLight}" stroke="${P.ink}" stroke-width="2"/>
+        <polygon points="98,120 112,102 120,112" fill="${P.scarletLight}" stroke="${P.ink}" stroke-width="2"/>
+        <!-- Cream folded chest/belly paper plates -->
+        <polygon points="116,158 160,86 156,154 126,178" fill="${P.ivory}" stroke="${P.ink}" stroke-width="2.2"/>
+        <line x1="126" y1="142" x2="156" y2="128" stroke="${P.ink}" stroke-width="1.6"/>
+        <line x1="122" y1="160" x2="154" y2="146" stroke="${P.ink}" stroke-width="1.6"/>
+        <!-- Shadow underbelly facet -->
+        <polygon points="68,176 116,158 126,178 110,184" fill="${P.scarletDark}" stroke="${P.ink}" stroke-width="2.2"/>
+        <!-- Sharp folded hind dragon leg & triangular paper talons -->
+        <polygon points="70,168 102,164 96,198 68,198" fill="${P.scarletDark}" stroke="${P.ink}" stroke-width="2.5"/>
+        <polygon points="68,198 96,198 108,212 62,212" fill="${P.scarlet}" stroke="${P.ink}" stroke-width="2.4"/>
+        <polygon points="96,204 112,212 96,212" fill="${P.ivory}" stroke="${P.ink}" stroke-width="1.8"/>
+        <!-- Dashed fold crease line -->
+        <line x1="84" y1="138" x2="148" y2="156" stroke="${P.ink}" stroke-width="1.6" stroke-dasharray="5,3"/>
+      `,
+      head: `
+        <!-- Segmented faceted scarlet origami dragon neck -->
+        <polygon points="32,154 64,144 96,86 64,96" fill="${P.scarlet}" stroke="${P.ink}" stroke-width="2.6"/>
+        <polygon points="64,96 96,86 108,112 56,148" fill="${P.scarletLight}" stroke="${P.ink}" stroke-width="2.2"/>
+        <polygon points="56,148 96,110 108,112 72,152" fill="${P.ivory}" stroke="${P.ink}" stroke-width="2"/>
+        <!-- Swept-back angular origami horns -->
+        <polygon points="82,86 52,32 100,72" fill="${P.ivory}" stroke="${P.ink}" stroke-width="2.4"/>
+        <polygon points="98,76 84,24 120,70" fill="${P.scarletLight}" stroke="${P.ink}" stroke-width="2.4"/>
+        <polygon points="98,76 84,24 106,68" fill="${P.scarlet}" stroke="${P.ink}" stroke-width="1.8"/>
+        <!-- Chiseled multi-facet dragon snout & hinged lower jaw -->
+        <polygon points="78,78 134,66 192,94 156,112 92,106" fill="${P.scarlet}" stroke="${P.ink}" stroke-width="2.6"/>
+        <polygon points="78,78 134,66 146,92 92,106" fill="${P.scarletLight}" stroke="${P.ink}" stroke-width="2"/>
+        <polygon points="116,106 172,110 148,128 98,118" fill="${P.scarletDark}" stroke="${P.ink}" stroke-width="2.4"/>
+        <!-- Fierce amber origami diamond eye -->
+        <polygon points="120,82 140,84 128,96 116,90" fill="${P.ochreBright}" stroke="${P.ink}" stroke-width="1.8"/>
+        <circle cx="130" cy="88" r="2.5" fill="${P.ink}"/>
+      `,
+      wing: `
+        <!-- Rear folded crimson wing peak peeking behind -->
+        <polygon points="134,182 16,66 86,28 118,120" fill="${P.scarletDark}" stroke="${P.ink}" stroke-width="2.5"/>
+        <!-- Iconic front Cranefold wing with 1/2 & 1/4 FOLD crease lines (matching 01_creature_taxonomy.jpg!) -->
+        <polygon points="134,182 54,48 206,56 176,174" fill="${P.scarlet}" stroke="${P.ink}" stroke-width="2.6"/>
+        <polygon points="134,182 96,74 206,56 176,174" fill="${P.ivory}" stroke="${P.ink}" stroke-width="2.5"/>
+        <polygon points="134,182 96,74 148,128" fill="${P.cream}" stroke="${P.ink}" stroke-width="2.2"/>
+        <polygon points="96,74 206,56 148,128" fill="url(#paper-fold-grain)"/>
+        <!-- Crisp dashed fraction fold crease lines -->
+        <line x1="96" y1="74" x2="176" y2="174" stroke="${P.ink}" stroke-width="1.8" stroke-dasharray="5,3"/>
+        <line x1="206" y1="56" x2="134" y2="182" stroke="${P.ink}" stroke-width="1.8" stroke-dasharray="5,3"/>
+        <line x1="96" y1="74" x2="188" y2="112" stroke="${P.ink}" stroke-opacity="0.45" stroke-width="1.4" stroke-dasharray="4,3"/>
+        ${techText(158, 92, '1/2', 17, P.ink)}
+        ${techText(144, 146, '1/4', 13.5, P.scarlet)}
+        ${techText(146, 160, 'FOLD', 9, P.ink)}
+      `,
+      limb: `
+        <!-- Sharp folded origami front dragon leg & claws -->
+        <polygon points="34,24 64,30 78,76 50,82" fill="${P.scarlet}" stroke="${P.ink}" stroke-width="2.6"/>
+        <polygon points="50,82 78,76 86,96 54,96" fill="${P.scarletLight}" stroke="${P.ink}" stroke-width="2.4"/>
+        <polygon points="54,96 88,96 98,104 52,104" fill="${P.ivory}" stroke="${P.ink}" stroke-width="2"/>
+      `,
+    },
+  },
+
+  // --------------------------------------------------------------------------
+  // 4. TRILING — Right-Triangle Sprinter (TANGRAM)
+  // --------------------------------------------------------------------------
+  {
+    id: 'triling',
+    name: 'Triling',
+    family: 'TANGRAM',
+    joints: { head: [148, 92], wing: [86, 146], limb: [130, 166], eyelet: [114, 134] },
+    pivots: { head: [52, 126], wing: [164, 118], limb: [52, 32] },
+    motion: { torso: 3, head: 8, wing: 10, limb: 16 },
+    portraitPose: { tx: 224, ty: 150, scale: 0.92, shadowRx: 78, shadowRy: 11, shadowY: 230 },
+    blueprintAnnotations: `
+      ${monoLabel(248, 56, '3-SIDE SPRINTER', 9.5, P.orange)}
+      <line x1="248" y1="186" x2="296" y2="186" stroke="${P.ink}" stroke-width="1.2"/>
+      <circle cx="248" cy="186" r="2.5" fill="${P.ink}"/>
+      ${monoLabel(300, 186, '90° RIGHT ANGLE', 9.5, P.ink)}
+      ${monoLabel(20, 228, 'BEECHWOOD TANGRAM · 3', 9.5, P.walnut)}
+    `,
+    svg: {
+      torso: `
+        <!-- Stained-beechwood & signal-orange 30-60-90 right-triangle tangram body -->
+        <polygon points="44,176 164,176 164,66" fill="url(#grad-beech)" stroke="${P.ink}" stroke-width="2.6"/>
+        <polygon points="44,176 164,176 164,66" fill="url(#wood-grain)"/>
+        <polygon points="44,176 164,176 112,124" fill="${P.orange}" stroke="${P.ink}" stroke-width="2.4"/>
+        <polygon points="44,176 112,124 112,176" fill="${P.orangeDark}" fill-opacity="0.35"/>
+        <!-- Crisp carpenter square 90° right-angle notch -->
+        <polyline points="142,176 142,154 164,154" fill="none" stroke="${P.cream}" stroke-width="2.6"/>
+        <polyline points="142,176 142,154 164,154" fill="none" stroke="${P.ink}" stroke-width="1.2"/>
+        <!-- 3 inlaid brass unit dots along hypotenuse (countable 3, flips cleanly!) -->
+        ${rivetDot(94, 130, 3.8)}
+        ${rivetDot(118, 108, 3.8)}
+        ${rivetDot(142, 86, 3.8)}
+        <!-- Sprinting stained-beechwood hind triangle leg -->
+        <polygon points="62,176 92,176 74,212 52,212" fill="${P.beechMid}" stroke="${P.ink}" stroke-width="2.5"/>
+        <polygon points="62,176 92,176 74,212 52,212" fill="url(#wood-grain)"/>
+      `,
+      head: `
+        <!-- Sleek signal-orange & ochre tangram runner head -->
+        <polygon points="42,126 98,62 170,118 74,144" fill="${P.orange}" stroke="${P.ink}" stroke-width="2.6"/>
+        <polygon points="98,62 140,94 86,108" fill="${P.ochreBright}" stroke="${P.ink}" stroke-width="2.2"/>
+        <polygon points="42,126 98,62 86,108" fill="url(#wood-grain)"/>
+        <!-- Crisp Bauhaus circular runner eye -->
+        <circle cx="114" cy="108" r="11" fill="${P.cream}" stroke="${P.ink}" stroke-width="2.4"/>
+        <circle cx="117" cy="108" r="5.2" fill="${P.ink}"/>
+        <circle cx="119" cy="106" r="2" fill="${P.cream}"/>
+      `,
+      wing: `
+        <!-- Aerodynamic cobalt stained-wood tangram tail fin -->
+        <polygon points="164,118 68,72 106,154" fill="${P.cobalt}" stroke="${P.ink}" stroke-width="2.6"/>
+        <polygon points="164,118 68,72 106,154" fill="url(#wood-grain)"/>
+        <polygon points="164,118 112,92 106,154" fill="${P.cobaltDark}" fill-opacity="0.35"/>
+        <!-- White 45° geometry arc -->
+        <path d="M 134 106 A 28 28 0 0 0 132 132" fill="none" stroke="${P.cream}" stroke-width="2"/>
+      `,
+      limb: `
+        <!-- Sprinting front beechwood triangle leg -->
+        <polygon points="40,26 68,32 78,68 50,68" fill="url(#grad-beech)" stroke="${P.ink}" stroke-width="2.5"/>
+        <polygon points="40,26 68,32 78,68 50,68" fill="url(#wood-grain)"/>
+        <polygon points="48,68 84,68 78,78 46,78" fill="${P.ink}" stroke="${P.ink}" stroke-width="2"/>
+      `,
+    },
+  },
+
+  // --------------------------------------------------------------------------
+  // 5. TRIGONIX — 7-Piece Tangram Stag (TANGRAM — Reference Board Match!)
+  // --------------------------------------------------------------------------
+  {
+    id: 'trigonix',
+    name: 'Trigonix',
+    family: 'TANGRAM',
+    joints: { head: [144, 96], wing: [56, 124], limb: [142, 152], eyelet: [120, 120] },
+    pivots: { head: [56, 148], wing: [164, 124], limb: [48, 30] },
+    motion: { torso: 2, head: 6, wing: 9, limb: 12 },
+    portraitPose: { tx: 222, ty: 152, scale: 0.88, shadowRx: 88, shadowRy: 11, shadowY: 232 },
+    blueprintAnnotations: `
+      <!-- Exact 45°, 90°, 135° geometry angle arcs matching 01_creature_taxonomy.jpg! -->
+      <path d="M 218 46 A 24 24 0 0 1 238 38" fill="none" stroke="${P.ink}" stroke-width="1.4" stroke-dasharray="3,2"/>
+      <line x1="196" y1="50" x2="240" y2="50" stroke="${P.ink}" stroke-width="1.2"/>
+      ${monoLabel(172, 42, '45°', 10.5, P.ink)}
+      <path d="M 208 106 A 18 18 0 0 1 226 98" fill="none" stroke="${P.ink}" stroke-width="1.4"/>
+      ${monoLabel(182, 100, '90°', 10.5, P.ink)}
+      <path d="M 280 156 A 20 20 0 0 1 274 178" fill="none" stroke="${P.ink}" stroke-width="1.4"/>
+      ${monoLabel(288, 168, '135°', 10.5, P.ink)}
+      <line x1="282" y1="204" x2="316" y2="220" stroke="${P.ink}" stroke-width="1.2"/>
+      ${monoLabel(320, 220, '7-PIECE TANGRAM', 9.5, P.cobalt)}
+    `,
+    svg: {
+      torso: `
+        <!-- 7-Piece Stained Beechwood & Bauhaus Tangram Stag Body (01_creature_taxonomy.jpg) -->
+        <!-- Piece 1: Signal Orange rump trapezoid/triangle -->
+        <polygon points="34,116 74,116 74,158 34,158" fill="${P.orange}" stroke="${P.ink}" stroke-width="2.5"/>
+        <!-- Piece 2: Large Cobalt Blue back right-triangle -->
+        <polygon points="74,116 146,88 74,158" fill="${P.cobalt}" stroke="${P.ink}" stroke-width="2.5"/>
+        <!-- Piece 3: Large Stained Beechwood belly right-triangle -->
+        <polygon points="74,158 146,88 146,158" fill="url(#grad-beech)" stroke="${P.ink}" stroke-width="2.5"/>
+        <!-- Piece 4: Forest Emerald chest diamond/triangle -->
+        <polygon points="118,112 162,112 146,158 118,136" fill="${P.forest}" stroke="${P.ink}" stroke-width="2.5"/>
+        <!-- Piece 5: Orange front chest wedge -->
+        <polygon points="118,136 146,158 122,172" fill="${P.orange}" stroke="${P.ink}" stroke-width="2.4"/>
+        <!-- Woodgrain overlay across all stained wood polygons -->
+        <polygon points="34,116 146,88 162,112 146,158 34,158" fill="url(#wood-grain)"/>
+        <!-- Subtle white 90° corner marker inside wood piece -->
+        <polyline points="134,158 134,146 146,146" fill="none" stroke="${P.cream}" stroke-width="1.8"/>
+        <!-- Hind stained-wood tangram leg (emerald thigh + cobalt lower leg) -->
+        <polygon points="44,158 76,158 62,188 46,188" fill="${P.forest}" stroke="${P.ink}" stroke-width="2.5"/>
+        <polygon points="46,188 64,188 52,212 40,212" fill="${P.cobalt}" stroke="${P.ink}" stroke-width="2.5"/>
+        <polygon points="44,158 76,158 52,212 40,212" fill="url(#wood-grain)"/>
+      `,
+      head: `
+        <!-- Faceted Tangram Stag Neck, Head & Branching Stained-Wood Antlers -->
+        <polygon points="40,152 74,98 106,112 72,158" fill="${P.cobalt}" stroke="${P.ink}" stroke-width="2.5"/>
+        <polygon points="74,98 106,112 96,132 62,134" fill="url(#grad-beech)" stroke="${P.ink}" stroke-width="2.2"/>
+        <!-- Signal-orange triangular stag head -->
+        <polygon points="74,98 160,104 116,132" fill="${P.orange}" stroke="${P.ink}" stroke-width="2.6"/>
+        <polygon points="74,98 160,104 112,116" fill="${P.scarletLight}" stroke="${P.ink}" stroke-width="1.8"/>
+        <polygon points="40,152 74,98 160,104 116,132 72,158" fill="url(#wood-grain)"/>
+        <!-- Alert crisp stag eye -->
+        <circle cx="114" cy="110" r="4.6" fill="${P.ink}"/>
+        <circle cx="115.5" cy="108.5" r="1.7" fill="${P.cream}"/>
+        <!-- Branching Stained-Wood & Emerald Tangram Antlers -->
+        <polygon points="82,96 58,34 88,72" fill="url(#grad-beech)" stroke="${P.ink}" stroke-width="2.3"/>
+        <polygon points="74,66 46,56 76,78" fill="${P.ochre}" stroke="${P.ink}" stroke-width="2.1"/>
+        <polygon points="94,94 128,28 116,84" fill="${P.beechMid}" stroke="${P.ink}" stroke-width="2.3"/>
+        <polygon points="106,68 144,44 122,78" fill="${P.forest}" stroke="${P.ink}" stroke-width="2.2"/>
+        <polygon points="116,52 136,24 128,58" fill="${P.forestLight}" stroke="${P.ink}" stroke-width="2"/>
+      `,
+      wing: `
+        <!-- Sharp beechwood & ochre tangram tail triangle -->
+        <polygon points="166,124 124,96 102,136 146,148" fill="${P.ochre}" stroke="${P.ink}" stroke-width="2.5"/>
+        <polygon points="166,124 124,96 102,136 146,148" fill="url(#wood-grain)"/>
+      `,
+      limb: `
+        <!-- Angular front tangram leg (orange thigh + cobalt/forest hoof aligned to ground) -->
+        <polygon points="36,22 64,24 74,60 48,60" fill="${P.orange}" stroke="${P.ink}" stroke-width="2.5"/>
+        <polygon points="48,60 74,60 62,88 46,88" fill="${P.cobalt}" stroke="${P.ink}" stroke-width="2.5"/>
+        <polygon points="36,22 74,60 62,88 46,88" fill="url(#wood-grain)"/>
+      `,
+    },
+  },
+
+  // --------------------------------------------------------------------------
+  // 6. DECASTAG — 10-Antler Boss Construct (TANGRAM Boss Ace)
+  // --------------------------------------------------------------------------
+  {
+    id: 'decastag',
+    name: 'Decastag',
+    family: 'TANGRAM',
+    joints: { head: [144, 96], wing: [74, 134], limb: [144, 150], eyelet: [120, 120] },
+    pivots: { head: [50, 154], wing: [162, 124], limb: [48, 30] },
+    motion: { torso: 2, head: 5, wing: 7, limb: 10 },
+    portraitPose: { tx: 222, ty: 162, scale: 0.78, shadowRx: 92, shadowRy: 11, shadowY: 236 },
+    blueprintAnnotations: `
+      <line x1="212" y1="42" x2="144" y2="34" stroke="${P.ink}" stroke-width="1.2" stroke-dasharray="3,2"/>
+      <circle cx="212" cy="42" r="2.5" fill="${P.ochre}"/>
+      ${monoLabel(20, 34, '10-TINE CROWN (5+5)', 9.5, P.brassDark)}
+      ${monoLabel(18, 232, 'ARCHITECT UNA BOSS · 10', 9.5, P.scarlet)}
+    `,
+    svg: {
+      torso: `
+        <!-- Regal Stained-Wood Boss Tangram Stag Torso -->
+        <polygon points="44,162 118,84 170,108 158,166 54,166" fill="url(#grad-beech)" stroke="${P.ink}" stroke-width="2.8"/>
+        <polygon points="44,162 118,84 108,166" fill="${P.scarlet}" stroke="${P.ink}" stroke-width="2.5"/>
+        <polygon points="118,84 170,108 108,166" fill="${P.ochre}" stroke="${P.ink}" stroke-width="2.5"/>
+        <polygon points="170,108 158,166 108,166" fill="${P.cobalt}" stroke="${P.ink}" stroke-width="2.5"/>
+        <polygon points="44,162 118,84 170,108 158,166 54,166" fill="url(#wood-grain)"/>
+        <!-- Inlaid miniature 2x5 Ten-Frame brass badge (10 symmetrical countable pips!) -->
+        <rect x="86" y="122" width="58" height="26" rx="4" fill="${P.ivory}" stroke="${P.ink}" stroke-width="2.2"/>
+        <line x1="86" y1="135" x2="144" y2="135" stroke="${P.ink}" stroke-width="1.2"/>
+        ${[0, 1, 2, 3, 4].map((c) => `
+          <circle cx="${92 + c * 11.5}" cy="128.5" r="2.8" fill="${P.scarlet}"/>
+          <circle cx="${92 + c * 11.5}" cy="141.5" r="2.8" fill="${P.cobalt}"/>
+        `).join('')}
+        <!-- Strong walnut & cobalt hind tangram leg -->
+        <polygon points="52,166 84,166 70,196 52,196" fill="${P.beechDark}" stroke="${P.ink}" stroke-width="2.5"/>
+        <polygon points="52,196 72,196 64,212 46,212" fill="${P.cobalt}" stroke="${P.ink}" stroke-width="2.4"/>
+      `,
+      head: `
+        <!-- Noble Tangram Stag Neck & Chiseled Golden Head -->
+        <polygon points="36,156 74,98 106,116 66,162" fill="${P.scarlet}" stroke="${P.ink}" stroke-width="2.6"/>
+        <polygon points="74,98 166,108 112,138" fill="url(#grad-beech)" stroke="${P.ink}" stroke-width="2.6"/>
+        <polygon points="104,102 166,108 134,124" fill="${P.ochre}" stroke="${P.ink}" stroke-width="2.1"/>
+        <polygon points="36,156 74,98 166,108 112,138 66,162" fill="url(#wood-grain)"/>
+        <circle cx="116" cy="112" r="5" fill="${P.ink}"/>
+        <circle cx="118" cy="110" r="1.9" fill="${P.ochreBright}"/>
+        <!-- 10 GOLDEN-OCHRE GEOMETRIC ANTLER TINES (5 left branch + 5 right branch = 10!) -->
+        <!-- Left antler beam + 5 tines -->
+        <polygon points="78,98 56,56 74,64 88,96" fill="${P.ochreDark}" stroke="${P.ink}" stroke-width="2.2"/>
+        <polygon points="62,72 28,58 64,82" fill="url(#grad-gold)" stroke="${P.ink}" stroke-width="2.1"/>
+        <polygon points="58,60 32,34 66,58" fill="url(#grad-gold)" stroke="${P.ink}" stroke-width="2.1"/>
+        <polygon points="64,54 54,18 74,52" fill="url(#grad-gold)" stroke="${P.ink}" stroke-width="2.1"/>
+        <polygon points="72,56 78,22 84,58" fill="url(#grad-gold)" stroke="${P.ink}" stroke-width="2.1"/>
+        <polygon points="76,66 94,42 86,74" fill="url(#grad-gold)" stroke="${P.ink}" stroke-width="2.1"/>
+        <!-- Right antler beam + 5 tines -->
+        <polygon points="94,96 118,54 134,62 106,98" fill="${P.ochreDark}" stroke="${P.ink}" stroke-width="2.2"/>
+        <polygon points="110,68 100,32 120,62" fill="url(#grad-gold)" stroke="${P.ink}" stroke-width="2.1"/>
+        <polygon points="118,58 124,18 130,56" fill="url(#grad-gold)" stroke="${P.ink}" stroke-width="2.1"/>
+        <polygon points="128,58 150,24 136,64" fill="url(#grad-gold)" stroke="${P.ink}" stroke-width="2.1"/>
+        <polygon points="132,68 168,46 138,76" fill="url(#grad-gold)" stroke="${P.ink}" stroke-width="2.1"/>
+        <polygon points="124,80 164,72 130,88" fill="url(#grad-gold)" stroke="${P.ink}" stroke-width="2.1"/>
+        <!-- Crown fork jewel rivet -->
+        ${rivetDot(90, 92, 3.6)}
+      `,
+      wing: `
+        <!-- Royal emerald & gold tangram mantle tail -->
+        <polygon points="168,124 94,64 52,126 118,158" fill="${P.ochre}" stroke="${P.ink}" stroke-width="2.6"/>
+        <polygon points="168,124 94,64 118,158" fill="${P.forest}" stroke="${P.ink}" stroke-width="2.4"/>
+        <polygon points="168,124 94,64 52,126 118,158" fill="url(#wood-grain)"/>
+      `,
+      limb: `
+        <!-- Proud front gold & scarlet tangram leg aligned to ground -->
+        <polygon points="36,22 66,24 76,62 50,62" fill="url(#grad-gold)" stroke="${P.ink}" stroke-width="2.5"/>
+        <polygon points="50,62 76,62 66,90 48,90" fill="${P.scarlet}" stroke="${P.ink}" stroke-width="2.5"/>
+      `,
+    },
+  },
+
+  // --------------------------------------------------------------------------
+  // 7. PIPCUB — [2|3] Tumbling Domino Pup (DOMINO — Pure Pips, Zero Flipped Text!)
+  // --------------------------------------------------------------------------
+  {
+    id: 'pipcub',
+    name: 'Pipcub',
+    family: 'DOMINO',
+    joints: { head: [152, 108], wing: [52, 134], limb: [138, 166], eyelet: [150, 114] },
+    pivots: { head: [50, 132], wing: [168, 134], limb: [50, 28] },
+    motion: { torso: 3, head: 8, wing: 15, limb: 14 },
+    portraitPose: { tx: 224, ty: 150, scale: 0.94, shadowRx: 80, shadowRy: 11, shadowY: 228 },
+    blueprintAnnotations: `
+      <line x1="312" y1="74" x2="340" y2="52" stroke="${P.ink}" stroke-width="1.2" stroke-dasharray="3,2"/>
+      <circle cx="312" cy="74" r="2.5" fill="${P.orange}"/>
+      ${monoLabel(322, 38, '[2|3] FOLDED EARS', 9.5, P.ink)}
+      ${monoLabel(20, 32, '3 + 2 = 5 BAKELITE PIPS', 9.5, P.ink)}
+      ${monoLabel(324, 230, 'DOMINO PUP', 9.5, P.orange)}
+    `,
+    svg: {
+      torso: `
+        <!-- Sculpted 3D-beveled cream bakelite domino pup body ([3|2] = 5 pips!) -->
+        ${bakeliteTile3D(42, 102, 122, 76, 13, 7, 6)}
+        <!-- Brass-inlaid vertical domino bar -->
+        ${bakeliteDivider(103, 108, 103, 172)}
+        <!-- Left half: 3 recessed ebony pips | Right half: 2 recessed signal-orange pips -->
+        ${dominoPips3D(72, 140, 15, 3, 5.4, P.ink, 14)}
+        ${dominoPips3D(134, 140, 13, 2, 5.4, P.orange, 13)}
+        <!-- Hind articulated 3D bakelite domino leg -->
+        <circle cx="68" cy="176" r="7" fill="${P.bakeliteDeep}" stroke="${P.ink}" stroke-width="2"/>
+        ${bakeliteTile3D(52, 176, 28, 32, 7, 4, 4, { inset: 3 })}
+        ${recessedPip(66, 192, 3.8, P.ink)}
+        <!-- Brass collar band & stud -->
+        <rect x="142" y="106" width="12" height="24" rx="4" fill="${P.scarlet}" stroke="${P.ink}" stroke-width="2"/>
+        ${rivetDot(148, 118, 3.4)}
+      `,
+      head: `
+        <!-- Back floppy folded domino ear ([2] pips clearly visible above crown!) -->
+        ${bakeliteTile3D(114, 42, 30, 56, 8, 4, 4, { faceFill: P.bakeliteMid, inset: 3 })}
+        ${dominoPips3D(129, 57, 6, 2, 3.3, P.ink, 7)}
+        <!-- Cute 3D-beveled bakelite domino pup head -->
+        ${bakeliteTile3D(48, 72, 104, 80, 15, 7, 6)}
+        <!-- Foreground floppy folded ebony-trim domino ear ([3] pips!) -->
+        ${bakeliteTile3D(32, 82, 32, 60, 9, 4, 4, { faceFill: '#2C2A27', sideFill: P.ink, inset: 3 })}
+        ${dominoPips3D(48, 112, 6, 3, 3.5, P.cream, 13)}
+        <!-- Expressive recessed pip eyes + friendly snout -->
+        <circle cx="96" cy="108" r="6.2" fill="${P.ink}"/>
+        <circle cx="128" cy="108" r="6.2" fill="${P.ink}"/>
+        <circle cx="98" cy="106" r="2.2" fill="${P.cream}"/>
+        <circle cx="130" cy="106" r="2.2" fill="${P.cream}"/>
+        <!-- Cute rounded bakelite button nose & smile -->
+        <rect x="106" y="118" width="15" height="10" rx="4.5" fill="${P.ink}"/>
+        <ellipse cx="111" cy="121" rx="3" ry="1.4" fill="${P.cream}" fill-opacity="0.5"/>
+        <path d="M 102 136 Q 114 146 126 136" fill="none" stroke="${P.ink}" stroke-width="2.5"/>
+      `,
+      wing: `
+        <!-- Wagging 3D-beveled bakelite domino tile tail -->
+        <g transform="rotate(-24 168 134)">
+          ${bakeliteTile3D(106, 112, 64, 28, 8, 4, 4, { inset: 3 })}
+          ${bakeliteDivider(138, 115, 138, 137)}
+          ${recessedPip(122, 126, 4.2, P.ink)}
+          ${recessedPip(154, 126, 4.2, P.orange)}
+        </g>
+      `,
+      limb: `
+        <!-- Articulated 3D front domino pup paw -->
+        <circle cx="50" cy="28" r="6.5" fill="${P.bakeliteDeep}" stroke="${P.ink}" stroke-width="2"/>
+        ${bakeliteTile3D(34, 24, 30, 50, 9, 4, 4, { inset: 3 })}
+        ${dominoPips3D(49, 49, 5, 2, 3.6, P.ink, 10)}
+      `,
+    },
+  },
+
+  // --------------------------------------------------------------------------
+  // 8. SNAKEEYES — [1|1] Twin-Pip Viper (DOMINO)
+  // --------------------------------------------------------------------------
+  {
+    id: 'snakeeyes',
+    name: 'Snakeeyes',
+    family: 'DOMINO',
+    joints: { head: [144, 90], wing: [54, 154], limb: [126, 180], eyelet: [144, 92] },
+    pivots: { head: [50, 132], wing: [168, 136], limb: [56, 26] },
+    motion: { torso: 3, head: 9, wing: 12, limb: 7 },
+    portraitPose: { tx: 214, ty: 152, scale: 0.90, shadowRx: 88, shadowRy: 11, shadowY: 230 },
+    blueprintAnnotations: `
+      <line x1="242" y1="96" x2="152" y2="54" stroke="${P.ink}" stroke-width="1.2" stroke-dasharray="3,2"/>
+      <circle cx="242" cy="96" r="2.5" fill="${P.scarlet}"/>
+      ${monoLabel(20, 52, '[1|1] VIPER HOOD', 9.5, P.forest)}
+      ${monoLabel(20, 28, 'DOUBLE-ONE TILES · 1+1=2', 9.5, P.forest)}
+    `,
+    svg: {
+      torso: `
+        <!-- Lower coiled 3D Forest Emerald & Cream Bakelite [1|1] Domino -->
+        ${bakeliteTile3D(40, 148, 128, 56, 12, 7, 6, { faceFill: P.forest, sideFill: P.forestDark, inset: 4 })}
+        <rect x="52" y="156" width="104" height="40" rx="8" fill="url(#grad-bakelite)" stroke="${P.ink}" stroke-width="2.2"/>
+        ${bakeliteDivider(104, 158, 104, 194)}
+        ${recessedPip(78, 176, 6.8, P.forest)}
+        ${recessedPip(130, 176, 6.8, P.forest)}
+        <!-- Rising upper 3D emerald domino coil -->
+        ${bakeliteTile3D(82, 86, 76, 66, 11, 7, 6, { faceFill: P.forest, sideFill: P.forestDark, inset: 4 })}
+        <rect x="92" y="95" width="56" height="48" rx="7" fill="url(#grad-bakelite)" stroke="${P.ink}" stroke-width="2.2"/>
+        ${recessedPip(120, 119, 7.2, P.scarlet)}
+        <!-- Brass hinge pin linking coils -->
+        ${rivetDot(96, 148, 3.2)}
+        ${rivetDot(144, 148, 3.2)}
+      `,
+      head: `
+        <!-- Cobra-Hood 3D Emerald & Ivory Domino Head -->
+        ${bakeliteTile3D(44, 70, 106, 74, 14, 7, 6, { faceFill: P.forest, sideFill: P.forestDark, inset: 4 })}
+        <rect x="54" y="80" width="86" height="54" rx="9" fill="url(#grad-bakelite)" stroke="${P.ink}" stroke-width="2.2"/>
+        ${bakeliteDivider(97, 82, 97, 132)}
+        <!-- Iconic glowing [1|1] Snake-Eyes pips -->
+        ${recessedPip(75, 107, 8.2, P.ink)}
+        <circle cx="77" cy="104" r="2.8" fill="${P.ochreBright}"/>
+        ${recessedPip(119, 107, 8.2, P.ink)}
+        <circle cx="121" cy="104" r="2.8" fill="${P.ochreBright}"/>
+        <!-- Crisp forked scarlet paper tongue -->
+        <polyline points="154,116 188,116 204,104" fill="none" stroke="${P.scarlet}" stroke-width="3.2" stroke-linecap="round"/>
+        <polyline points="188,116 204,128" fill="none" stroke="${P.scarlet}" stroke-width="3.2" stroke-linecap="round"/>
+      `,
+      wing: `
+        <!-- Curling 3D bakelite rattle domino tail -->
+        <g transform="rotate(-18 168 136)">
+          ${bakeliteTile3D(78, 94, 92, 42, 10, 5, 5, { faceFill: P.forest, sideFill: P.forestDark, inset: 3 })}
+          <rect x="88" y="102" width="72" height="26" rx="6" fill="url(#grad-bakelite)" stroke="${P.ink}" stroke-width="2"/>
+          ${bakeliteDivider(124, 104, 124, 126)}
+          ${recessedPip(106, 115, 4.8, P.ink)}
+          ${recessedPip(142, 115, 4.8, P.ink)}
+        </g>
+      `,
+      limb: `
+        <!-- Low ground-glide bakelite domino tile -->
+        ${bakeliteTile3D(30, 16, 70, 26, 8, 4, 4, { inset: 3 })}
+        ${bakeliteDivider(65, 19, 65, 39)}
+        ${recessedPip(48, 29, 4, P.forest)}
+        ${recessedPip(82, 29, 4, P.forest)}
+      `,
+    },
+  },
+
+  // --------------------------------------------------------------------------
+  // 9. CLACKSTACK — Articulated Domino Golem (DOMINO — Reference Board Match!)
+  // --------------------------------------------------------------------------
+  {
+    id: 'clackstack',
+    name: 'Clackstack',
+    family: 'DOMINO',
+    joints: { head: [112, 70], wing: [56, 86], limb: [168, 86], eyelet: [112, 114] },
+    pivots: { head: [112, 162], wing: [162, 46], limb: [34, 42] },
+    motion: { torso: 2, head: 4, wing: 10, limb: 11 },
+    portraitPose: { tx: 220, ty: 150, scale: 0.90, shadowRx: 82, shadowRy: 12, shadowY: 230 },
+    blueprintAnnotations: `
+      <line x1="258" y1="64" x2="316" y2="48" stroke="${P.ink}" stroke-width="1.2" stroke-dasharray="3,2"/>
+      <circle cx="258" cy="64" r="2.5" fill="${P.ink}"/>
+      ${monoLabel(320, 48, 'BAKELITE', 9.5, P.ink)}
+      ${monoLabel(320, 60, 'DOMINO TILES', 9.5, P.ink)}
+      <line x1="254" y1="192" x2="322" y2="212" stroke="${P.ink}" stroke-width="1.2"/>
+      <circle cx="254" cy="192" r="2.5" fill="${P.brass}"/>
+      ${monoLabel(326, 212, 'PIVOT JOINTS', 9.5, P.brassDark)}
+      ${monoLabel(20, 32, 'CHEST SUM: 4 + 6 = 10', 9.5, P.ink)}
+    `,
+    svg: {
+      torso: `
+        <!-- Articulated 3D-Beveled Bakelite Domino Golem Torso (matching 01_creature_taxonomy.jpg!) -->
+        <!-- Upper horizontal 3D domino slab [2|2] = 4 pips -->
+        ${bakeliteTile3D(56, 66, 108, 44, 10, 8, 6)}
+        ${bakeliteDivider(110, 72, 110, 104)}
+        ${dominoPips3D(83, 88, 12, 2, 4.5, P.ink, 9)}
+        ${dominoPips3D(137, 88, 12, 2, 4.5, P.ink, 9)}
+        <!-- Lower horizontal 3D domino slab [3|3] = 6 pips (4 + 6 = 10 total!) -->
+        ${bakeliteTile3D(56, 112, 108, 46, 10, 8, 6)}
+        ${bakeliteDivider(110, 118, 110, 152)}
+        ${dominoPips3D(83, 135, 13, 3, 4.5, P.ink, 10)}
+        ${dominoPips3D(137, 135, 13, 3, 4.5, P.ink, 10)}
+        <!-- Articulated hip pivot joints -->
+        <circle cx="80" cy="162" r="7" fill="${P.bakeliteDeep}" stroke="${P.ink}" stroke-width="2.2"/>
+        <circle cx="144" cy="162" r="7" fill="${P.bakeliteDeep}" stroke="${P.ink}" stroke-width="2.2"/>
+        <!-- Left articulated 3D domino leg ([2|1]) -->
+        ${bakeliteTile3D(58, 162, 40, 46, 8, 6, 5, { inset: 3.5 })}
+        ${bakeliteDivider(62, 185, 94, 185)}
+        ${dominoPips3D(78, 174, 8, 2, 3.4, P.ink, 5)}
+        ${recessedPip(78, 197, 3.6, P.ink)}
+        <!-- Right articulated 3D domino leg ([2|2]) -->
+        ${bakeliteTile3D(122, 162, 40, 46, 8, 6, 5, { inset: 3.5 })}
+        ${bakeliteDivider(126, 185, 158, 185)}
+        ${dominoPips3D(142, 174, 8, 2, 3.4, P.ink, 5)}
+        ${dominoPips3D(142, 197, 8, 2, 3.4, P.ink, 5)}
+      `,
+      head: `
+        <!-- Sculpted 3D-Beveled Square Bakelite Domino Golem Head (01_creature_taxonomy.jpg & 02_opten_battle.jpg!) -->
+        ${bakeliteTile3D(74, 88, 72, 70, 12, 9, 7)}
+        <!-- Top face single accent pip on bevel edge -->
+        <ellipse cx="114" cy="94" rx="4.5" ry="2.2" fill="${P.bakeliteDeep}" fill-opacity="0.5"/>
+        <!-- Expressive recessed pip eyes & horizontal divider-bar mouth -->
+        ${recessedPip(95, 114, 5.8, P.ink)}
+        ${recessedPip(125, 114, 5.8, P.ink)}
+        ${bakeliteDivider(88, 136, 132, 136)}
+      `,
+      wing: `
+        <!-- Heavy Articulated 3D-Beveled Rear Bakelite Domino Arm ([2|3]) -->
+        <g transform="rotate(14 162 46)">
+          <!-- Circular pivot shoulder joint -->
+          <circle cx="152" cy="46" r="10" fill="${P.bakeliteBevel}" stroke="${P.ink}" stroke-width="2.4"/>
+          ${rivetDot(152, 46, 3.4)}
+          ${bakeliteTile3D(114, 34, 44, 96, 9, 6, 5, { inset: 3.5 })}
+          ${bakeliteDivider(118, 82, 154, 82)}
+          ${dominoPips3D(136, 58, 9, 2, 4.1, P.ink, 11)}
+          ${dominoPips3D(136, 106, 9, 3, 4.1, P.ink, 11)}
+          <!-- Blocky domino fist cap -->
+          ${bakeliteTile3D(116, 132, 38, 22, 6, 5, 4, { inset: 2.5 })}
+        </g>
+      `,
+      limb: `
+        <!-- Heavy Articulated 3D-Beveled Front Bakelite Domino Fist Arm ([2|3]) -->
+        <g transform="rotate(-10 34 42)">
+          <circle cx="34" cy="42" r="10" fill="${P.bakeliteBevel}" stroke="${P.ink}" stroke-width="2.4"/>
+          ${rivetDot(34, 42, 3.4)}
+          ${bakeliteTile3D(24, 30, 44, 96, 9, 7, 5, { inset: 3.5 })}
+          ${bakeliteDivider(28, 78, 64, 78)}
+          ${dominoPips3D(46, 54, 9, 2, 4.1, P.ink, 11)}
+          ${dominoPips3D(46, 102, 9, 3, 4.1, P.ink, 11)}
+          <!-- Blocky domino fist cap -->
+          ${bakeliteTile3D(26, 128, 38, 22, 6, 6, 4, { inset: 2.5 })}
+        </g>
+      `,
+    },
+  },
+
+  // --------------------------------------------------------------------------
+  // 10. TAPELASH — Tape-Measure Chameleon (METROLOG — Reference Board Match!)
+  // --------------------------------------------------------------------------
+  {
+    id: 'tapelash',
+    name: 'Tapelash',
+    family: 'METROLOG',
+    joints: { head: [154, 114], wing: [56, 144], limb: [140, 158], eyelet: [112, 128] },
+    pivots: { head: [44, 126], wing: [176, 144], limb: [48, 30] },
+    motion: { torso: 2, head: 7, wing: 10, limb: 12 },
+    portraitPose: { tx: 204, ty: 150, scale: 0.88, shadowRx: 106, shadowRy: 12, shadowY: 230 },
+    blueprintAnnotations: `
+      <!-- Exact drafting callouts matching 01_creature_taxonomy.jpg & 04_figura_folio.jpg -->
+      <line x1="306" y1="154" x2="334" y2="112" stroke="${P.ink}" stroke-width="1.2" stroke-dasharray="3,2"/>
+      <circle cx="306" cy="154" r="2.5" fill="${P.ochre}"/>
+      ${monoLabel(338, 106, 'UNCOILING', 9.5, P.ink)}
+      ${monoLabel(338, 118, '1-5" TONGUE', 9.5, P.brassDark)}
+      <line x1="202" y1="132" x2="236" y2="54" stroke="${P.ink}" stroke-width="1.2"/>
+      <circle cx="202" cy="132" r="2.5" fill="${P.ink}"/>
+      ${monoLabel(240, 54, 'STEEL TAPE CASING', 9.5, P.ink)}
+      ${monoLabel(20, 32, 'COILED 1-4" TAIL · METROLOG', 9.5, P.brassDark)}
+    `,
+    svg: {
+      torso: `
+        <!-- Sawtooth dorsal chameleon crest ridge along curved back (04_figura_folio.jpg!) -->
+        <polygon points="62,118 70,104 78,110 86,94 96,100 106,86 116,94 128,84 138,94 148,90 156,104"
+                 fill="${P.ochreDark}" stroke="${P.ink}" stroke-width="2.2" stroke-linejoin="round"/>
+        <!-- Riveted golden-yellow steel chameleon armor torso -->
+        <path d="M 48 164 C 46 92, 110 74, 164 106 L 166 168 Q 108 176 52 168 Z"
+              fill="url(#grad-gold)" stroke="${P.ink}" stroke-width="2.6"/>
+        <!-- Top sunlit steel armor sheen & lower panel seam -->
+        <path d="M 56 134 C 66 98, 114 84, 158 108 L 160 124 C 118 102, 72 114, 54 146 Z"
+              fill="${P.ochreLight}" fill-opacity="0.55"/>
+        <path d="M 52 152 Q 108 164 165 152 L 166 168 Q 108 176 52 168 Z"
+              fill="${P.ochreDark}" fill-opacity="0.65" stroke="${P.ink}" stroke-width="1.8"/>
+        <!-- Circular carpenter tape-measure drum housing on flank (01_creature_taxonomy.jpg!) -->
+        <circle cx="112" cy="128" r="36" fill="#2A2927" stroke="${P.ink}" stroke-width="2.6"/>
+        <!-- Black & white inch graduation ring around drum -->
+        <circle cx="112" cy="128" r="30" fill="${P.ivory}" stroke="${P.ink}" stroke-width="2"/>
+        ${Array.from({ length: 16 }, (_, i) => {
+          const a = (i * Math.PI * 2) / 16;
+          const r1 = 30;
+          const r2 = i % 2 === 0 ? 23.5 : 26;
+          return `<line x1="${(112 + Math.cos(a) * r1).toFixed(1)}" y1="${(128 + Math.sin(a) * r1).toFixed(1)}" x2="${(112 + Math.cos(a) * r2).toFixed(1)}" y2="${(128 + Math.sin(a) * r2).toFixed(1)}" stroke="${P.ink}" stroke-width="${i % 2 === 0 ? 1.8 : 1.1}"/>`;
+        }).join('')}
+        <!-- Inner recessed golden steel drum & dark belt clip -->
+        <circle cx="112" cy="128" r="22" fill="url(#grad-gold)" stroke="${P.ink}" stroke-width="2.2"/>
+        <rect x="101" y="109" width="22" height="38" rx="6" fill="#262523" stroke="${P.ink}" stroke-width="2"/>
+        <circle cx="112" cy="128" r="7.5" fill="url(#grad-brass)" stroke="${P.ink}" stroke-width="1.8"/>
+        <!-- Armor plate rivets -->
+        ${rivetDot(66, 134, 2.4)}
+        ${rivetDot(72, 152, 2.4)}
+        ${rivetDot(154, 132, 2.4)}
+        <!-- Segmented riveted mechanical rear chameleon leg grounded at y=212 -->
+        <path d="M 58 158 L 84 158 L 90 184 L 74 198 L 92 206 L 86 212 L 54 212 L 52 204 L 66 196 L 56 178 Z"
+              fill="url(#grad-gold)" stroke="${P.ink}" stroke-width="2.5" stroke-linejoin="round"/>
+        <circle cx="72" cy="166" r="6" fill="url(#grad-brass)" stroke="${P.ink}" stroke-width="1.8"/>
+        <circle cx="70" cy="186" r="5" fill="url(#grad-brass)" stroke="${P.ink}" stroke-width="1.6"/>
+      `,
+      head: `
+        <!-- Angular Mechanical Chameleon Helmet Head (04_figura_folio.jpg!) -->
+        <polygon points="34,138 56,68 124,104 114,148 42,152" fill="url(#grad-gold)" stroke="${P.ink}" stroke-width="2.6"/>
+        <!-- Lit casque crest bevel facet -->
+        <polygon points="56,68 104,94 64,116 44,104" fill="${P.ochreLight}" stroke="${P.ink}" stroke-width="2"/>
+        <!-- Serrated chin plate ridge -->
+        <polyline points="48,152 60,158 68,151 78,157 88,150 98,155" fill="${P.ochreDark}" stroke="${P.ink}" stroke-width="2" stroke-linejoin="round"/>
+        <!-- Expressive Mechanical Brass Eye Dial -->
+        <circle cx="84" cy="110" r="20" fill="url(#grad-brass)" stroke="${P.ink}" stroke-width="2.5"/>
+        <circle cx="84" cy="110" r="14.5" fill="${P.ivory}" stroke="${P.ink}" stroke-width="1.8"/>
+        ${Array.from({ length: 12 }, (_, i) => {
+          const a = (i * Math.PI * 2) / 12;
+          return `<line x1="${(84 + Math.cos(a) * 14.2).toFixed(1)}" y1="${(110 + Math.sin(a) * 14.2).toFixed(1)}" x2="${(84 + Math.cos(a) * 11.2).toFixed(1)}" y2="${(110 + Math.sin(a) * 11.2).toFixed(1)}" stroke="${P.ink}" stroke-width="1.2"/>`;
+        }).join('')}
+        <circle cx="85" cy="110" r="8.5" fill="${P.ochreBright}" stroke="${P.ink}" stroke-width="1.8"/>
+        <circle cx="86" cy="110" r="4.6" fill="${P.ink}"/>
+        <circle cx="87.8" cy="108.2" r="1.8" fill="${P.cream}"/>
+        ${rivetDot(52, 126, 2.3)}
+        ${rivetDot(60, 82, 2.2)}
+        <!-- Uncoiling Golden Steel Carpenter Tape-Measure Tongue (1 2 3 4 5 + silver hook!) -->
+        <rect x="98" y="128" width="114" height="23" rx="1.5" fill="url(#grad-tape)" stroke="${P.ink}" stroke-width="2.5"/>
+        <line x1="100" y1="147.5" x2="210" y2="147.5" stroke="${P.ochreDark}" stroke-width="2"/>
+        <!-- Crisp millimeter & inch ticks + 1 2 3 4 5 numerals -->
+        ${Array.from({ length: 22 }, (_, i) => {
+          const x = 104 + i * 5;
+          const major = i % 4 === 2;
+          const half = i % 2 === 0;
+          const len = major ? 9 : half ? 6 : 3.8;
+          return `<line x1="${x}" y1="128" x2="${x}" y2="${128 + len}" stroke="${P.ink}" stroke-width="${major ? 1.8 : 1.1}"/>`;
+        }).join('')}
+        ${[1, 2, 3, 4, 5].map((n, i) => techText(114 + i * 20, 143, String(n), 10.5, P.ink)).join('')}
+        <!-- Bent silver steel end-hook with brass rivets -->
+        <path d="M 210 126 L 222 126 L 222 158 L 214 158 L 214 151 L 210 151 Z" fill="url(#grad-steel)" stroke="${P.ink}" stroke-width="2.4" stroke-linejoin="round"/>
+        <circle cx="215" cy="134" r="1.8" fill="${P.brassDark}"/>
+        <circle cx="215" cy="144" r="1.8" fill="${P.brassDark}"/>
+      `,
+      wing: `
+        <!-- Authentic Coiled Yellow Steel Tape-Measure Spiral Tail with 1 2 3 4 ticks! -->
+        ${spiralTapeTailSvg(106, 122, true)}
+      `,
+      limb: `
+        <!-- Segmented Riveted Mechanical Front Chameleon Leg -->
+        <path d="M 36 22 L 62 24 L 68 50 L 82 72 L 96 80 L 90 88 L 62 88 L 54 78 L 46 56 L 38 44 Z"
+              fill="url(#grad-gold)" stroke="${P.ink}" stroke-width="2.5" stroke-linejoin="round"/>
+        <circle cx="48" cy="30" r="6.5" fill="url(#grad-brass)" stroke="${P.ink}" stroke-width="1.8"/>
+        <circle cx="58" cy="56" r="5.5" fill="url(#grad-brass)" stroke="${P.ink}" stroke-width="1.8"/>
+        ${rivetDot(72, 78, 2.2)}
+      `,
+    },
+  },
+
+  // --------------------------------------------------------------------------
+  // 11. METROWL — Protractor & Pendulum Owl (METROLOG — Reference Board Match!)
+  // --------------------------------------------------------------------------
+  {
+    id: 'metrowl',
+    name: 'Metrowl',
+    family: 'METROLOG',
+    joints: { head: [112, 84], wing: [58, 118], limb: [166, 118], eyelet: [112, 134] },
+    pivots: { head: [112, 152], wing: [168, 118], limb: [22, 108] },
+    zOrder: { wing_flap: 1, base_torso: 2, fore_limb: 3, head_dial: 4 },
+    motion: { torso: 2, head: 6, wing: 12, limb: 12 },
+    portraitPose: { tx: 220, ty: 152, scale: 0.90, shadowRx: 78, shadowRy: 11, shadowY: 232 },
+    blueprintAnnotations: `
+      <line x1="258" y1="68" x2="314" y2="48" stroke="${P.ink}" stroke-width="1.2" stroke-dasharray="3,2"/>
+      <circle cx="258" cy="68" r="2.5" fill="${P.brass}"/>
+      ${monoLabel(318, 48, 'PROTRACTOR HEAD', 9.5, P.ink)}
+      <line x1="226" y1="204" x2="318" y2="232" stroke="${P.ink}" stroke-width="1.2"/>
+      <circle cx="226" cy="204" r="2.5" fill="${P.ochre}"/>
+      ${monoLabel(322, 232, 'PENDULUM CORE', 9.5, P.brassDark)}
+      ${monoLabel(18, 30, '0°..180° CLOCKWORK WINGS', 9.5, P.walnut)}
+    `,
+    svg: {
+      torso: `
+        <!-- Layered Stained-Beechwood Tail Feathers (grounded cleanly at y=212) -->
+        <polygon points="86,184 112,212 138,184" fill="${P.beechDark}" stroke="${P.ink}" stroke-width="2.4"/>
+        <polygon points="94,186 112,208 130,186" fill="${P.beechMid}" stroke="${P.ink}" stroke-width="2"/>
+        <!-- Sculpted Beechwood & Walnut Owl Body -->
+        <ellipse cx="112" cy="138" rx="58" ry="60" fill="${P.beechMid}" stroke="${P.ink}" stroke-width="2.6"/>
+        <ellipse cx="112" cy="138" rx="58" ry="60" fill="url(#wood-grain)"/>
+        <!-- Dark walnut clockwork chest recess with brass bezel -->
+        <ellipse cx="112" cy="142" rx="44" ry="44" fill="${P.walnut}" stroke="${P.ink}" stroke-width="2.4"/>
+        <ellipse cx="112" cy="142" rx="40" ry="40" fill="none" stroke="${P.brass}" stroke-width="1.6" stroke-dasharray="4,3"/>
+        <!-- 3 Real Interlocking Toothed Brass Clockwork Gears! -->
+        ${gearSvg(92, 128, 17, 13, 10, P.ochre, 1.8)}
+        ${gearSvg(130, 126, 16, 12, 9, P.ochreBright, 1.8)}
+        ${gearSvg(112, 112, 12, 9, 8, P.brass, 1.6)}
+        <!-- Swinging Brass Pendulum Core + subtle arc ticks -->
+        <path d="M 88 168 A 32 32 0 0 0 136 168" fill="none" stroke="${P.beechLight}" stroke-opacity="0.55" stroke-width="1.4" stroke-dasharray="3,2"/>
+        <line x1="112" y1="132" x2="112" y2="168" stroke="${P.brassLight}" stroke-width="3.2"/>
+        <line x1="112" y1="132" x2="112" y2="168" stroke="${P.ink}" stroke-width="1.4"/>
+        <circle cx="112" cy="168" r="12" fill="url(#grad-gold)" stroke="${P.ink}" stroke-width="2.4"/>
+        <circle cx="108" cy="164" r="3.5" fill="${P.cream}" fill-opacity="0.7"/>
+        <!-- Carved Wooden Owl Talons -->
+        <polygon points="78,194 96,194 100,210 74,210" fill="${P.ochreDark}" stroke="${P.ink}" stroke-width="2.2"/>
+        <polygon points="128,194 146,194 150,210 124,210" fill="${P.ochreDark}" stroke="${P.ink}" stroke-width="2.2"/>
+      `,
+      head: `
+        <!-- Wide Feathered Beechwood Owl Head (01_creature_taxonomy.jpg!) -->
+        <path d="M 56 122 A 56 54 0 0 1 168 122 Q 168 164 112 164 Q 56 164 56 122 Z"
+              fill="url(#grad-beech)" stroke="${P.ink}" stroke-width="2.6"/>
+        <path d="M 56 122 A 56 54 0 0 1 168 122 Q 168 164 112 164 Q 56 164 56 122 Z" fill="url(#wood-grain)"/>
+        <!-- Swept Wood-Cutout Ear Tufts -->
+        <polygon points="64,86 44,50 96,74" fill="${P.beechMid}" stroke="${P.ink}" stroke-width="2.5"/>
+        <polygon points="62,74 52,58 84,74" fill="${P.beechLight}" stroke="${P.ink}" stroke-width="1.6"/>
+        <polygon points="160,86 180,50 128,74" fill="${P.beechMid}" stroke="${P.ink}" stroke-width="2.5"/>
+        <polygon points="162,74 172,58 140,74" fill="${P.beechLight}" stroke="${P.ink}" stroke-width="1.6"/>
+        <!-- Subtle Feathered Ivory Collar Arch with fine protractor degree dots -->
+        <path d="M 74 146 Q 112 168 150 146 Q 112 156 74 146 Z" fill="${P.ivory}" stroke="${P.ink}" stroke-width="1.8"/>
+        ${[0, 1, 2, 3, 4].map((i) => {
+          const x = 88 + i * 12;
+          const y = 152 + Math.sin((i / 4) * Math.PI) * 5;
+          return `<circle cx="${x}" cy="${y.toFixed(1)}" r="1.4" fill="${P.brassDark}"/>`;
+        }).join('')}
+        <!-- Wide Concentric Clock-Dial Owl Eyes -->
+        <circle cx="88" cy="114" r="23" fill="${P.ivory}" stroke="${P.ink}" stroke-width="2.5"/>
+        <circle cx="136" cy="114" r="23" fill="${P.ivory}" stroke="${P.ink}" stroke-width="2.5"/>
+        <circle cx="88" cy="114" r="15" fill="${P.ochreLight}" stroke="${P.ink}" stroke-width="1.8"/>
+        <circle cx="136" cy="114" r="15" fill="${P.ochreLight}" stroke="${P.ink}" stroke-width="1.8"/>
+        <circle cx="89" cy="114" r="8" fill="${P.ink}"/>
+        <circle cx="137" cy="114" r="8" fill="${P.ink}"/>
+        <circle cx="92" cy="111" r="2.8" fill="${P.cream}"/>
+        <circle cx="140" cy="111" r="2.8" fill="${P.cream}"/>
+        <!-- Sculpted Brass Diamond Beak -->
+        <polygon points="103,122 121,122 112,144" fill="url(#grad-gold)" stroke="${P.ink}" stroke-width="2.3"/>
+        <line x1="112" y1="122" x2="112" y2="142" stroke="${P.brassDark}" stroke-width="1.4"/>
+      `,
+      wing: `
+        <!-- Left Semicircular Ivory & Brass 0..180° Protractor Wing -->
+        ${protractorWingSvg(168, 118, -1, true)}
+      `,
+      limb: `
+        <!-- Right Semicircular Ivory & Brass 0..180° Protractor Wing -->
+        ${protractorWingSvg(22, 108, 1, true)}
+      `,
+    },
+  },
+
+  // --------------------------------------------------------------------------
+  // 12. UNIT-MITE — [1] Single Base-10 Cube (TEN-BLOCK)
+  // --------------------------------------------------------------------------
+  {
+    id: 'unitmite',
+    name: 'Unit-Mite',
+    family: 'TEN-BLOCK',
+    joints: { head: [112, 82], wing: [56, 134], limb: [144, 168], eyelet: [56, 134] },
+    pivots: { head: [112, 150], wing: [164, 120], limb: [46, 28] },
+    motion: { torso: 3, head: 9, wing: 14, limb: 14 },
+    portraitPose: { tx: 220, ty: 152, scale: 0.88, shadowRx: 72, shadowRy: 11, shadowY: 232 },
+    blueprintAnnotations: `
+      <line x1="230" y1="48" x2="306" y2="48" stroke="${P.ink}" stroke-width="1.2" stroke-dasharray="3,2"/>
+      <circle cx="230" cy="48" r="2.5" fill="${P.orange}"/>
+      ${monoLabel(310, 48, 'MAGNETIC NODE', 9.5, P.orange)}
+      ${monoLabel(18, 228, '[1] BASE-10 UNIT CUBE', 9.5, P.walnut)}
+      ${monoLabel(294, 228, '10x -> RODTOWER-10', 9.5, P.cobalt)}
+    `,
+    svg: {
+      torso: `
+        <!-- Tactile Isometric 3D Stained-Beechwood [1] Base-10 Unit Cube -->
+        ${isometricCubeSvg(56, 98, 86, 86, 24, 20, 'url(#grad-beech)', P.ochreLight, P.beechMid, { sw: 2.6, grain: true, innerBevel: true })}
+        <!-- Carved recessed center panel with single brass unit stud (symmetrical!) -->
+        <rect x="66" y="108" width="66" height="66" rx="5" fill="#F4E6B8" stroke="${P.beechDark}" stroke-width="2"/>
+        <rect x="66" y="108" width="66" height="66" rx="5" fill="url(#wood-grain)"/>
+        <!-- Giant crisp geometric single-unit column bar (reads as "1" facing BOTH left and right!) -->
+        <rect x="92" y="118" width="14" height="46" rx="3" fill="${P.ink}"/>
+        <rect x="95" y="121" width="4" height="40" rx="1.5" fill="#3E3B36"/>
+        <!-- Turned wooden back peg foot grounded at y=212 -->
+        <rect x="68" y="184" width="24" height="28" rx="8" fill="${P.beechDark}" stroke="${P.ink}" stroke-width="2.5"/>
+      `,
+      head: `
+        <!-- Coiled brass antenna & glossy signal-orange magnetic sphere -->
+        <line x1="112" y1="126" x2="112" y2="74" stroke="${P.ink}" stroke-width="3.2"/>
+        <circle cx="112" cy="64" r="14" fill="${P.orange}" stroke="${P.ink}" stroke-width="2.5"/>
+        <circle cx="107" cy="59" r="4" fill="${P.orangeLight}"/>
+        <!-- Sleek Bauhaus visor-eyes perched atop cube -->
+        ${bakeliteTile3D(72, 112, 80, 36, 13, 5, 4, { inset: 3 })}
+        <circle cx="95" cy="130" r="6.2" fill="${P.ink}"/>
+        <circle cx="129" cy="130" r="6.2" fill="${P.ink}"/>
+        <circle cx="97" cy="128" r="2.2" fill="${P.cream}"/>
+        <circle cx="131" cy="128" r="2.2" fill="${P.cream}"/>
+      `,
+      wing: `
+        <!-- Cute wooden magnetic dowel fin -->
+        <polygon points="164,120 114,92 108,140 160,144" fill="url(#grad-gold)" stroke="${P.ink}" stroke-width="2.5"/>
+        <polygon points="164,120 114,92 108,140 160,144" fill="url(#wood-grain)"/>
+        ${rivetDot(132, 120, 4)}
+      `,
+      limb: `
+        <!-- Bouncy carved beechwood front peg foot -->
+        <rect x="34" y="18" width="26" height="46" rx="10" fill="url(#grad-gold)" stroke="${P.ink}" stroke-width="2.5"/>
+      `,
+    },
+  },
+
+  // --------------------------------------------------------------------------
+  // 13. FIVEBAR — 5-Unit Mint Rod Caterpillar (TEN-BLOCK)
+  // --------------------------------------------------------------------------
+  {
+    id: 'fivebar',
+    name: 'Fivebar',
+    family: 'TEN-BLOCK',
+    joints: { head: [188, 134], wing: [22, 142], limb: [134, 174], eyelet: [26, 142] },
+    pivots: { head: [38, 128], wing: [168, 124], limb: [48, 24] },
+    motion: { torso: 3, head: 8, wing: 12, limb: 14 },
+    portraitPose: { tx: 214, ty: 156, scale: 0.88, shadowRx: 108, shadowRy: 11, shadowY: 226 },
+    blueprintAnnotations: `
+      <line x1="128" y1="74" x2="268" y2="74" stroke="${P.mint}" stroke-width="1.5"/>
+      <line x1="128" y1="68" x2="128" y2="80" stroke="${P.mint}" stroke-width="1.5"/>
+      <line x1="268" y1="68" x2="268" y2="80" stroke="${P.mint}" stroke-width="1.5"/>
+      ${monoLabel(198, 58, '5-UNIT MINT ROD (5+5=10)', 9.5, P.mintDark, 'middle')}
+      ${monoLabel(20, 30, 'CUISENAIRE CATERPILLAR', 9.5, P.mintDark)}
+    `,
+    svg: {
+      torso: `
+        <!-- 5-Unit Isometric Stained-Mint Cuisenaire Rod Caterpillar (all 5 blocks clearly visible!) -->
+        ${[0, 1, 2, 3, 4].map((i) => {
+          const x = 18 + i * 33;
+          const y = 122 + (i % 2 === 0 ? 0 : -6);
+          const front = i % 2 === 0 ? P.mint : '#36A378';
+          const side = P.mintDark;
+          return `
+            ${isometricCubeSvg(x, y, 31, 52, 8, 8, front, P.mintLight, side, { sw: 2.3, grain: true, innerBevel: true })}
+            ${recessedPip(x + 15.5, y + 26, 4.6, P.cream)}
+          `;
+        }).join('')}
+        <!-- Turned beechwood caterpillar peg feet -->
+        <circle cx="44" cy="186" r="10" fill="url(#grad-beech)" stroke="${P.ink}" stroke-width="2.4"/>
+        <circle cx="84" cy="186" r="10" fill="url(#grad-beech)" stroke="${P.ink}" stroke-width="2.4"/>
+        <circle cx="164" cy="186" r="10" fill="url(#grad-beech)" stroke="${P.ink}" stroke-width="2.4"/>
+      `,
+      head: `
+        <!-- Joyful 3D Mint Wood Caterpillar Head Cap & Brass Antennae -->
+        <line x1="54" y1="92" x2="44" y2="54" stroke="${P.ink}" stroke-width="2.8"/>
+        <line x1="78" y1="92" x2="94" y2="54" stroke="${P.ink}" stroke-width="2.8"/>
+        <circle cx="44" cy="52" r="7" fill="url(#grad-gold)" stroke="${P.ink}" stroke-width="2.2"/>
+        <circle cx="94" cy="52" r="7" fill="url(#grad-gold)" stroke="${P.ink}" stroke-width="2.2"/>
+        ${bakeliteTile3D(28, 92, 66, 66, 13, 6, 5, { faceFill: P.mint, sideFill: P.mintDark, inset: 4 })}
+        <circle cx="52" cy="120" r="6" fill="${P.ink}"/>
+        <circle cx="76" cy="120" r="6" fill="${P.ink}"/>
+        <circle cx="54" cy="118" r="2.2" fill="${P.cream}"/>
+        <circle cx="78" cy="118" r="2.2" fill="${P.cream}"/>
+        ${rivetDot(42, 134, 3)}
+        ${rivetDot(84, 134, 3)}
+        <path d="M 52 138 Q 64 148 76 138" fill="none" stroke="${P.ink}" stroke-width="2.6"/>
+      `,
+      wing: `
+        <!-- Golden wooden magnetic tail-peg cap -->
+        <polygon points="168,124 118,98 112,142 164,146" fill="url(#grad-gold)" stroke="${P.ink}" stroke-width="2.5"/>
+        <polygon points="168,124 118,98 112,142 164,146" fill="url(#wood-grain)"/>
+        ${rivetDot(136, 122, 4)}
+      `,
+      limb: `
+        <!-- Animated wooden front caterpillar foot -->
+        <rect x="36" y="14" width="26" height="34" rx="11" fill="url(#grad-gold)" stroke="${P.ink}" stroke-width="2.5"/>
+      `,
+    },
+  },
+
+  // --------------------------------------------------------------------------
+  // 14. NINEBRIDGE — 9-Unit Arch Hound (TEN-BLOCK)
+  // --------------------------------------------------------------------------
+  {
+    id: 'ninebridge',
+    name: 'Ninebridge',
+    family: 'TEN-BLOCK',
+    joints: { head: [166, 108], wing: [44, 128], limb: [152, 168], eyelet: [44, 128] },
+    pivots: { head: [42, 134], wing: [168, 126], limb: [46, 26] },
+    motion: { torso: 2, head: 6, wing: 12, limb: 10 },
+    portraitPose: { tx: 218, ty: 150, scale: 0.90, shadowRx: 94, shadowRy: 11, shadowY: 228 },
+    blueprintAnnotations: `
+      <line x1="220" y1="94" x2="288" y2="44" stroke="${P.cobalt}" stroke-width="1.3" stroke-dasharray="3,2"/>
+      <circle cx="220" cy="94" r="2.5" fill="${P.cobalt}"/>
+      ${monoLabel(292, 44, '[+1?] MISSING 10TH', 9.5, P.cobalt)}
+      ${monoLabel(20, 30, '9-CUBE ARCH HOUND · 9+1=10', 9.5, P.scarlet)}
+    `,
+    svg: {
+      torso: `
+        <!-- 9-Unit 3D Isometric Scarlet & Beechwood Arch Hound (9 countable wood cubes!) -->
+        ${[
+          { x: 44, y: 174, f: 'url(#grad-beech)', t: P.beechLight, s: P.beechMid },
+          { x: 44, y: 140, f: P.scarlet, t: P.scarletLight, s: P.scarletDark },
+          { x: 44, y: 106, f: 'url(#grad-beech)', t: P.beechLight, s: P.beechMid },
+          { x: 78, y: 94, f: P.scarlet, t: P.scarletLight, s: P.scarletDark },
+          { x: 112, y: 94, f: P.scarletLight, t: P.orangeLight, s: P.scarlet },
+          { x: 146, y: 106, f: 'url(#grad-beech)', t: P.beechLight, s: P.beechMid },
+          { x: 146, y: 140, f: P.scarlet, t: P.scarletLight, s: P.scarletDark },
+          { x: 78, y: 128, f: P.ochre, t: P.ochreBright, s: P.ochreDark },
+          { x: 112, y: 128, f: P.beechMid, t: P.beech, s: P.beechDark },
+        ].map((b) => `
+          ${isometricCubeSvg(b.x, b.y, 32, 32, 7, 6, b.f, b.t, b.s, { sw: 2.3, grain: true })}
+          ${rivetDot(b.x + 16, b.y + 16, 3.3)}
+        `).join('')}
+        <!-- Missing 10th Cube Ghost Socket atop arch (symmetrical "+" emblem!) -->
+        <rect x="95" y="50" width="34" height="34" rx="4" fill="${P.cream}" fill-opacity="0.72" stroke="${P.cobalt}" stroke-width="2.4" stroke-dasharray="5,3"/>
+        <line x1="112" y1="60" x2="112" y2="74" stroke="${P.cobalt}" stroke-width="2.6" stroke-linecap="round"/>
+        <line x1="105" y1="67" x2="119" y2="67" stroke="${P.cobalt}" stroke-width="2.6" stroke-linecap="round"/>
+      `,
+      head: `
+        <!-- 3D Beveled Beechwood & Scarlet Arch-Hound Head -->
+        ${bakeliteTile3D(34, 88, 92, 66, 9, 7, 5, { faceFill: P.scarlet, sideFill: P.scarletDark, inset: 4 })}
+        <rect x="42" y="96" width="76" height="50" rx="5" fill="url(#grad-beech)" stroke="${P.ink}" stroke-width="2"/>
+        <rect x="42" y="96" width="76" height="50" rx="5" fill="url(#wood-grain)"/>
+        <!-- Floppy block-wood ear -->
+        ${bakeliteTile3D(34, 64, 28, 44, 6, 4, 4, { faceFill: P.scarletDark, sideFill: '#6E1E0F', inset: 2.5 })}
+        <!-- Eye & glossy block nose -->
+        <circle cx="94" cy="118" r="6" fill="${P.ink}"/>
+        <circle cx="96" cy="116" r="2.1" fill="${P.cream}"/>
+        <rect x="120" y="112" width="22" height="22" rx="5" fill="${P.ink}"/>
+        <rect x="124" y="115" width="7" height="4" rx="1.5" fill="${P.cream}" fill-opacity="0.45"/>
+        <line x1="86" y1="138" x2="112" y2="138" stroke="${P.ink}" stroke-width="2.5"/>
+      `,
+      wing: `
+        <!-- Wagging scarlet wooden block tail -->
+        <polygon points="168,126 118,86 104,118 158,144" fill="${P.scarlet}" stroke="${P.ink}" stroke-width="2.5"/>
+        <polygon points="168,126 118,86 104,118 158,144" fill="url(#wood-grain)"/>
+        ${rivetDot(136, 118, 3.5)}
+      `,
+      limb: `
+        <!-- Front arch pillar paw -->
+        ${bakeliteTile3D(32, 16, 30, 42, 5, 5, 4, { faceFill: 'url(#grad-beech)', sideFill: P.beechMid, inset: 2.5 })}
+        <rect x="32" y="46" width="36" height="12" rx="3" fill="${P.ink}"/>
+      `,
+    },
+  },
+
+  // --------------------------------------------------------------------------
+  // 15. RODTOWER-10 — 10-Unit Modular Ten-Rod (TEN-BLOCK — Reference Board Match!)
+  // --------------------------------------------------------------------------
+  {
+    id: 'rodtower10',
+    name: 'Rodtower-10',
+    family: 'TEN-BLOCK',
+    joints: { head: [112, 32], wing: [82, 114], limb: [148, 114], eyelet: [148, 114] },
+    pivots: { head: [112, 166], wing: [158, 116], limb: [28, 86] },
+    motion: { torso: 1.5, head: 5, wing: 8, limb: 9 },
+    portraitPose: { tx: 214, ty: 158, scale: 0.86, shadowRx: 58, shadowRy: 10, shadowY: 238 },
+    blueprintAnnotations: `
+      <!-- Exact vertical dimension bracket matching 01_creature_taxonomy.jpg! -->
+      <path d="M 290 82 L 304 82 L 304 232 L 290 232" fill="none" stroke="${P.ink}" stroke-width="1.6"/>
+      <line x1="304" y1="156" x2="318" y2="156" stroke="${P.ink}" stroke-width="1.4"/>
+      ${monoLabel(324, 144, '10-UNIT', 10, P.ink)}
+      ${monoLabel(324, 158, 'MODULAR', 10, P.ink)}
+      ${monoLabel(324, 172, 'TOWER', 10, P.cobalt)}
+      ${monoLabel(22, 228, '10 × [1] = 1 TEN-ROD', 9.5, P.walnut)}
+    `,
+    svg: {
+      torso: `
+        <!-- Iconic Isometric 3D-Shaded Modular 1..10 Bauhaus Rainbow Stack (01_creature_taxonomy.jpg!) -->
+        ${[
+          { n: 1, f: P.scarlet, t: P.scarletLight, s: P.scarletDark },
+          { n: 2, f: P.orange, t: P.orangeLight, s: P.orangeDark },
+          { n: 3, f: P.yellow, t: '#FCE07A', s: P.yellowDark },
+          { n: 4, f: P.mint, t: P.mintLight, s: P.mintDark },
+          { n: 5, f: P.cobalt, t: P.cobaltLight, s: P.cobaltDark },
+          { n: 6, f: P.indigo, t: '#7E6CE0', s: P.indigoDark },
+          { n: 7, f: P.magenta, t: '#EB6AA9', s: P.magentaDark },
+          { n: 8, f: P.walnut, t: P.beechDark, s: '#4E3219' },
+          { n: 9, f: P.ochre, t: P.ochreLight, s: P.ochreDark },
+          { n: 10, f: P.teal, t: '#3CB2B2', s: P.tealDark },
+        ]
+          .reverse() // Draw bottom-to-top so top isometric faces overlap naturally in 3D!
+          .map((seg) => {
+            const i = seg.n - 1;
+            const y = 30 + i * 17.6;
+            const darkText = seg.n === 3 || seg.n === 9;
+            return `
+              ${isometricCubeSvg(86, y, 48, 17.6, 15, 7, seg.f, seg.t, seg.s, { sw: 2.2 })}
+              ${techText(110, y + 9, String(seg.n), 12.5, darkText ? P.ink : P.cream)}
+            `;
+          })
+          .join('')}
+        <!-- Grounded dark slate base plinth -->
+        <rect x="78" y="206" width="76" height="7" rx="2.5" fill="${P.ink}"/>
+      `,
+      head: `
+        <!-- Sleek Golden-Brass & Beechwood Sentinel Crown perched atop Cube 1 -->
+        ${bakeliteTile3D(80, 114, 60, 48, 8, 7, 5, { faceFill: 'url(#grad-gold)', sideFill: P.ochreDark, inset: 3 })}
+        <polygon points="86,114 98,88 110,108 122,88 134,114" fill="${P.ochreBright}" stroke="${P.ink}" stroke-width="2.4" stroke-linejoin="round"/>
+        <rect x="89" y="125" width="42" height="22" rx="5" fill="${P.ink}"/>
+        <circle cx="101" cy="136" r="4.5" fill="${P.ochreBright}"/>
+        <circle cx="120" cy="136" r="4.5" fill="${P.ochreBright}"/>
+      `,
+      wing: `
+        <!-- Left Brass Caliper Measurement Rail -->
+        <path d="M 158 58 L 128 58 L 128 174 L 158 174" fill="none" stroke="${P.brass}" stroke-width="7" stroke-linejoin="round"/>
+        <path d="M 158 58 L 128 58 L 128 174 L 158 174" fill="none" stroke="${P.ink}" stroke-width="2.4" stroke-linejoin="round"/>
+        ${[0, 1, 2, 3, 4].map((i) => `<line x1="128" y1="${74 + i * 21}" x2="138" y2="${74 + i * 21}" stroke="${P.ink}" stroke-width="1.8"/>`).join('')}
+        ${rivetDot(128, 116, 4.5)}
+      `,
+      limb: `
+        <!-- Right Modular Magnetic Cube-Arm -->
+        ${isometricCubeSvg(26, 66, 36, 36, 9, 6, 'url(#grad-gold)', P.ochreBright, P.ochreDark, { sw: 2.4 })}
+        ${isometricCubeSvg(32, 106, 28, 28, 8, 5, P.orange, P.orangeLight, P.orangeDark, { sw: 2.3 })}
+        ${rivetDot(44, 84, 3.6)}
+      `,
+    },
+  },
+];
+
+// ============================================================================
+// BUILD 512x512 CUTOUT SHEET SVG + MANIFEST
+// ============================================================================
+
 function buildFiguraBundle(spec) {
   const neck = torsoJoint(spec.joints.head[0], spec.joints.head[1]);
   const wing = torsoJoint(spec.joints.wing[0], spec.joints.wing[1]);
@@ -197,9 +1675,7 @@ function buildFiguraBundle(spec) {
     <clipPath id="clip-wing"><rect x="0" y="0" width="${SLOTS.wing_flap.sw}" height="${SLOTS.wing_flap.sh}"/></clipPath>
     <clipPath id="clip-limb"><rect x="0" y="0" width="${SLOTS.fore_limb.sw}" height="${SLOTS.fore_limb.sh}"/></clipPath>
     <clipPath id="clip-eyelet"><rect x="0" y="0" width="${SLOTS.brass_eyelet.sw}" height="${SLOTS.brass_eyelet.sh}"/></clipPath>
-    <pattern id="riso-hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-      <line x1="0" y1="0" x2="0" y2="8" stroke="${P.ink}" stroke-opacity="0.11" stroke-width="1.5"/>
-    </pattern>
+    ${sharedSvgDefs()}
   </defs>
   <g id="base_torso" transform="translate(${SLOTS.base_torso.sx}, ${SLOTS.base_torso.sy})" clip-path="url(#clip-torso)" stroke-linejoin="round" stroke-linecap="round">
     ${spec.svg.torso}
@@ -234,851 +1710,128 @@ function buildFiguraBundle(spec) {
   return { svg, manifest };
 }
 
+/**
+ * Assemble a Figura's 5 parts in exact rig z-order around torso center (112, 112),
+ * verifying zero-gap joints and reusing identical high-craft art in portraits & cover!
+ */
+function assembleFiguraGroup(spec, { tx, ty, scale = 1 }) {
+  const ordered = [
+    {
+      id: 'wing_flap',
+      z: spec.zOrder?.wing_flap ?? 1,
+      gx: spec.joints.wing[0] - 112,
+      gy: spec.joints.wing[1] - 112,
+      px: spec.pivots.wing[0],
+      py: spec.pivots.wing[1],
+      markup: spec.svg.wing,
+    },
+    {
+      id: 'base_torso',
+      z: spec.zOrder?.base_torso ?? 2,
+      gx: 0,
+      gy: 0,
+      px: 112,
+      py: 112,
+      markup: spec.svg.torso,
+    },
+    {
+      id: 'fore_limb',
+      z: spec.zOrder?.fore_limb ?? 3,
+      gx: spec.joints.limb[0] - 112,
+      gy: spec.joints.limb[1] - 112,
+      px: spec.pivots.limb[0],
+      py: spec.pivots.limb[1],
+      markup: spec.svg.limb,
+    },
+    {
+      id: 'head_dial',
+      z: spec.zOrder?.head_dial ?? 4,
+      gx: spec.joints.head[0] - 112,
+      gy: spec.joints.head[1] - 112,
+      px: spec.pivots.head[0],
+      py: spec.pivots.head[1],
+      markup: spec.svg.head,
+    },
+    {
+      id: 'brass_eyelet',
+      z: 5,
+      gx: spec.joints.eyelet[0] - 112,
+      gy: spec.joints.eyelet[1] - 112,
+      px: 24,
+      py: 24,
+      markup: brassEyeletSvg(),
+    },
+  ].sort((a, b) => a.z - b.z);
+
+  const layers = ordered
+    .map(
+      (p) => `
+      <g transform="translate(${(p.gx - p.px).toFixed(1)}, ${(p.gy - p.py).toFixed(1)})">
+        ${p.markup}
+      </g>`
+    )
+    .join('');
+
+  return `
+    <g transform="translate(${tx}, ${ty}) scale(${scale})" stroke-linejoin="round" stroke-linecap="round">
+      ${layers}
+    </g>
+  `;
+}
+
 // ============================================================================
-// ALL 15 ZONE 1 FIGURA SPECIFICATIONS (5 Physical Mathematical Toy Families)
+// 440x260 ASSEMBLED ARCHIVAL BLUEPRINT PORTRAITS (public/assets/portraits/<id>.webp)
 // ============================================================================
 
-const FIGURA_SPECS = [
-  // 1. FLAPKIT — 2-Fold Paper Fox (ORIGAMI)
-  {
-    id: 'flapkit',
-    name: 'Flapkit',
-    family: 'ORIGAMI',
-    joints: { head: [148, 92], wing: [62, 140], limb: [138, 152], eyelet: [142, 114] },
-    pivots: { head: [66, 134], wing: [168, 132], limb: [58, 44] },
-    motion: { torso: 2, head: 7, wing: 12, limb: 10 },
-    svg: {
-      torso: `
-        <!-- Folded scarlet cardstock fox body -->
-        <polygon points="56,144 102,78 158,92 146,184 72,188" fill="${P.scarlet}" stroke="${P.ink}" stroke-width="3"/>
-        <polygon points="102,78 158,92 122,148" fill="${P.scarletLight}" stroke="${P.ink}" stroke-width="2.5"/>
-        <polygon points="122,148 158,92 146,184" fill="${P.ivory}" stroke="${P.ink}" stroke-width="2.5"/>
-        <polygon points="56,144 122,148 72,188" fill="${P.scarletDark}" stroke="${P.ink}" stroke-width="2.5"/>
-        <!-- Hind folded leg -->
-        <polygon points="68,176 92,174 88,212 62,212" fill="${P.scarlet}" stroke="${P.ink}" stroke-width="2.8"/>
-        <polygon points="62,212 88,212 96,204 72,204" fill="${P.ink}"/>
-        <!-- Clean dashed 1/2 fold crease line -->
-        <line x1="78" y1="112" x2="148" y2="152" stroke="${P.ink}" stroke-width="2" stroke-dasharray="6,4"/>
-        ${techText(104, 130, '1/2', 17, P.cream)}
-        <polygon points="56,144 102,78 158,92 146,184 72,188" fill="url(#riso-hatch)"/>
-      `,
-      head: `
-        <!-- Crisp origami fox head facing right -->
-        <polygon points="48,118 82,42 110,96" fill="${P.scarlet}" stroke="${P.ink}" stroke-width="3"/>
-        <polygon points="66,58 84,92 98,90" fill="${P.ivory}" stroke="${P.ink}" stroke-width="2"/>
-        <polygon points="96,94 126,34 146,98" fill="${P.scarletLight}" stroke="${P.ink}" stroke-width="3"/>
-        <polygon points="116,54 126,90 136,88" fill="${P.ivory}" stroke="${P.ink}" stroke-width="2"/>
-        <!-- Snout diamond -->
-        <polygon points="48,118 112,92 184,126 116,162 62,148" fill="${P.scarlet}" stroke="${P.ink}" stroke-width="3"/>
-        <polygon points="112,92 184,126 116,162" fill="${P.ivory}" stroke="${P.ink}" stroke-width="2.5"/>
-        <polygon points="164,117 184,126 168,136" fill="${P.ink}"/>
-        <!-- Alert origami eyes -->
-        <polygon points="118,112 134,116 122,126" fill="${P.ink}"/>
-        <circle cx="123" cy="117" r="2.2" fill="${P.cream}"/>
-        <line x1="66" y1="134" x2="142" y2="114" stroke="${P.ink}" stroke-width="1.6" stroke-dasharray="4,3"/>
-      `,
-      wing: `
-        <!-- Bushy 2-fold origami fox tail -->
-        <polygon points="168,132 104,64 34,92 78,162 152,158" fill="${P.scarlet}" stroke="${P.ink}" stroke-width="3"/>
-        <polygon points="104,64 34,92 72,118" fill="${P.ivory}" stroke="${P.ink}" stroke-width="2.8"/>
-        <line x1="72" y1="118" x2="168" y2="132" stroke="${P.ink}" stroke-width="2.2"/>
-        ${techText(114, 128, '2', 18, P.cream)}
-      `,
-      limb: `
-        <!-- Front origami paw -->
-        <polygon points="46,36 74,40 84,106 54,106" fill="${P.scarletLight}" stroke="${P.ink}" stroke-width="3"/>
-        <polygon points="54,94 84,94 94,108 56,108" fill="${P.ink}" stroke="${P.ink}" stroke-width="2.5"/>
-        <line x1="60" y1="40" x2="68" y2="94" stroke="${P.ink}" stroke-width="1.8" stroke-dasharray="4,3"/>
-      `,
-    },
-  },
+function buildPortraitSvg(spec) {
+  const pose = spec.portraitPose || { tx: 220, ty: 148, scale: 0.9, shadowRx: 84, shadowRy: 11, shadowY: 228 };
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="260" viewBox="0 0 440 260">
+  <defs>
+    ${sharedSvgDefs()}
+    <pattern id="bp-grid-minor" width="16" height="16" patternUnits="userSpaceOnUse">
+      <path d="M 16 0 L 0 0 0 16" fill="none" stroke="#B7CDD8" stroke-opacity="0.58" stroke-width="0.9"/>
+    </pattern>
+    <pattern id="bp-grid-major" width="64" height="64" patternUnits="userSpaceOnUse">
+      <path d="M 64 0 L 0 0 0 64" fill="none" stroke="#97B5C4" stroke-opacity="0.55" stroke-width="1.2"/>
+    </pattern>
+  </defs>
 
-  // 2. BOATLET — Newspaper Skiff (ORIGAMI)
-  {
-    id: 'boatlet',
-    name: 'Boatlet',
-    family: 'ORIGAMI',
-    joints: { head: [152, 118], wing: [112, 116], limb: [106, 170], eyelet: [112, 146] },
-    pivots: { head: [48, 124], wing: [112, 178], limb: [56, 36] },
-    zOrder: { wing_flap: 1, base_torso: 2, head_dial: 3, fore_limb: 4 },
-    motion: { torso: 3, head: 5, wing: 8, limb: 14 },
-    svg: {
-      torso: `
-        <!-- Folded newsprint boat hull -->
-        <polygon points="24,132 204,132 174,196 52,196" fill="${P.ivory}" stroke="${P.ink}" stroke-width="3"/>
-        <polygon points="24,132 114,158 204,132 174,196 52,196" fill="${P.puttyLight}" stroke="${P.ink}" stroke-width="2.6"/>
-        <!-- Cobalt waterline stripe -->
-        <polygon points="44,176 184,176 174,196 52,196" fill="${P.cobalt}" stroke="${P.ink}" stroke-width="2.6"/>
-        <!-- Subtle newspaper print rules -->
-        <line x1="48" y1="148" x2="96" y2="148" stroke="${P.ink}" stroke-opacity="0.35" stroke-width="2"/>
-        <line x1="54" y1="158" x2="98" y2="158" stroke="${P.ink}" stroke-opacity="0.35" stroke-width="2"/>
-        <line x1="130" y1="148" x2="178" y2="148" stroke="${P.ink}" stroke-opacity="0.35" stroke-width="2"/>
-        <line x1="130" y1="158" x2="172" y2="158" stroke="${P.ink}" stroke-opacity="0.35" stroke-width="2"/>
-        <!-- Even-number hull badges -->
-        ${techText(84, 186, '2', 15, P.cream)}
-        ${techText(114, 186, '|', 14, P.cream)}
-        ${techText(144, 186, '4', 15, P.cream)}
-        <!-- Paper wave keel stand -->
-        <polygon points="62,196 164,196 154,212 72,212" fill="${P.sky}" stroke="${P.ink}" stroke-width="2.5"/>
-      `,
-      head: `
-        <!-- Origami bow mascot & flag pennant -->
-        <polygon points="36,116 96,78 136,126 68,144" fill="${P.ivory}" stroke="${P.ink}" stroke-width="3"/>
-        <polygon points="96,78 136,126 98,136" fill="${P.cobalt}" stroke="${P.ink}" stroke-width="2.4"/>
-        <!-- Friendly newsprint face -->
-        <circle cx="80" cy="112" r="5" fill="${P.ink}"/>
-        <circle cx="82" cy="110" r="1.8" fill="${P.cream}"/>
-        <path d="M 88 124 Q 98 132 108 122" fill="none" stroke="${P.ink}" stroke-width="2.6"/>
-        <!-- Orange paper pennant -->
-        <line x1="74" y1="90" x2="74" y2="42" stroke="${P.ink}" stroke-width="3"/>
-        <polygon points="74,44 128,58 74,74" fill="${P.orange}" stroke="${P.ink}" stroke-width="2.6"/>
-        ${techText(92, 58, '2x', 13, P.cream)}
-      `,
-      wing: `
-        <!-- Twin triangular origami newsprint sails -->
-        <polygon points="112,34 42,174 112,174" fill="${P.ivory}" stroke="${P.ink}" stroke-width="3"/>
-        <polygon points="112,34 182,174 112,174" fill="${P.cream}" stroke="${P.ink}" stroke-width="3"/>
-        <polygon points="112,34 182,174 112,174" fill="url(#riso-hatch)"/>
-        <line x1="112" y1="34" x2="112" y2="178" stroke="${P.ink}" stroke-width="3"/>
-        <line x1="70" y1="126" x2="104" y2="126" stroke="${P.cobalt}" stroke-width="2.2"/>
-        <line x1="120" y1="126" x2="154" y2="126" stroke="${P.cobalt}" stroke-width="2.2"/>
-        ${techText(86, 150, 'EVEN', 13, P.cobalt)}
-        ${techText(138, 150, '2+2', 14, P.ink)}
-      `,
-      limb: `
-        <!-- Folded cardstock paddle oar -->
-        <rect x="48" y="30" width="16" height="58" rx="4" fill="${P.beech}" stroke="${P.ink}" stroke-width="2.8"/>
-        <polygon points="40,86 72,86 78,128 34,128" fill="${P.orange}" stroke="${P.ink}" stroke-width="2.8"/>
-        <line x1="56" y1="88" x2="56" y2="124" stroke="${P.ink}" stroke-width="2"/>
-      `,
-    },
-  },
+  <!-- Archival #FAF7F0 cyan-gray quad-grid drafting card (matching 04_figura_folio.jpg!) -->
+  <rect x="0" y="0" width="440" height="260" fill="${P.ivory}"/>
+  <rect x="8" y="8" width="424" height="244" rx="6" fill="url(#bp-grid-minor)"/>
+  <rect x="8" y="8" width="424" height="244" rx="6" fill="url(#bp-grid-major)"/>
+  <!-- Subtle archival card inner hairline border & corner registration crosshairs -->
+  <rect x="8" y="8" width="424" height="244" rx="6" fill="none" stroke="#CFC7B6" stroke-width="1.4"/>
+  <path d="M 16 24 L 16 16 L 24 16 M 416 16 L 424 16 L 424 24 M 16 236 L 16 244 L 24 244 M 416 244 L 424 244 L 424 236"
+        fill="none" stroke="#8FA8B5" stroke-width="1.3"/>
 
-  // 3. CRANEFOLD — 1/2 & 1/4 Origami Dragon (ORIGAMI — Reference Board Match!)
-  {
-    id: 'cranefold',
-    name: 'Cranefold',
-    family: 'ORIGAMI',
-    joints: { head: [152, 86], wing: [96, 102], limb: [136, 150], eyelet: [112, 114] },
-    pivots: { head: [54, 146], wing: [134, 184], limb: [48, 36] },
-    motion: { torso: 2, head: 6, wing: 13, limb: 9 },
-    svg: {
-      torso: `
-        <!-- Sculpted scarlet cardstock dragon body & folded tail -->
-        <polygon points="16,134 54,154 78,144 62,178 28,166" fill="${P.scarlet}" stroke="${P.ink}" stroke-width="2.8"/>
-        <polygon points="62,178 78,144 128,118 158,92 152,158 106,184" fill="${P.scarlet}" stroke="${P.ink}" stroke-width="3"/>
-        <polygon points="78,144 128,118 118,164" fill="${P.scarletLight}" stroke="${P.ink}" stroke-width="2.4"/>
-        <polygon points="118,164 158,92 152,158" fill="${P.ivory}" stroke="${P.ink}" stroke-width="2.4"/>
-        <!-- Hind dragon leg -->
-        <polygon points="74,172 102,172 96,212 66,212" fill="${P.scarletDark}" stroke="${P.ink}" stroke-width="2.8"/>
-        <polygon points="64,212 98,212 106,204 72,204" fill="${P.ivory}" stroke="${P.ink}" stroke-width="2"/>
-        <!-- Origami crease facets -->
-        <line x1="78" y1="144" x2="152" y2="158" stroke="${P.ink}" stroke-width="2"/>
-        <line x1="128" y1="118" x2="152" y2="158" stroke="${P.ink}" stroke-width="2" stroke-dasharray="5,3"/>
-        <!-- Tail tip flare -->
-        <polygon points="16,134 32,110 42,142" fill="${P.scarletLight}" stroke="${P.ink}" stroke-width="2.6"/>
-      `,
-      head: `
-        <!-- Origami dragon neck & angular scarlet horned head -->
-        <polygon points="36,154 66,144 96,86 64,96" fill="${P.scarlet}" stroke="${P.ink}" stroke-width="3"/>
-        <polygon points="64,96 96,86 112,110 56,146" fill="${P.scarletLight}" stroke="${P.ink}" stroke-width="2.4"/>
-        <!-- Horns -->
-        <polygon points="84,84 62,36 102,72" fill="${P.ivory}" stroke="${P.ink}" stroke-width="2.6"/>
-        <polygon points="104,76 92,30 124,72" fill="${P.scarlet}" stroke="${P.ink}" stroke-width="2.6"/>
-        <!-- Angular dragon snout -->
-        <polygon points="82,78 134,68 188,96 154,116 94,108" fill="${P.scarlet}" stroke="${P.ink}" stroke-width="3"/>
-        <polygon points="118,108 168,112 146,128 102,120" fill="${P.scarletDark}" stroke="${P.ink}" stroke-width="2.5"/>
-        <!-- Eye -->
-        <polygon points="122,84 140,86 130,96" fill="${P.ochre}" stroke="${P.ink}" stroke-width="2"/>
-        <circle cx="132" cy="89" r="2.2" fill="${P.ink}"/>
-      `,
-      wing: `
-        <!-- Iconic Cranefold wing with 1/2 and 1/4 FOLD crease markings -->
-        <polygon points="134,184 26,42 198,64 176,178" fill="${P.scarlet}" stroke="${P.ink}" stroke-width="3"/>
-        <polygon points="134,184 96,76 198,64 176,178" fill="${P.ivory}" stroke="${P.ink}" stroke-width="2.8"/>
-        <polygon points="134,184 96,76 146,130" fill="${P.cream}" stroke="${P.ink}" stroke-width="2.4"/>
-        <!-- Crisp dashed fraction fold lines -->
-        <line x1="96" y1="76" x2="176" y2="178" stroke="${P.ink}" stroke-width="2" stroke-dasharray="6,4"/>
-        <line x1="198" y1="64" x2="134" y2="184" stroke="${P.ink}" stroke-width="1.8" stroke-dasharray="5,4"/>
-        ${techText(156, 98, '1/2', 18, P.ink)}
-        ${techText(128, 146, '1/4', 15, P.scarlet)}
-        ${techText(130, 162, 'FOLD', 10, P.ink)}
-      `,
-      limb: `
-        <!-- Folded front dragon leg & talons -->
-        <polygon points="36,28 66,34 82,88 54,96" fill="${P.scarlet}" stroke="${P.ink}" stroke-width="3"/>
-        <polygon points="54,96 82,88 94,116 64,116" fill="${P.scarletLight}" stroke="${P.ink}" stroke-width="2.8"/>
-        <polygon points="64,116 98,116 106,108 70,108" fill="${P.ivory}" stroke="${P.ink}" stroke-width="2.2"/>
-      `,
-    },
-  },
+  <!-- Subtle grounded contact drop-shadow under assembled Figura -->
+  <ellipse cx="${pose.tx}" cy="${pose.shadowY}" rx="${pose.shadowRx}" ry="${pose.shadowRy}" fill="#9FB0B8" fill-opacity="0.45"/>
+  <ellipse cx="${pose.tx}" cy="${pose.shadowY}" rx="${(pose.shadowRx * 0.68).toFixed(1)}" ry="${(pose.shadowRy * 0.58).toFixed(1)}" fill="${P.ink}" fill-opacity="0.14"/>
 
-  // 4. TRILING — Right-Triangle Sprinter (TANGRAM)
-  {
-    id: 'triling',
-    name: 'Triling',
-    family: 'TANGRAM',
-    joints: { head: [148, 92], wing: [62, 134], limb: [130, 166], eyelet: [114, 134] },
-    pivots: { head: [54, 126], wing: [164, 118], limb: [54, 34] },
-    motion: { torso: 3, head: 8, wing: 10, limb: 16 },
-    svg: {
-      torso: `
-        <!-- Stained beechwood + signal-orange 90-degree right triangle body -->
-        <polygon points="48,176 164,176 164,68" fill="${P.beech}" stroke="${P.ink}" stroke-width="3.2"/>
-        <polygon points="48,176 164,176 112,122" fill="${P.orange}" stroke="${P.ink}" stroke-width="2.6"/>
-        <polygon points="48,176 164,176 164,68" fill="url(#riso-hatch)"/>
-        <!-- 90-degree carpenter square angle symbol -->
-        <polyline points="142,176 142,154 164,154" fill="none" stroke="${P.ink}" stroke-width="2.8"/>
-        ${techText(128, 164, '90°', 14, P.cream)}
-        ${techText(138, 118, '3', 22, P.ink)}
-        <!-- Back sprinting wood leg -->
-        <polygon points="66,176 90,176 74,212 52,212" fill="${P.beechMid}" stroke="${P.ink}" stroke-width="2.8"/>
-      `,
-      head: `
-        <!-- Sharp tangram triangle runner head -->
-        <polygon points="44,126 98,64 168,118 76,144" fill="${P.orange}" stroke="${P.ink}" stroke-width="3"/>
-        <polygon points="98,64 134,92 86,108" fill="${P.ochre}" stroke="${P.ink}" stroke-width="2.4"/>
-        <!-- Expressive eye -->
-        <circle cx="112" cy="108" r="10" fill="${P.cream}" stroke="${P.ink}" stroke-width="2.6"/>
-        <circle cx="115" cy="108" r="5" fill="${P.ink}"/>
-        <circle cx="117" cy="106" r="1.8" fill="${P.cream}"/>
-      `,
-      wing: `
-        <!-- Trailing stained-wood tangram tail fin -->
-        <polygon points="164,118 72,74 108,154" fill="${P.cobalt}" stroke="${P.ink}" stroke-width="3"/>
-        <line x1="92" y1="98" x2="148" y2="118" stroke="${P.cream}" stroke-width="2"/>
-        ${techText(116, 114, '45°', 13, P.cream)}
-      `,
-      limb: `
-        <!-- Front sprinting beechwood triangle leg -->
-        <polygon points="42,28 70,34 86,98 56,98" fill="${P.beech}" stroke="${P.ink}" stroke-width="3"/>
-        <polygon points="54,96 92,96 86,108 50,108" fill="${P.ink}" stroke="${P.ink}" stroke-width="2.2"/>
-      `,
-    },
-  },
+  <!-- Fully Assembled Heroic Figura -->
+  ${assembleFiguraGroup(spec, { tx: pose.tx, ty: pose.ty, scale: pose.scale })}
 
-  // 5. TRIGONIX — 7-Piece Tangram Stag (TANGRAM — Reference Board Match!)
-  {
-    id: 'trigonix',
-    name: 'Trigonix',
-    family: 'TANGRAM',
-    joints: { head: [152, 86], wing: [58, 124], limb: [142, 152], eyelet: [118, 118] },
-    pivots: { head: [58, 148], wing: [164, 126], limb: [52, 32] },
-    motion: { torso: 2, head: 6, wing: 9, limb: 12 },
-    svg: {
-      torso: `
-        <!-- 7-Piece stained wood tangram stag body -->
-        <!-- Piece 1: Cobalt large triangle -->
-        <polygon points="62,158 148,88 148,158" fill="${P.cobalt}" stroke="${P.ink}" stroke-width="2.8"/>
-        <!-- Piece 2: Warm beechwood large triangle -->
-        <polygon points="62,158 118,112 118,158" fill="${P.beech}" stroke="${P.ink}" stroke-width="2.8"/>
-        <!-- Piece 3: Signal orange square chest -->
-        <polygon points="118,112 162,112 162,158 118,158" fill="${P.orange}" stroke="${P.ink}" stroke-width="2.8"/>
-        <!-- Piece 4: Forest green parallelogram rump -->
-        <polygon points="46,118 96,118 76,158 34,158" fill="${P.forest}" stroke="${P.ink}" stroke-width="2.8"/>
-        <!-- Piece 5: Hind tangram leg -->
-        <polygon points="56,158 84,158 64,212 46,212" fill="${P.beechMid}" stroke="${P.ink}" stroke-width="2.8"/>
-        <!-- 90-degree angle callout -->
-        <polyline points="118,144 132,144 132,158" fill="none" stroke="${P.cream}" stroke-width="2.2"/>
-        ${techText(140, 134, '90°', 14, P.cream)}
-        ${techText(94, 142, '7', 16, P.ink)}
-      `,
-      head: `
-        <!-- Tangram stag neck, head & branching stained-wood antlers -->
-        <!-- Piece 6: Neck diamond -->
-        <polygon points="44,150 74,98 106,112 76,158" fill="${P.cobalt}" stroke="${P.ink}" stroke-width="2.8"/>
-        <!-- Piece 7: Head triangle -->
-        <polygon points="74,98 158,104 114,132" fill="${P.orange}" stroke="${P.ink}" stroke-width="3"/>
-        <circle cx="114" cy="110" r="4.8" fill="${P.ink}"/>
-        <circle cx="115.5" cy="108.5" r="1.6" fill="${P.cream}"/>
-        <!-- Branching 45° tangram antlers -->
-        <polygon points="84,96 64,34 94,76" fill="${P.beech}" stroke="${P.ink}" stroke-width="2.6"/>
-        <polygon points="96,94 128,30 118,84" fill="${P.forest}" stroke="${P.ink}" stroke-width="2.6"/>
-        <polygon points="104,64 146,48 122,78" fill="${P.ochre}" stroke="${P.ink}" stroke-width="2.4"/>
-        <!-- Angle arc marker -->
-        <path d="M 76 62 A 22 22 0 0 1 106 60" fill="none" stroke="${P.ink}" stroke-width="1.8" stroke-dasharray="3,2"/>
-        ${techText(54, 62, '45°', 13, P.ink)}
-      `,
-      wing: `
-        <!-- Rear tangram crest & 135° angle flap -->
-        <polygon points="164,126 112,86 78,124 134,154" fill="${P.ochre}" stroke="${P.ink}" stroke-width="2.8"/>
-        ${techText(120, 122, '135°', 13, P.ink)}
-      `,
-      limb: `
-        <!-- Front tangram triangle leg -->
-        <polygon points="38,24 66,24 84,82 54,82" fill="${P.beech}" stroke="${P.ink}" stroke-width="2.8"/>
-        <polygon points="54,82 84,82 70,118 52,118" fill="${P.cobalt}" stroke="${P.ink}" stroke-width="2.8"/>
-      `,
-    },
-  },
-
-  // 6. DECASTAG — 10-Antler Boss Construct (TANGRAM Boss Ace)
-  {
-    id: 'decastag',
-    name: 'Decastag',
-    family: 'TANGRAM',
-    joints: { head: [154, 82], wing: [64, 114], limb: [144, 150], eyelet: [122, 118] },
-    pivots: { head: [54, 152], wing: [164, 126], limb: [52, 32] },
-    motion: { torso: 2, head: 5, wing: 7, limb: 10 },
-    svg: {
-      torso: `
-        <!-- Architect Una's Regal 10-Antler Tangram Boss Body -->
-        <polygon points="48,162 118,86 168,108 158,166 56,166" fill="${P.beech}" stroke="${P.ink}" stroke-width="3.2"/>
-        <polygon points="48,162 118,86 112,166" fill="${P.scarlet}" stroke="${P.ink}" stroke-width="2.8"/>
-        <polygon points="118,86 168,108 112,166" fill="${P.ochre}" stroke="${P.ink}" stroke-width="2.8"/>
-        <polygon points="168,108 158,166 112,166" fill="${P.cobalt}" stroke="${P.ink}" stroke-width="2.8"/>
-        <!-- Hind royal tangram leg -->
-        <polygon points="56,166 86,166 72,212 52,212" fill="${P.beechDark}" stroke="${P.ink}" stroke-width="2.8"/>
-        <!-- Chest Boss 10 emblem -->
-        <rect x="94" y="122" width="44" height="28" rx="4" fill="${P.cream}" stroke="${P.ink}" stroke-width="2.4"/>
-        ${techText(116, 136, '10', 18, P.scarlet)}
-      `,
-      head: `
-        <!-- Regal Stag Head + Golden Ten-Frame 10-Antler Crown! -->
-        <polygon points="38,154 74,98 104,116 68,162" fill="${P.scarlet}" stroke="${P.ink}" stroke-width="3"/>
-        <polygon points="74,98 164,108 112,138" fill="${P.beech}" stroke="${P.ink}" stroke-width="3"/>
-        <polygon points="104,102 164,108 134,124" fill="${P.ochre}" stroke="${P.ink}" stroke-width="2.2"/>
-        <circle cx="116" cy="112" r="5" fill="${P.ink}"/>
-        <circle cx="118" cy="110" r="1.8" fill="${P.ochreLight}"/>
-        <!-- Golden 2x5 Ten-Frame Antler Rack (10 countable brass pips!) -->
-        <line x1="78" y1="98" x2="72" y2="70" stroke="${P.ink}" stroke-width="4"/>
-        <line x1="98" y1="98" x2="112" y2="70" stroke="${P.ink}" stroke-width="4"/>
-        <rect x="34" y="24" width="124" height="50" rx="6" fill="${P.ochre}" stroke="${P.ink}" stroke-width="3"/>
-        <rect x="40" y="30" width="112" height="38" rx="3" fill="${P.cream}" stroke="${P.ink}" stroke-width="2"/>
-        <!-- 5x2 Ten-Frame grid lines -->
-        <line x1="40" y1="49" x2="152" y2="49" stroke="${P.ink}" stroke-width="1.8"/>
-        <line x1="62.4" y1="30" x2="62.4" y2="68" stroke="${P.ink}" stroke-width="1.8"/>
-        <line x1="84.8" y1="30" x2="84.8" y2="68" stroke="${P.ink}" stroke-width="1.8"/>
-        <line x1="107.2" y1="30" x2="107.2" y2="68" stroke="${P.ink}" stroke-width="1.8"/>
-        <line x1="129.6" y1="30" x2="129.6" y2="68" stroke="${P.ink}" stroke-width="1.8"/>
-        <!-- 10 countable pips inside the Ten-Frame crown -->
-        ${[0, 1, 2, 3, 4].map((c) => `
-          <circle cx="${51.2 + c * 22.4}" cy="39.5" r="5.5" fill="${P.scarlet}" stroke="${P.ink}" stroke-width="1.5"/>
-          <circle cx="${51.2 + c * 22.4}" cy="58.5" r="5.5" fill="${P.cobalt}" stroke="${P.ink}" stroke-width="1.5"/>
-        `).join('')}
-      `,
-      wing: `
-        <!-- Geometric royal tangram mantle & tail banner -->
-        <polygon points="168,126 88,62 46,128 118,162" fill="${P.ochre}" stroke="${P.ink}" stroke-width="3"/>
-        <polygon points="168,126 88,62 118,162" fill="${P.forest}" stroke="${P.ink}" stroke-width="2.5"/>
-        ${techText(104, 118, '5+5', 16, P.cream)}
-      `,
-      limb: `
-        <!-- Sturdy front stag tangram leg -->
-        <polygon points="36,24 68,24 80,78 52,78" fill="${P.ochre}" stroke="${P.ink}" stroke-width="3"/>
-        <polygon points="52,78 80,78 72,118 50,118" fill="${P.scarlet}" stroke="${P.ink}" stroke-width="3"/>
-      `,
-    },
-  },
-
-  // 7. PIPCUB — [2|3] Tumbling Domino Pup (DOMINO)
-  {
-    id: 'pipcub',
-    name: 'Pipcub',
-    family: 'DOMINO',
-    joints: { head: [150, 108], wing: [56, 134], limb: [138, 166], eyelet: [116, 146] },
-    pivots: { head: [54, 132], wing: [168, 134], limb: [52, 30] },
-    motion: { torso: 3, head: 8, wing: 15, limb: 14 },
-    svg: {
-      torso: `
-        <!-- Cream-and-ebony [2|3] bakelite domino body showing 3 pips -->
-        <rect x="46" y="102" width="122" height="78" rx="14" fill="${P.bakelite}" stroke="${P.ink}" stroke-width="3.2"/>
-        <rect x="52" y="108" width="110" height="66" rx="10" fill="${P.cream}" stroke="${P.bakeliteShade}" stroke-width="2"/>
-        <!-- Center domino bar separating 2-head & 3-body -->
-        <line x1="106" y1="108" x2="106" y2="174" stroke="${P.ink}" stroke-width="3"/>
-        <!-- Left half: 3 pips | Right half: 2 pips (total 5!) -->
-        ${dominoPips(78, 141, 16, 3, 6, P.ink)}
-        ${dominoPips(136, 141, 14, 2, 6, P.orange)}
-        <!-- Back pup domino paw -->
-        <rect x="58" y="176" width="28" height="36" rx="8" fill="${P.bakelite}" stroke="${P.ink}" stroke-width="3"/>
-        <circle cx="72" cy="196" r="4" fill="${P.ink}"/>
-      `,
-      head: `
-        <!-- Cute tumbling bakelite domino pup head -->
-        <rect x="48" y="72" width="106" height="84" rx="16" fill="${P.cream}" stroke="${P.ink}" stroke-width="3.2"/>
-        <!-- Floppy bakelite ear -->
-        <rect x="42" y="84" width="28" height="58" rx="10" fill="${P.ink}" stroke="${P.ink}" stroke-width="2.8"/>
-        <circle cx="56" cy="112" r="4.5" fill="${P.cream}"/>
-        <!-- Eyes & cute nose -->
-        <circle cx="102" cy="108" r="6.5" fill="${P.ink}"/>
-        <circle cx="132" cy="108" r="6.5" fill="${P.ink}"/>
-        <circle cx="104" cy="106" r="2.2" fill="${P.cream}"/>
-        <circle cx="134" cy="106" r="2.2" fill="${P.cream}"/>
-        <rect x="112" y="120" width="14" height="10" rx="4" fill="${P.ink}"/>
-        <path d="M 108 138 Q 119 148 130 138" fill="none" stroke="${P.ink}" stroke-width="2.6"/>
-        <!-- Top forehead [2|3] collar badge -->
-        <rect x="84" y="54" width="44" height="22" rx="5" fill="${P.ochre}" stroke="${P.ink}" stroke-width="2.4"/>
-        ${techText(106, 65, '2+3', 13, P.ink)}
-      `,
-      wing: `
-        <!-- Wagging bakelite domino tail -->
-        <rect x="108" y="96" width="66" height="28" rx="10" transform="rotate(-24 168 134)" fill="${P.bakelite}" stroke="${P.ink}" stroke-width="3"/>
-        <circle cx="132" cy="116" r="5" fill="${P.ink}"/>
-      `,
-      limb: `
-        <!-- Front pup domino paw -->
-        <rect x="38" y="24" width="32" height="58" rx="10" fill="${P.cream}" stroke="${P.ink}" stroke-width="3"/>
-        <circle cx="54" cy="60" r="5" fill="${P.ink}"/>
-      `,
-    },
-  },
-
-  // 8. SNAKEEYES — [1|1] Twin-Pip Viper (DOMINO)
-  {
-    id: 'snakeeyes',
-    name: 'Snakeeyes',
-    family: 'DOMINO',
-    joints: { head: [148, 92], wing: [56, 152], limb: [120, 178], eyelet: [112, 134] },
-    pivots: { head: [54, 134], wing: [168, 136], limb: [60, 28] },
-    motion: { torso: 3, head: 9, wing: 12, limb: 7 },
-    svg: {
-      torso: `
-        <!-- Coiled Forest Green & Pure Cream [1|1] bakelite domino segments -->
-        <rect x="44" y="148" width="128" height="58" rx="14" fill="${P.forest}" stroke="${P.ink}" stroke-width="3.2"/>
-        <rect x="56" y="156" width="104" height="42" rx="9" fill="${P.cream}" stroke="${P.ink}" stroke-width="2.4"/>
-        <line x1="108" y1="156" x2="108" y2="198" stroke="${P.ink}" stroke-width="3"/>
-        <!-- Lower coil [1|1] twin pips -->
-        ${dominoPips(82, 177, 0, 1, 7.5, P.forest)}
-        ${dominoPips(134, 177, 0, 1, 7.5, P.forest)}
-        <!-- Upper rising domino coil -->
-        <rect x="82" y="88" width="76" height="66" rx="12" fill="${P.forest}" stroke="${P.ink}" stroke-width="3.2"/>
-        <rect x="92" y="96" width="56" height="50" rx="8" fill="${P.cream}" stroke="${P.ink}" stroke-width="2.4"/>
-        ${dominoPips(120, 121, 0, 1, 8, P.scarlet)}
-      `,
-      head: `
-        <!-- Twin-Pip Cobra Hood Domino Head -->
-        <rect x="46" y="72" width="104" height="72" rx="14" fill="${P.forest}" stroke="${P.ink}" stroke-width="3.2"/>
-        <rect x="56" y="82" width="84" height="52" rx="9" fill="${P.cream}" stroke="${P.ink}" stroke-width="2.4"/>
-        <line x1="98" y1="82" x2="98" y2="134" stroke="${P.ink}" stroke-width="2.8"/>
-        <!-- Iconic Snake-Eyes [1|1] glowing pips as eyes! -->
-        <circle cx="77" cy="108" r="8.5" fill="${P.ink}"/>
-        <circle cx="79" cy="105" r="2.6" fill="${P.ochreLight}"/>
-        <circle cx="119" cy="108" r="8.5" fill="${P.ink}"/>
-        <circle cx="121" cy="105" r="2.6" fill="${P.ochreLight}"/>
-        <!-- Forked scarlet paper tongue -->
-        <polyline points="150,116 184,116 198,106" fill="none" stroke="${P.scarlet}" stroke-width="3.5"/>
-        <polyline points="184,116 198,126" fill="none" stroke="${P.scarlet}" stroke-width="3.5"/>
-      `,
-      wing: `
-        <!-- Curling bakelite rattle tile tail -->
-        <rect x="78" y="88" width="92" height="46" rx="12" transform="rotate(-18 168 136)" fill="${P.forest}" stroke="${P.ink}" stroke-width="3"/>
-        <rect x="88" y="96" width="72" height="30" rx="7" transform="rotate(-18 168 136)" fill="${P.cream}" stroke="${P.ink}" stroke-width="2.2"/>
-        <circle cx="124" cy="124" r="6" fill="${P.ink}"/>
-      `,
-      limb: `
-        <!-- Front ground-slide domino skid -->
-        <rect x="34" y="20" width="72" height="28" rx="9" fill="${P.bakelite}" stroke="${P.ink}" stroke-width="2.8"/>
-        ${dominoPips(54, 34, 0, 1, 4.5, P.ink)}
-        ${dominoPips(86, 34, 0, 1, 4.5, P.ink)}
-      `,
-    },
-  },
-
-  // 9. CLACKSTACK — Articulated Domino Golem (DOMINO — Reference Board Match!)
-  {
-    id: 'clackstack',
-    name: 'Clackstack',
-    family: 'DOMINO',
-    joints: { head: [112, 74], wing: [62, 92], limb: [162, 96], eyelet: [158, 98] },
-    pivots: { head: [112, 166], wing: [154, 52], limb: [46, 44] },
-    motion: { torso: 2, head: 4, wing: 10, limb: 11 },
-    svg: {
-      torso: `
-        <!-- Articulated Bakelite Domino Golem Torso ([4|6] = 10 Pips!) -->
-        <rect x="60" y="66" width="104" height="92" rx="12" fill="${P.bakelite}" stroke="${P.ink}" stroke-width="3.2"/>
-        <rect x="68" y="74" width="88" height="76" rx="8" fill="${P.cream}" stroke="${P.bakeliteShade}" stroke-width="2"/>
-        <!-- Horizontal domino chest bar -->
-        <line x1="68" y1="112" x2="156" y2="112" stroke="${P.ink}" stroke-width="3"/>
-        <!-- Upper chest: 4 pips | Lower chest: 6 pips = 10 total! -->
-        ${dominoPips(112, 93, 24, 4, 4.8, P.ink, 9)}
-        ${dominoPips(112, 131, 26, 6, 4.8, P.ink, 9, true)}
-        <!-- Blocky Domino Legs -->
-        <rect x="64" y="160" width="40" height="52" rx="8" fill="${P.bakelite}" stroke="${P.ink}" stroke-width="3"/>
-        <line x1="64" y1="186" x2="104" y2="186" stroke="${P.ink}" stroke-width="2.4"/>
-        ${dominoPips(84, 173, 8, 2, 3.6, P.ink, 5)}
-        ${dominoPips(84, 199, 0, 1, 3.6, P.ink, 0)}
-        <rect x="120" y="160" width="40" height="52" rx="8" fill="${P.bakelite}" stroke="${P.ink}" stroke-width="3"/>
-        <line x1="120" y1="186" x2="160" y2="186" stroke="${P.ink}" stroke-width="2.4"/>
-        ${dominoPips(140, 173, 8, 2, 3.6, P.ink, 5)}
-        ${dominoPips(140, 199, 8, 2, 3.6, P.ink, 5)}
-      `,
-      head: `
-        <!-- Blocky Bakelite Domino Golem Head -->
-        <rect x="74" y="88" width="76" height="76" rx="12" fill="${P.bakelite}" stroke="${P.ink}" stroke-width="3.2"/>
-        <rect x="82" y="96" width="60" height="60" rx="8" fill="${P.cream}" stroke="${P.bakeliteShade}" stroke-width="2"/>
-        <!-- Twin pip eyes & horizontal divider mouth -->
-        <circle cx="98" cy="118" r="6" fill="${P.ink}"/>
-        <circle cx="126" cy="118" r="6" fill="${P.ink}"/>
-        <line x1="90" y1="138" x2="134" y2="138" stroke="${P.ink}" stroke-width="3.5"/>
-        <!-- Top balance-10 crown marker -->
-        <rect x="92" y="64" width="40" height="24" rx="5" fill="${P.ochre}" stroke="${P.ink}" stroke-width="2.6"/>
-        ${techText(112, 76, '10', 14, P.ink)}
-      `,
-      wing: `
-        <!-- Heavy articulated rear domino arm -->
-        <rect x="116" y="34" width="46" height="96" rx="10" transform="rotate(14 154 52)" fill="${P.bakelite}" stroke="${P.ink}" stroke-width="3"/>
-        <line x1="112" y1="86" x2="156" y2="96" stroke="${P.ink}" stroke-width="2.6"/>
-        ${dominoPips(138, 66, 9, 2, 4.5, P.ink)}
-        ${dominoPips(126, 110, 9, 3, 4.5, P.ink)}
-      `,
-      limb: `
-        <!-- Heavy articulated front domino fist arm -->
-        <rect x="26" y="28" width="46" height="104" rx="10" fill="${P.cream}" stroke="${P.ink}" stroke-width="3.2"/>
-        <line x1="26" y1="80" x2="72" y2="80" stroke="${P.ink}" stroke-width="2.8"/>
-        ${dominoPips(49, 54, 11, 2, 4.8, P.ink)}
-        ${dominoPips(49, 106, 11, 3, 4.8, P.ink)}
-      `,
-    },
-  },
-
-  // 10. TAPELASH — Tape-Measure Chameleon (METROLOG — Reference Board Match!)
-  {
-    id: 'tapelash',
-    name: 'Tapelash',
-    family: 'METROLOG',
-    joints: { head: [154, 116], wing: [62, 136], limb: [138, 166], eyelet: [112, 134] },
-    pivots: { head: [46, 128], wing: [164, 126], limb: [52, 28] },
-    motion: { torso: 2, head: 7, wing: 10, limb: 12 },
-    svg: {
-      torso: `
-        <!-- Yellow Steel Carpenter-Tape Casing Chameleon Body -->
-        <path d="M 48 164 C 46 92, 110 72, 162 106 L 166 168 L 54 168 Z" fill="${P.ochre}" stroke="${P.ink}" stroke-width="3.2"/>
-        <!-- Steel ruler graduation ticks along curved back -->
-        <path d="M 56 140 C 64 98, 114 82, 156 108" fill="none" stroke="${P.ink}" stroke-width="2"/>
-        <line x1="84" y1="95" x2="88" y2="112" stroke="${P.ink}" stroke-width="2.2"/>
-        <line x1="106" y1="90" x2="108" y2="108" stroke="${P.ink}" stroke-width="2.2"/>
-        <line x1="128" y1="94" x2="126" y2="112" stroke="${P.ink}" stroke-width="2.2"/>
-        ${techText(96, 118, '2', 13, P.ink)}
-        ${techText(118, 118, '3', 13, P.ink)}
-        <!-- Circular carpenter-tape center casing & black clip -->
-        <circle cx="110" cy="134" r="30" fill="${P.ochreLight}" stroke="${P.ink}" stroke-width="2.8"/>
-        <rect x="98" y="114" width="24" height="38" rx="6" fill="${P.ink}"/>
-        <circle cx="110" cy="134" r="7" fill="${P.ochre}"/>
-        <!-- Back chameleon foot -->
-        <path d="M 64 168 L 58 206 L 86 208 L 86 168 Z" fill="${P.ochreDark}" stroke="${P.ink}" stroke-width="2.8"/>
-      `,
-      head: `
-        <!-- Chameleon Head + Uncoiling 1-5 Inch Yellow Steel Tape Tongue! -->
-        <polygon points="36,138 56,74 118,104 104,150 42,150" fill="${P.ochre}" stroke="${P.ink}" stroke-width="3.2"/>
-        <polygon points="56,74 96,94 64,114" fill="${P.ochreLight}" stroke="${P.ink}" stroke-width="2.4"/>
-        <!-- Iconic Turret Chameleon Eye -->
-        <circle cx="82" cy="112" r="18" fill="${P.ochreLight}" stroke="${P.ink}" stroke-width="2.8"/>
-        <circle cx="84" cy="112" r="10" fill="${P.cream}" stroke="${P.ink}" stroke-width="2.4"/>
-        <circle cx="86" cy="112" r="5" fill="${P.ink}"/>
-        <!-- Uncoiling Steel Tape Tongue (1..5 numbered!) -->
-        <rect x="98" y="128" width="114" height="22" rx="2" fill="${P.ochreLight}" stroke="${P.ink}" stroke-width="2.8"/>
-        <!-- Hook tip at end of carpenter tape -->
-        <polygon points="212,126 222,126 222,158 212,158" fill="${P.putty}" stroke="${P.ink}" stroke-width="2.6"/>
-        ${[1, 2, 3, 4, 5].map((n, i) => `
-          <line x1="${116 + i * 20}" y1="128" x2="${116 + i * 20}" y2="136" stroke="${P.ink}" stroke-width="2"/>
-          ${techText(109 + i * 20, 141, String(n), 11, P.ink)}
-        `).join('')}
-      `,
-      wing: `
-        <!-- Coiled Yellow Steel Tape Spiral Tail -->
-        <circle cx="112" cy="126" r="48" fill="${P.ochre}" stroke="${P.ink}" stroke-width="3.2"/>
-        <circle cx="112" cy="126" r="32" fill="${P.ochreLight}" stroke="${P.ink}" stroke-width="2.8"/>
-        <circle cx="112" cy="126" r="16" fill="${P.ochre}" stroke="${P.ink}" stroke-width="2.6"/>
-        <circle cx="112" cy="126" r="5" fill="${P.ink}"/>
-        <!-- Ruler ticks around spiral -->
-        <line x1="112" y1="78" x2="112" y2="88" stroke="${P.ink}" stroke-width="2.2"/>
-        <line x1="150" y1="100" x2="142" y2="106" stroke="${P.ink}" stroke-width="2.2"/>
-        <line x1="74" y1="100" x2="82" y2="106" stroke="${P.ink}" stroke-width="2.2"/>
-        <line x1="112" y1="164" x2="112" y2="174" stroke="${P.ink}" stroke-width="2.2"/>
-      `,
-      limb: `
-        <!-- Grasping chameleon front limb -->
-        <path d="M 38 22 L 66 24 L 78 68 L 92 78 L 50 82 L 44 66 Z" fill="${P.ochre}" stroke="${P.ink}" stroke-width="3"/>
-      `,
-    },
-  },
-
-  // 11. METROWL — Protractor & Pendulum Owl (METROLOG — Reference Board Match!)
-  {
-    id: 'metrowl',
-    name: 'Metrowl',
-    family: 'METROLOG',
-    joints: { head: [112, 86], wing: [62, 118], limb: [162, 118], eyelet: [112, 144] },
-    pivots: { head: [112, 152], wing: [166, 116], limb: [24, 96] },
-    zOrder: { wing_flap: 1, base_torso: 2, fore_limb: 3, head_dial: 4 },
-    motion: { torso: 2, head: 6, wing: 12, limb: 12 },
-    svg: {
-      torso: `
-        <!-- Beechwood & Brass Clockwork Pendulum Owl Torso -->
-        <ellipse cx="112" cy="140" rx="58" ry="60" fill="${P.beechMid}" stroke="${P.ink}" stroke-width="3.2"/>
-        <ellipse cx="112" cy="144" rx="44" ry="44" fill="${P.beech}" stroke="${P.ink}" stroke-width="2.4"/>
-        <!-- Exposed clockwork gears -->
-        <circle cx="94" cy="128" r="14" fill="${P.ochre}" stroke="${P.ink}" stroke-width="2.4"/>
-        <circle cx="94" cy="128" r="5" fill="${P.ink}"/>
-        <circle cx="128" cy="128" r="14" fill="${P.ochreLight}" stroke="${P.ink}" stroke-width="2.4"/>
-        <circle cx="128" cy="128" r="5" fill="${P.ink}"/>
-        <!-- Brass pendulum bob core -->
-        <line x1="112" y1="138" x2="112" y2="168" stroke="${P.ink}" stroke-width="3"/>
-        <circle cx="112" cy="170" r="11" fill="${P.ochre}" stroke="${P.ink}" stroke-width="2.6"/>
-        <!-- Wooden owl talons -->
-        <polygon points="82,196 96,196 102,212 76,212" fill="${P.ochreDark}" stroke="${P.ink}" stroke-width="2.6"/>
-        <polygon points="128,196 142,196 148,212 122,212" fill="${P.ochreDark}" stroke="${P.ink}" stroke-width="2.6"/>
-      `,
-      head: `
-        <!-- Protractor-Brow Owl Head with 180-degree dial collar -->
-        <path d="M 56 122 A 56 54 0 0 1 168 122 Q 168 164 112 164 Q 56 164 56 122 Z" fill="${P.beechMid}" stroke="${P.ink}" stroke-width="3.2"/>
-        <!-- Swept ear tufts -->
-        <polygon points="64,88 46,56 96,74" fill="${P.beech}" stroke="${P.ink}" stroke-width="2.8"/>
-        <polygon points="160,88 178,56 128,74" fill="${P.beech}" stroke="${P.ink}" stroke-width="2.8"/>
-        <!-- Large clock-dial owl eyes -->
-        <circle cx="90" cy="116" r="22" fill="${P.cream}" stroke="${P.ink}" stroke-width="2.8"/>
-        <circle cx="134" cy="116" r="22" fill="${P.cream}" stroke="${P.ink}" stroke-width="2.8"/>
-        <circle cx="92" cy="116" r="9" fill="${P.ink}"/>
-        <circle cx="136" cy="116" r="9" fill="${P.ink}"/>
-        <circle cx="95" cy="113" r="3" fill="${P.ochreLight}"/>
-        <circle cx="139" cy="113" r="3" fill="${P.ochreLight}"/>
-        <!-- Brass triangle beak -->
-        <polygon points="104,126 120,126 112,146" fill="${P.ochre}" stroke="${P.ink}" stroke-width="2.6"/>
-      `,
-      wing: `
-        <!-- Left 180-Degree Brass/Ivory Protractor Wing -->
-        <path d="M 166 116 L 56 116 A 70 70 0 0 1 166 56 Z" fill="${P.ivory}" stroke="${P.ink}" stroke-width="3"/>
-        <path d="M 166 116 L 86 116 A 40 40 0 0 1 166 80 Z" fill="${P.ochre}" stroke="${P.ink}" stroke-width="2.4"/>
-        <line x1="112" y1="74" x2="122" y2="86" stroke="${P.ink}" stroke-width="2"/>
-        <line x1="84" y1="90" x2="96" y2="98" stroke="${P.ink}" stroke-width="2"/>
-        ${techText(124, 96, '180°', 13, P.ink)}
-      `,
-      limb: `
-        <!-- Right 180-Degree Brass/Ivory Protractor Wing -->
-        <path d="M 24 96 L 134 96 A 70 70 0 0 0 24 36 Z" fill="${P.ivory}" stroke="${P.ink}" stroke-width="3"/>
-        <path d="M 24 96 L 104 96 A 40 40 0 0 0 24 60 Z" fill="${P.ochre}" stroke="${P.ink}" stroke-width="2.4"/>
-        <line x1="78" y1="54" x2="68" y2="66" stroke="${P.ink}" stroke-width="2"/>
-        <line x1="106" y1="70" x2="94" y2="78" stroke="${P.ink}" stroke-width="2"/>
-        ${techText(66, 76, '90°', 13, P.ink)}
-      `,
-    },
-  },
-
-  // 12. UNIT-MITE — [1] Single Base-10 Cube (TEN-BLOCK)
-  {
-    id: 'unitmite',
-    name: 'Unit-Mite',
-    family: 'TEN-BLOCK',
-    joints: { head: [112, 86], wing: [62, 134], limb: [148, 168], eyelet: [112, 134] },
-    pivots: { head: [112, 148], wing: [164, 118], limb: [48, 28] },
-    motion: { torso: 3, head: 9, wing: 14, limb: 14 },
-    svg: {
-      torso: `
-        <!-- Isometric Single Beechwood [1] Base-10 Unit Cube -->
-        <!-- Top beveled face -->
-        <polygon points="56,98 82,76 168,76 142,98" fill="${P.ochreLight}" stroke="${P.ink}" stroke-width="3"/>
-        <!-- Right isometric side face -->
-        <polygon points="142,98 168,76 168,162 142,184" fill="${P.beechMid}" stroke="${P.ink}" stroke-width="3"/>
-        <!-- Front main unit face -->
-        <rect x="56" y="98" width="86" height="86" rx="5" fill="${P.beech}" stroke="${P.ink}" stroke-width="3.2"/>
-        <rect x="64" y="106" width="70" height="70" rx="3" fill="#F3E5AB" stroke="${P.beechDark}" stroke-width="2"/>
-        <!-- Laser-etched giant [1] -->
-        ${techText(99, 144, '1', 42, P.ink)}
-        <!-- Back little wooden peg foot -->
-        <rect x="68" y="184" width="24" height="28" rx="8" fill="${P.beechDark}" stroke="${P.ink}" stroke-width="2.8"/>
-      `,
-      head: `
-        <!-- Expressive Unit-Mite Eyes & Brass Antenna Crest -->
-        <line x1="112" y1="128" x2="112" y2="74" stroke="${P.ink}" stroke-width="3.5"/>
-        <circle cx="112" cy="66" r="14" fill="${P.orange}" stroke="${P.ink}" stroke-width="2.8"/>
-        ${techText(112, 66, '+1', 12, P.cream)}
-        <!-- Cute visor-eyes riding top of cube -->
-        <rect x="74" y="114" width="76" height="36" rx="14" fill="${P.cream}" stroke="${P.ink}" stroke-width="3"/>
-        <circle cx="96" cy="132" r="6.5" fill="${P.ink}"/>
-        <circle cx="128" cy="132" r="6.5" fill="${P.ink}"/>
-        <circle cx="98" cy="130" r="2.2" fill="${P.cream}"/>
-        <circle cx="130" cy="130" r="2.2" fill="${P.cream}"/>
-      `,
-      wing: `
-        <!-- Tiny paper "UNIT" badge flap -->
-        <polygon points="164,118 112,86 102,138 158,144" fill="${P.ochre}" stroke="${P.ink}" stroke-width="2.8"/>
-        ${techText(132, 118, '1x', 14, P.ink)}
-      `,
-      limb: `
-        <!-- Bouncy front wooden foot -->
-        <rect x="34" y="20" width="28" height="44" rx="10" fill="${P.ochre}" stroke="${P.ink}" stroke-width="3"/>
-      `,
-    },
-  },
-
-  // 13. FIVEBAR — 5-Unit Mint Rod Caterpillar (TEN-BLOCK)
-  {
-    id: 'fivebar',
-    name: 'Fivebar',
-    family: 'TEN-BLOCK',
-    joints: { head: [176, 134], wing: [36, 146], limb: [134, 174], eyelet: [112, 146] },
-    pivots: { head: [42, 126], wing: [168, 124], limb: [52, 24] },
-    motion: { torso: 3, head: 8, wing: 12, limb: 14 },
-    svg: {
-      torso: `
-        <!-- 5-Unit Cuisenaire Mint Rod Caterpillar (5 countable numbered cubes!) -->
-        ${[0, 1, 2, 3, 4].map((i) => {
-          const x = 24 + i * 36;
-          const y = 122 + (i % 2 === 0 ? 0 : -6);
-          const fill = i % 2 === 0 ? P.mint : P.mintLight;
-          return `
-            <polygon points="${x},${y} ${x + 10},${y - 10} ${x + 44},${y - 10} ${x + 34},${y}" fill="${P.mintLight}" stroke="${P.ink}" stroke-width="2.6"/>
-            <rect x="${x}" y="${y}" width="34" height="52" rx="4" fill="${fill}" stroke="${P.ink}" stroke-width="3"/>
-            ${techText(x + 17, y + 26, String(i + 1), 18, P.cream)}
-          `;
-        }).join('')}
-        <!-- Little wooden peg caterpillar feet -->
-        <circle cx="46" cy="186" r="10" fill="${P.beech}" stroke="${P.ink}" stroke-width="2.8"/>
-        <circle cx="88" cy="186" r="10" fill="${P.beech}" stroke="${P.ink}" stroke-width="2.8"/>
-        <circle cx="166" cy="186" r="10" fill="${P.beech}" stroke="${P.ink}" stroke-width="2.8"/>
-      `,
-      head: `
-        <!-- Joyful Caterpillar Front Cap & Antennae -->
-        <rect x="30" y="92" width="66" height="66" rx="14" fill="${P.mint}" stroke="${P.ink}" stroke-width="3.2"/>
-        <line x1="56" y1="92" x2="46" y2="56" stroke="${P.ink}" stroke-width="3"/>
-        <line x1="78" y1="92" x2="94" y2="56" stroke="${P.ink}" stroke-width="3"/>
-        <circle cx="46" cy="54" r="7" fill="${P.ochre}" stroke="${P.ink}" stroke-width="2.4"/>
-        <circle cx="94" cy="54" r="7" fill="${P.ochre}" stroke="${P.ink}" stroke-width="2.4"/>
-        <!-- Smiling face -->
-        <circle cx="56" cy="120" r="6" fill="${P.ink}"/>
-        <circle cx="80" cy="120" r="6" fill="${P.ink}"/>
-        <circle cx="58" cy="118" r="2" fill="${P.cream}"/>
-        <circle cx="82" cy="118" r="2" fill="${P.cream}"/>
-        <path d="M 56 138 Q 68 148 80 138" fill="none" stroke="${P.ink}" stroke-width="2.8"/>
-      `,
-      wing: `
-        <!-- Tail badge showing +5 = 10 partner hint -->
-        <polygon points="168,124 114,96 106,144 162,148" fill="${P.ochre}" stroke="${P.ink}" stroke-width="2.8"/>
-        ${techText(136, 124, '5', 18, P.ink)}
-      `,
-      limb: `
-        <!-- Front animated wooden caterpillar foot -->
-        <rect x="38" y="16" width="28" height="36" rx="12" fill="${P.ochre}" stroke="${P.ink}" stroke-width="3"/>
-      `,
-    },
-  },
-
-  // 14. NINEBRIDGE — 9-Unit Arch Hound (TEN-BLOCK)
-  {
-    id: 'ninebridge',
-    name: 'Ninebridge',
-    family: 'TEN-BLOCK',
-    joints: { head: [168, 108], wing: [46, 128], limb: [152, 166], eyelet: [112, 118] },
-    pivots: { head: [44, 134], wing: [168, 126], limb: [48, 28] },
-    motion: { torso: 2, head: 6, wing: 12, limb: 10 },
-    svg: {
-      torso: `
-        <!-- 9-Unit Scarlet & Beechwood Arch Hound (9 numbered cubes + dashed [+1?] ghost socket!) -->
-        <!-- Left pillar: cubes 1, 2, 3 -->
-        ${[
-          { n: 1, x: 46, y: 174, c: P.beech },
-          { n: 2, x: 46, y: 140, c: P.scarlet },
-          { n: 3, x: 46, y: 106, c: P.beech },
-          // Arch span: cubes 4, 5, 6
-          { n: 4, x: 80, y: 94, c: P.scarlet },
-          { n: 5, x: 114, y: 94, c: P.scarletLight },
-          { n: 6, x: 148, y: 106, c: P.beech },
-          // Right pillar: cubes 7, 8, 9
-          { n: 7, x: 148, y: 140, c: P.scarlet },
-          { n: 8, x: 80, y: 128, c: P.ochre },
-          { n: 9, x: 114, y: 128, c: P.beechMid },
-        ].map((b) => `
-          <rect x="${b.x}" y="${b.y}" width="32" height="32" rx="4" fill="${b.c}" stroke="${P.ink}" stroke-width="2.8"/>
-          ${techText(b.x + 16, b.y + 16, String(b.n), 15, b.c === P.scarlet ? P.cream : P.ink)}
-        `).join('')}
-        <!-- Missing 10th Cube Ghost Socket [+1?] atop the arch! -->
-        <rect x="97" y="54" width="34" height="34" rx="5" fill="${P.cream}" fill-opacity="0.7" stroke="${P.cobalt}" stroke-width="2.6" stroke-dasharray="5,3"/>
-        ${techText(114, 71, '+1?', 13, P.cobalt)}
-      `,
-      head: `
-        <!-- Boxy Beechwood & Scarlet Arch-Hound Head -->
-        <rect x="36" y="88" width="94" height="68" rx="10" fill="${P.scarlet}" stroke="${P.ink}" stroke-width="3.2"/>
-        <rect x="44" y="96" width="78" height="52" rx="6" fill="${P.beech}" stroke="${P.ink}" stroke-width="2.2"/>
-        <!-- Blocky hound ear -->
-        <rect x="38" y="64" width="28" height="44" rx="6" fill="${P.scarletDark}" stroke="${P.ink}" stroke-width="2.8"/>
-        <!-- Eyes & snout -->
-        <circle cx="96" cy="118" r="6" fill="${P.ink}"/>
-        <circle cx="98" cy="116" r="2" fill="${P.cream}"/>
-        <rect x="122" y="114" width="22" height="24" rx="6" fill="${P.ink}"/>
-        <line x1="88" y1="138" x2="114" y2="138" stroke="${P.ink}" stroke-width="2.8"/>
-      `,
-      wing: `
-        <!-- Wagging wooden block tail -->
-        <polygon points="168,126 116,84 102,118 158,144" fill="${P.scarlet}" stroke="${P.ink}" stroke-width="3"/>
-        ${techText(134, 114, '9', 16, P.cream)}
-      `,
-      limb: `
-        <!-- Front arch pillar paw -->
-        <rect x="34" y="16" width="32" height="44" rx="6" fill="${P.beech}" stroke="${P.ink}" stroke-width="3"/>
-        <rect x="34" y="48" width="38" height="14" rx="4" fill="${P.ink}"/>
-      `,
-    },
-  },
-
-  // 15. RODTOWER-10 — 10-Unit Modular Ten-Rod (TEN-BLOCK — Reference Board Match!)
-  {
-    id: 'rodtower10',
-    name: 'Rodtower-10',
-    family: 'TEN-BLOCK',
-    joints: { head: [112, 34], wing: [74, 114], limb: [150, 114], eyelet: [112, 120] },
-    pivots: { head: [112, 166], wing: [158, 116], limb: [32, 86] },
-    motion: { torso: 1.5, head: 5, wing: 8, limb: 9 },
-    svg: {
-      torso: `
-        <!-- Iconic 10-Unit Stacked Rainbow Cuisenaire Ten-Rod Tower (1..10!) -->
-        ${[
-          { n: 1, c: P.scarlet },
-          { n: 2, c: P.orange },
-          { n: 3, c: '#F2C94C' },
-          { n: 4, c: P.mint },
-          { n: 5, c: P.sky },
-          { n: 6, c: P.indigo },
-          { n: 7, c: P.magenta },
-          { n: 8, c: P.beechDark },
-          { n: 9, c: P.ochre },
-          { n: 10, c: P.teal },
-        ].map((seg, i) => {
-          const y = 30 + i * 18;
-          const darkText = seg.n === 3 || seg.n === 9;
-          return `
-            <polygon points="138,${y} 152,${y - 6} 152,${y + 12} 138,${y + 18}" fill="${seg.c}" fill-opacity="0.8" stroke="${P.ink}" stroke-width="2.2"/>
-            <rect x="86" y="${y}" width="52" height="18" fill="${seg.c}" stroke="${P.ink}" stroke-width="2.4"/>
-            ${techText(112, y + 9, String(seg.n), 13, darkText ? P.ink : P.cream)}
-          `;
-        }).join('')}
-        <!-- Top isometric cap -->
-        <polygon points="86,30 100,22 152,22 138,30" fill="${P.scarletLight}" stroke="${P.ink}" stroke-width="2.6"/>
-        <!-- Grounded pedestal trim -->
-        <rect x="78" y="206" width="76" height="8" rx="3" fill="${P.ink}"/>
-      `,
-      head: `
-        <!-- Gleaming Golden Ten-Rod Sentinel Crown & Eyes -->
-        <rect x="78" y="102" width="68" height="58" rx="10" fill="${P.ochre}" stroke="${P.ink}" stroke-width="3.2"/>
-        <polygon points="86,102 98,74 112,96 126,74 138,102" fill="${P.ochreLight}" stroke="${P.ink}" stroke-width="2.8"/>
-        <rect x="88" y="114" width="48" height="28" rx="6" fill="${P.ink}"/>
-        <circle cx="102" cy="128" r="5" fill="${P.ochreLight}"/>
-        <circle cx="122" cy="128" r="5" fill="${P.ochreLight}"/>
-      `,
-      wing: `
-        <!-- Left Magnetic Measurement Bracket [10] -->
-        <path d="M 158 58 L 122 58 L 122 174 L 158 174" fill="none" stroke="${P.ochre}" stroke-width="8"/>
-        <path d="M 158 58 L 122 58 L 122 174 L 158 174" fill="none" stroke="${P.ink}" stroke-width="2.8"/>
-        <rect x="86" y="98" width="44" height="34" rx="6" fill="${P.cream}" stroke="${P.ink}" stroke-width="2.8"/>
-        ${techText(108, 115, '10x', 15, P.cobalt)}
-      `,
-      limb: `
-        <!-- Right Modular Magnetic Side-Cube Arm -->
-        <rect x="26" y="64" width="42" height="42" rx="6" fill="${P.ochre}" stroke="${P.ink}" stroke-width="3"/>
-        <rect x="36" y="110" width="32" height="32" rx="6" fill="${P.orange}" stroke="${P.ink}" stroke-width="2.8"/>
-        ${techText(47, 85, '10', 16, P.ink)}
-      `,
-    },
-  },
-];
+  <!-- Authentic Blueprint Drafting Annotations -->
+  <g stroke-linecap="round" stroke-linejoin="round">
+    ${spec.blueprintAnnotations || ''}
+  </g>
+</svg>`;
+}
 
 // ============================================================================
 // 480x720 BAUHAUS POP-UP COVER CARD (cover_2x3.webp)
 // ============================================================================
 
 function buildCoverSvg() {
+  const tapelash = FIGURA_SPECS.find((s) => s.id === 'tapelash');
+  const clackstack = FIGURA_SPECS.find((s) => s.id === 'clackstack');
+
   return `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="480" height="720" viewBox="0 0 480 720">
   <defs>
+    ${sharedSvgDefs()}
     <pattern id="mat-grid" width="24" height="24" patternUnits="userSpaceOnUse">
       <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#FAF7F0" stroke-opacity="0.14" stroke-width="1"/>
     </pattern>
@@ -1105,10 +1858,10 @@ function buildCoverSvg() {
   <rect x="26" y="28" width="428" height="664" rx="14" fill="${P.ivory}" stroke="${P.ink}" stroke-width="3.5"/>
   <rect x="34" y="36" width="412" height="648" rx="10" fill="url(#dot-grid)" stroke="${P.ink}" stroke-width="1.5"/>
 
-  <!-- 4 Brass Corner Eyelets -->
+  <!-- 4 Refined Brass Corner Eyelets -->
   ${[[46, 48], [434, 48], [46, 672], [434, 672]].map(([cx, cy]) => `
-    <circle cx="${cx}" cy="${cy}" r="8" fill="${P.ochre}" stroke="${P.ink}" stroke-width="2"/>
-    <circle cx="${cx}" cy="${cy}" r="3" fill="${P.ink}"/>
+    <circle cx="${cx}" cy="${cy}" r="7.5" fill="url(#grad-brass)" stroke="${P.ink}" stroke-width="2"/>
+    <circle cx="${cx}" cy="${cy}" r="2.8" fill="${P.brassDark}" stroke="${P.ink}" stroke-width="1"/>
   `).join('')}
 
   <!-- Signal Orange Bauhaus Header Banner -->
@@ -1123,6 +1876,7 @@ function buildCoverSvg() {
 
   <!-- Unfolded Corrugated Cardboard Diorama Stage -->
   <polygon points="44,492 84,398 396,398 436,492" fill="${P.beechMid}" stroke="${P.ink}" stroke-width="3"/>
+  <polygon points="44,492 84,398 396,398 436,492" fill="url(#wood-grain)"/>
   <polygon points="44,492 436,492 436,512 44,512" fill="${P.beechDark}" stroke="${P.ink}" stroke-width="3"/>
   <!-- Cardboard Grid Squares -->
   <line x1="240" y1="398" x2="240" y2="492" stroke="${P.ink}" stroke-width="2.5"/>
@@ -1131,57 +1885,26 @@ function buildCoverSvg() {
   <line x1="64" y1="444" x2="416" y2="444" stroke="${P.ink}" stroke-opacity="0.45" stroke-width="1.8"/>
 
   <!-- Tile Number Callouts [2] and [7] placed cleanly in foreground -->
-  <rect x="138" y="458" width="34" height="26" rx="4" fill="${P.cream}" stroke="${P.ink}" stroke-width="2.2"/>
-  ${techText(155, 471, '2', 17, P.ink)}
-  <rect x="308" y="458" width="34" height="26" rx="4" fill="${P.cream}" stroke="${P.ink}" stroke-width="2.2"/>
-  ${techText(325, 471, '7', 17, P.ink)}
+  <rect x="128" y="458" width="34" height="26" rx="4" fill="${P.cream}" stroke="${P.ink}" stroke-width="2.2"/>
+  ${techText(145, 471, '2', 17, P.ink)}
+  <rect x="318" y="458" width="34" height="26" rx="4" fill="${P.cream}" stroke="${P.ink}" stroke-width="2.2"/>
+  ${techText(335, 471, '7', 17, P.ink)}
+
+  <!-- Grounded shadows under hero & rival -->
+  <ellipse cx="148" cy="456" rx="68" ry="10" fill="${P.ink}" fill-opacity="0.22"/>
+  <ellipse cx="340" cy="452" rx="58" ry="10" fill="${P.ink}" fill-opacity="0.22"/>
 
   <!-- Cobalt Blueprint Measurement Arc: 7 - 2 = GAP 5! -->
-  <path d="M 136 336 Q 240 232 344 316" fill="none" stroke="${P.cobalt}" stroke-width="5" stroke-dasharray="10,6"/>
-  <polygon points="348,320 332,304 328,324" fill="${P.cobalt}"/>
-  <rect x="148" y="244" width="184" height="36" rx="18" fill="${P.cobalt}" stroke="${P.ink}" stroke-width="2.8"/>
-  ${techText(240, 262, '7 - 2 = GAP 5!', 17, P.cream)}
+  <path d="M 136 334 Q 240 232 344 314" fill="none" stroke="${P.cobalt}" stroke-width="4.5" stroke-dasharray="9,5"/>
+  <polygon points="348,318 332,302 328,322" fill="${P.cobalt}"/>
+  <rect x="148" y="242" width="184" height="36" rx="18" fill="${P.cobalt}" stroke="${P.ink}" stroke-width="2.8"/>
+  ${techText(240, 260, '7 - 2 = GAP 5!', 17, P.cream)}
 
-  <!-- LEFT HERO: Tapelash Silhouette & Cutout (Chameleon with Yellow Steel Tape) -->
-  <g transform="translate(56, 326) scale(0.92)" stroke-linejoin="round" stroke-linecap="round">
-    <!-- Spiral tail -->
-    <circle cx="34" cy="112" r="28" fill="${P.ochre}" stroke="${P.ink}" stroke-width="3"/>
-    <circle cx="34" cy="112" r="16" fill="${P.ochreLight}" stroke="${P.ink}" stroke-width="2.4"/>
-    <!-- Body -->
-    <path d="M 46 126 C 48 68, 102 58, 138 92 L 138 134 L 54 134 Z" fill="${P.ochre}" stroke="${P.ink}" stroke-width="3"/>
-    <circle cx="94" cy="106" r="20" fill="${P.ochreLight}" stroke="${P.ink}" stroke-width="2.4"/>
-    <rect x="86" y="92" width="16" height="26" rx="4" fill="${P.ink}"/>
-    <!-- Head & turret eye -->
-    <polygon points="124,90 156,66 186,98 172,128 124,128" fill="${P.ochre}" stroke="${P.ink}" stroke-width="3"/>
-    <circle cx="154" cy="96" r="12" fill="${P.cream}" stroke="${P.ink}" stroke-width="2.5"/>
-    <circle cx="156" cy="96" r="5" fill="${P.ink}"/>
-    <!-- Uncoiling 1-5 tape tongue -->
-    <rect x="170" y="106" width="66" height="14" fill="${P.ochreLight}" stroke="${P.ink}" stroke-width="2.4"/>
-    <rect x="234" y="104" width="7" height="20" fill="${P.putty}" stroke="${P.ink}" stroke-width="2.2"/>
-    <!-- Feet -->
-    <rect x="64" y="132" width="16" height="20" rx="4" fill="${P.ochreDark}" stroke="${P.ink}" stroke-width="2.6"/>
-    <rect x="114" y="132" width="16" height="20" rx="4" fill="${P.ochreDark}" stroke="${P.ink}" stroke-width="2.6"/>
-  </g>
+  <!-- LEFT HERO: Upgraded High-Craft Tapelash (framed cleanly inside plaque!) -->
+  ${assembleFiguraGroup(tapelash, { tx: 154, ty: 396, scale: 0.56 })}
 
-  <!-- RIGHT RIVAL: Clackstack Domino Golem Cutout -->
-  <g transform="translate(274, 290) scale(0.92)" stroke-linejoin="round" stroke-linecap="round">
-    <!-- Head -->
-    <rect x="52" y="18" width="56" height="52" rx="9" fill="${P.bakelite}" stroke="${P.ink}" stroke-width="3"/>
-    <circle cx="70" cy="40" r="4.5" fill="${P.ink}"/>
-    <circle cx="90" cy="40" r="4.5" fill="${P.ink}"/>
-    <line x1="66" y1="54" x2="94" y2="54" stroke="${P.ink}" stroke-width="3"/>
-    <!-- Torso -->
-    <rect x="38" y="72" width="84" height="72" rx="10" fill="${P.cream}" stroke="${P.ink}" stroke-width="3.2"/>
-    <line x1="38" y1="108" x2="122" y2="108" stroke="${P.ink}" stroke-width="2.8"/>
-    ${dominoPips(80, 90, 20, 4, 4.0, P.ink, 8)}
-    ${dominoPips(80, 126, 22, 6, 4.0, P.ink, 8, true)}
-    <!-- Arms -->
-    <rect x="6" y="76" width="28" height="66" rx="8" fill="${P.bakelite}" stroke="${P.ink}" stroke-width="2.8"/>
-    <rect x="126" y="76" width="28" height="66" rx="8" fill="${P.bakelite}" stroke="${P.ink}" stroke-width="2.8"/>
-    <!-- Legs -->
-    <rect x="44" y="146" width="30" height="44" rx="7" fill="${P.bakelite}" stroke="${P.ink}" stroke-width="2.8"/>
-    <rect x="86" y="146" width="30" height="44" rx="7" fill="${P.bakelite}" stroke="${P.ink}" stroke-width="2.8"/>
-  </g>
+  <!-- RIGHT RIVAL: Upgraded High-Craft Clackstack -->
+  ${assembleFiguraGroup(clackstack, { tx: 342, ty: 386, scale: 0.63 })}
 
   <!-- Mini OP-TEN Console Dock & Proportional Snap-Blocks [3] [2] [5] -->
   <rect x="44" y="534" width="392" height="122" rx="10" fill="${P.puttyLight}" stroke="${P.ink}" stroke-width="3"/>
@@ -1211,11 +1934,11 @@ function buildCoverSvg() {
 
 // ============================================================================
 // ACOUSTIC TOY-BOX & OP-1 POCKET-SYNTH WAV SYNTHESIS + FFMPEG OPUS ENCODING
+// (Skipped when audio files already exist unless --rebuild-audio is passed)
 // ============================================================================
 
 const SAMPLE_RATE = 48000;
 
-/** Deterministic PRNG (Mulberry32) so synthesized foley is reproducible across builds. */
 function mulberry32(seed) {
   let a = seed >>> 0;
   return function () {
@@ -1227,7 +1950,6 @@ function mulberry32(seed) {
   };
 }
 
-/** Encode Float32Array samples (interleaved for stereo) into a 16-bit PCM WAV Buffer. */
 function encodeWav(samples, channels = 1, sampleRate = SAMPLE_RATE) {
   const numFrames = Math.floor(samples.length / channels);
   const dataBytes = numFrames * channels * 2;
@@ -1237,8 +1959,8 @@ function encodeWav(samples, channels = 1, sampleRate = SAMPLE_RATE) {
   buf.writeUInt32LE(36 + dataBytes, 4);
   buf.write('WAVE', 8);
   buf.write('fmt ', 12);
-  buf.writeUInt32LE(16, 16); // PCM chunk size
-  buf.writeUInt16LE(1, 20); // PCM format
+  buf.writeUInt32LE(16, 16);
+  buf.writeUInt16LE(1, 20);
   buf.writeUInt16LE(channels, 22);
   buf.writeUInt32LE(sampleRate, 24);
   buf.writeUInt32LE(sampleRate * channels * 2, 28);
@@ -1256,7 +1978,6 @@ function encodeWav(samples, channels = 1, sampleRate = SAMPLE_RATE) {
   return buf;
 }
 
-/** Normalize peak amplitude cleanly without clipping. */
 function normalizePeak(arr, targetPeak = 0.88) {
   let max = 0;
   for (let i = 0; i < arr.length; i++) {
@@ -1269,14 +1990,12 @@ function normalizePeak(arr, targetPeak = 0.88) {
   return arr;
 }
 
-/** Simple biquad bandpass filter for tactile paper/wood acoustic shaping. */
 function biquadBandpass(input, freq, q) {
   const out = new Float32Array(input.length);
   const w0 = (2 * Math.PI * freq) / SAMPLE_RATE;
   const alpha = Math.sin(w0) / (2 * q);
   const cosw = Math.cos(w0);
   const b0 = alpha;
-  const b1 = 0;
   const b2 = -alpha;
   const a0 = 1 + alpha;
   const a1 = -2 * cosw;
@@ -1285,7 +2004,7 @@ function biquadBandpass(input, freq, q) {
   let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
   for (let i = 0; i < input.length; i++) {
     const x0 = input[i];
-    const y0 = (b0 * x0 + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2) / a0;
+    const y0 = (b0 * x0 + b2 * x2 - a1 * y1 - a2 * y2) / a0;
     out[i] = y0;
     x2 = x1; x1 = x0;
     y2 = y1; y1 = y0;
@@ -1293,136 +2012,76 @@ function biquadBandpass(input, freq, q) {
   return out;
 }
 
-/** Generate all 10 mono tactile toy-box SFX Float32Arrays. */
 function synthesizeSfxMap() {
   const sfx = {};
-
-  // 1. cardstock_fold: crisp filtered paper fold swoosh + decisive crease snap
   {
-    const dur = 0.26;
-    const n = Math.floor(SAMPLE_RATE * dur);
-    const rand = mulberry32(101);
-    const raw = new Float32Array(n);
+    const dur = 0.26, n = Math.floor(SAMPLE_RATE * dur), rand = mulberry32(101), raw = new Float32Array(n);
     for (let i = 0; i < n; i++) {
       const t = i / SAMPLE_RATE;
-      const noise = rand() * 2 - 1;
-      const env1 = Math.exp(-t * 14) * Math.min(1, t * 400);
-      const creaseSnap = t >= 0.065 ? Math.exp(-(t - 0.065) * 65) : 0;
-      raw[i] = noise * (env1 * 0.5 + creaseSnap * 1.1);
+      raw[i] = (rand() * 2 - 1) * (Math.exp(-t * 14) * Math.min(1, t * 400) * 0.5 + (t >= 0.065 ? Math.exp(-(t - 0.065) * 65) * 1.1 : 0));
     }
-    const mid = biquadBandpass(raw, 1850, 1.3);
-    const hi = biquadBandpass(raw, 4400, 1.8);
-    const out = new Float32Array(n);
+    const mid = biquadBandpass(raw, 1850, 1.3), hi = biquadBandpass(raw, 4400, 1.8), out = new Float32Array(n);
     for (let i = 0; i < n; i++) {
       const t = i / SAMPLE_RATE;
-      const thump = t >= 0.065 ? Math.sin(2 * Math.PI * 240 * (t - 0.065)) * Math.exp(-(t - 0.065) * 55) * 0.35 : 0;
-      out[i] = mid[i] * 0.8 + hi[i] * 0.6 + thump;
+      out[i] = mid[i] * 0.8 + hi[i] * 0.6 + (t >= 0.065 ? Math.sin(2 * Math.PI * 240 * (t - 0.065)) * Math.exp(-(t - 0.065) * 55) * 0.35 : 0);
     }
     sfx.cardstock_fold = normalizePeak(out, 0.86);
   }
-
-  // 2. paper_flip: swift Paper Mario 140ms cardstock flip flick
   {
-    const dur = 0.16;
-    const n = Math.floor(SAMPLE_RATE * dur);
-    const rand = mulberry32(202);
-    const raw = new Float32Array(n);
+    const dur = 0.16, n = Math.floor(SAMPLE_RATE * dur), rand = mulberry32(202), raw = new Float32Array(n);
     for (let i = 0; i < n; i++) {
       const t = i / SAMPLE_RATE;
-      const env = Math.sin(Math.min(1, t / dur) * Math.PI) * Math.exp(-t * 10);
-      raw[i] = (rand() * 2 - 1) * env;
+      raw[i] = (rand() * 2 - 1) * Math.sin(Math.min(1, t / dur) * Math.PI) * Math.exp(-t * 10);
     }
-    const bp = biquadBandpass(raw, 2600, 1.6);
-    const out = new Float32Array(n);
+    const bp = biquadBandpass(raw, 2600, 1.6), out = new Float32Array(n);
     for (let i = 0; i < n; i++) {
       const t = i / SAMPLE_RATE;
-      const flick = Math.sin(2 * Math.PI * (520 + t * 1400) * t) * Math.exp(-t * 45) * 0.28;
-      out[i] = bp[i] * 1.2 + flick;
+      out[i] = bp[i] * 1.2 + Math.sin(2 * Math.PI * (520 + t * 1400) * t) * Math.exp(-t * 45) * 0.28;
     }
     sfx.paper_flip = normalizePeak(out, 0.84);
   }
-
-  // 3. block_snap: warm beechwood knock + magnetic click lock
   {
-    const dur = 0.15;
-    const n = Math.floor(SAMPLE_RATE * dur);
-    const rand = mulberry32(303);
-    const out = new Float32Array(n);
+    const dur = 0.15, n = Math.floor(SAMPLE_RATE * dur), rand = mulberry32(303), out = new Float32Array(n);
     for (let i = 0; i < n; i++) {
       const t = i / SAMPLE_RATE;
-      const wood1 = Math.sin(2 * Math.PI * 840 * t) * Math.exp(-t * 48);
-      const wood2 = Math.sin(2 * Math.PI * 1960 * t) * Math.exp(-t * 78) * 0.55;
-      const magThud = Math.sin(2 * Math.PI * 195 * t) * Math.exp(-t * 42) * 0.5;
-      const click = (rand() * 2 - 1) * Math.exp(-t * 240) * 0.4;
-      out[i] = wood1 + wood2 + magThud + click;
+      out[i] = Math.sin(2 * Math.PI * 840 * t) * Math.exp(-t * 48) + Math.sin(2 * Math.PI * 1960 * t) * Math.exp(-t * 78) * 0.55 + Math.sin(2 * Math.PI * 195 * t) * Math.exp(-t * 42) * 0.5 + (rand() * 2 - 1) * Math.exp(-t * 240) * 0.4;
     }
     sfx.block_snap = normalizePeak(out, 0.88);
   }
-
-  // 4. domino_clack: bright crisp bakelite double-clack
   {
-    const dur = 0.2;
-    const n = Math.floor(SAMPLE_RATE * dur);
-    const rand = mulberry32(404);
-    const out = new Float32Array(n);
+    const dur = 0.2, n = Math.floor(SAMPLE_RATE * dur), rand = mulberry32(404), out = new Float32Array(n);
     const addClack = (startT, amp, pitchScale) => {
       const s = Math.floor(startT * SAMPLE_RATE);
       for (let i = s; i < n; i++) {
         const dt = (i - s) / SAMPLE_RATE;
-        const m1 = Math.sin(2 * Math.PI * 2480 * pitchScale * dt) * Math.exp(-dt * 72);
-        const m2 = Math.sin(2 * Math.PI * 3920 * pitchScale * dt) * Math.exp(-dt * 95) * 0.65;
-        const m3 = Math.sin(2 * Math.PI * 5850 * pitchScale * dt) * Math.exp(-dt * 120) * 0.35;
-        const imp = (rand() * 2 - 1) * Math.exp(-dt * 280) * 0.35;
-        out[i] += (m1 + m2 + m3 + imp) * amp;
+        out[i] += (Math.sin(2 * Math.PI * 2480 * pitchScale * dt) * Math.exp(-dt * 72) + Math.sin(2 * Math.PI * 3920 * pitchScale * dt) * Math.exp(-dt * 95) * 0.65 + Math.sin(2 * Math.PI * 5850 * pitchScale * dt) * Math.exp(-dt * 120) * 0.35 + (rand() * 2 - 1) * Math.exp(-dt * 280) * 0.35) * amp;
       }
     };
     addClack(0.0, 1.0, 1.0);
     addClack(0.048, 0.72, 1.08);
     sfx.domino_clack = normalizePeak(out, 0.88);
   }
-
-  // 5. split_flap_tick: vintage airport mechanical plastic flap slap
   {
-    const dur = 0.11;
-    const n = Math.floor(SAMPLE_RATE * dur);
-    const rand = mulberry32(505);
-    const raw = new Float32Array(n);
+    const dur = 0.11, n = Math.floor(SAMPLE_RATE * dur), rand = mulberry32(505), raw = new Float32Array(n);
+    for (let i = 0; i < n; i++) raw[i] = (rand() * 2 - 1) * Math.exp(-(i / SAMPLE_RATE) * 140);
+    const plastic = biquadBandpass(raw, 3100, 2.2), out = new Float32Array(n);
     for (let i = 0; i < n; i++) {
       const t = i / SAMPLE_RATE;
-      raw[i] = (rand() * 2 - 1) * Math.exp(-t * 140);
-    }
-    const plastic = biquadBandpass(raw, 3100, 2.2);
-    const out = new Float32Array(n);
-    for (let i = 0; i < n; i++) {
-      const t = i / SAMPLE_RATE;
-      const body = Math.sin(2 * Math.PI * 680 * t) * Math.exp(-t * 90) * 0.45;
-      const slap = t > 0.022 ? Math.sin(2 * Math.PI * 1420 * (t - 0.022)) * Math.exp(-(t - 0.022) * 110) * 0.55 : 0;
-      out[i] = plastic[i] * 1.1 + body + slap;
+      out[i] = plastic[i] * 1.1 + Math.sin(2 * Math.PI * 680 * t) * Math.exp(-t * 90) * 0.45 + (t > 0.022 ? Math.sin(2 * Math.PI * 1420 * (t - 0.022)) * Math.exp(-(t - 0.022) * 110) * 0.55 : 0);
     }
     sfx.split_flap_tick = normalizePeak(out, 0.85);
   }
-
-  // 6. tape_zip: spring-steel carpenter tape-measure retract zip + metallic hook clink
   {
-    const dur = 0.34;
-    const n = Math.floor(SAMPLE_RATE * dur);
-    const rand = mulberry32(606);
-    const out = new Float32Array(n);
+    const dur = 0.34, n = Math.floor(SAMPLE_RATE * dur), rand = mulberry32(606), out = new Float32Array(n);
     for (let i = 0; i < n; i++) {
       const t = i / SAMPLE_RATE;
-      // Accelerating metallic ratchet ticks during zip
       const phase = t < 0.25 ? t * (55 + t * 240) : 0;
       const tooth = t < 0.25 ? Math.pow(Math.max(0, Math.sin(2 * Math.PI * phase)), 8) : 0;
       const steel = (rand() * 2 - 1) * (0.18 + tooth * 0.85) * (t < 0.25 ? 1 : 0);
-      // Final hook clink at t=0.25
       let clink = 0;
       if (t >= 0.25) {
         const dt = t - 0.25;
-        clink =
-          (Math.sin(2 * Math.PI * 3420 * dt) * 0.6 +
-            Math.sin(2 * Math.PI * 5180 * dt) * 0.45 +
-            Math.sin(2 * Math.PI * 1240 * dt) * 0.35) *
-          Math.exp(-dt * 42);
+        clink = (Math.sin(2 * Math.PI * 3420 * dt) * 0.6 + Math.sin(2 * Math.PI * 5180 * dt) * 0.45 + Math.sin(2 * Math.PI * 1240 * dt) * 0.35) * Math.exp(-dt * 42);
       }
       out[i] = steel * 0.75 + clink;
     }
@@ -1430,296 +2089,183 @@ function synthesizeSfxMap() {
     for (let i = 0; i < n; i++) out[i] = out[i] * 0.55 + shaped[i] * 0.7;
     sfx.tape_zip = normalizePeak(out, 0.86);
   }
-
-  // 7. bullseye_chime: bright felt-marimba + OP-1 major-9th triad chime (C5-E5-G5-B5)
   {
-    const dur = 0.52;
-    const n = Math.floor(SAMPLE_RATE * dur);
-    const out = new Float32Array(n);
-    const notes = [
-      { f: 523.25, t0: 0.0, amp: 0.7 },
-      { f: 659.25, t0: 0.045, amp: 0.75 },
-      { f: 783.99, t0: 0.09, amp: 0.8 },
-      { f: 1046.5, t0: 0.135, amp: 0.9 },
-    ];
-    for (const note of notes) {
+    const dur = 0.52, n = Math.floor(SAMPLE_RATE * dur), out = new Float32Array(n);
+    for (const note of [{ f: 523.25, t0: 0.0, amp: 0.7 }, { f: 659.25, t0: 0.045, amp: 0.75 }, { f: 783.99, t0: 0.09, amp: 0.8 }, { f: 1046.5, t0: 0.135, amp: 0.9 }]) {
       const s = Math.floor(note.t0 * SAMPLE_RATE);
       for (let i = s; i < n; i++) {
         const dt = (i - s) / SAMPLE_RATE;
-        const env = Math.min(1, dt * 320) * Math.exp(-dt * 7.8);
-        const h1 = Math.sin(2 * Math.PI * note.f * dt);
-        const h4 = Math.sin(2 * Math.PI * note.f * 4 * dt) * Math.exp(-dt * 28) * 0.22; // marimba bar 4th harmonic
-        out[i] += (h1 + h4) * env * note.amp;
+        out[i] += (Math.sin(2 * Math.PI * note.f * dt) + Math.sin(2 * Math.PI * note.f * 4 * dt) * Math.exp(-dt * 28) * 0.22) * Math.min(1, dt * 320) * Math.exp(-dt * 7.8) * note.amp;
       }
     }
     sfx.bullseye_chime = normalizePeak(out, 0.86);
   }
-
-  // 8. exact_zero_stamp: heavy archival rubber stamp thud + brass register bell flourish
   {
-    const dur = 0.58;
-    const n = Math.floor(SAMPLE_RATE * dur);
-    const rand = mulberry32(808);
-    const out = new Float32Array(n);
+    const dur = 0.58, n = Math.floor(SAMPLE_RATE * dur), rand = mulberry32(808), out = new Float32Array(n);
     for (let i = 0; i < n; i++) {
       const t = i / SAMPLE_RATE;
-      // Ink stamp mechanical thud
-      const thud = Math.sin(2 * Math.PI * (145 - Math.min(t, 0.06) * 800) * t) * Math.exp(-t * 32) * 0.95;
-      const paperHit = (rand() * 2 - 1) * Math.exp(-t * 140) * 0.45;
-      // Triumphant brass bell & harmonic ping after stamp lands
-      let bell = 0;
-      if (t >= 0.075) {
-        const dt = t - 0.075;
-        bell += (Math.sin(2 * Math.PI * 1046.5 * dt) + 0.35 * Math.sin(2 * Math.PI * 2093 * dt)) * Math.exp(-dt * 6.5) * 0.65;
-      }
-      if (t >= 0.15) {
-        const dt = t - 0.15;
-        bell += Math.sin(2 * Math.PI * 1567.98 * dt) * Math.exp(-dt * 7.2) * 0.6;
-      }
-      out[i] = thud + paperHit + bell;
+      let v = Math.sin(2 * Math.PI * (145 - Math.min(t, 0.06) * 800) * t) * Math.exp(-t * 32) * 0.95 + (rand() * 2 - 1) * Math.exp(-t * 140) * 0.45;
+      if (t >= 0.075) { const dt = t - 0.075; v += (Math.sin(2 * Math.PI * 1046.5 * dt) + 0.35 * Math.sin(2 * Math.PI * 2093 * dt)) * Math.exp(-dt * 6.5) * 0.65; }
+      if (t >= 0.15) { const dt = t - 0.15; v += Math.sin(2 * Math.PI * 1567.98 * dt) * Math.exp(-dt * 7.2) * 0.6; }
+      out[i] = v;
     }
     sfx.exact_zero_stamp = normalizePeak(out, 0.88);
   }
-
-  // 9. gachapon_crank: rotary plastic ratchet clicks + capsule drop bounce
   {
-    const dur = 0.46;
-    const n = Math.floor(SAMPLE_RATE * dur);
-    const rand = mulberry32(909);
-    const out = new Float32Array(n);
-    const clickTimes = [0.0, 0.075, 0.15, 0.225];
-    for (const ct of clickTimes) {
+    const dur = 0.46, n = Math.floor(SAMPLE_RATE * dur), rand = mulberry32(909), out = new Float32Array(n);
+    for (const ct of [0.0, 0.075, 0.15, 0.225]) {
       const s = Math.floor(ct * SAMPLE_RATE);
       for (let i = s; i < Math.min(n, s + 2400); i++) {
         const dt = (i - s) / SAMPLE_RATE;
         out[i] += (Math.sin(2 * Math.PI * 1680 * dt) * 0.6 + (rand() * 2 - 1) * 0.4) * Math.exp(-dt * 110);
       }
     }
-    // Hollow acrylic capsule drop & bounce at 0.30s & 0.38s
     for (const [bt, amp] of [[0.30, 0.9], [0.38, 0.45]]) {
       const s = Math.floor(bt * SAMPLE_RATE);
       for (let i = s; i < n; i++) {
         const dt = (i - s) / SAMPLE_RATE;
-        out[i] +=
-          (Math.sin(2 * Math.PI * 520 * dt) * 0.65 + Math.sin(2 * Math.PI * 1180 * dt) * 0.45) *
-          Math.exp(-dt * 38) *
-          amp;
+        out[i] += (Math.sin(2 * Math.PI * 520 * dt) * 0.65 + Math.sin(2 * Math.PI * 1180 * dt) * 0.45) * Math.exp(-dt * 38) * amp;
       }
     }
     sfx.gachapon_crank = normalizePeak(out, 0.86);
   }
-
-  // 10. latch_lock: crisp brass bolt snap + resonant lock ping
   {
-    const dur = 0.24;
-    const n = Math.floor(SAMPLE_RATE * dur);
-    const rand = mulberry32(1010);
-    const out = new Float32Array(n);
+    const dur = 0.24, n = Math.floor(SAMPLE_RATE * dur), rand = mulberry32(1010), out = new Float32Array(n);
     for (let i = 0; i < n; i++) {
       const t = i / SAMPLE_RATE;
-      const bolt = (Math.sin(2 * Math.PI * 420 * t) + (rand() * 2 - 1) * 0.5) * Math.exp(-t * 95) * 0.7;
-      let ping = 0;
-      if (t >= 0.032) {
-        const dt = t - 0.032;
-        ping =
-          (Math.sin(2 * Math.PI * 880 * dt) * 0.75 + Math.sin(2 * Math.PI * 1760 * dt) * 0.35) *
-          Math.exp(-dt * 14);
-      }
-      out[i] = bolt + ping;
+      let v = (Math.sin(2 * Math.PI * 420 * t) + (rand() * 2 - 1) * 0.5) * Math.exp(-t * 95) * 0.7;
+      if (t >= 0.032) { const dt = t - 0.032; v += (Math.sin(2 * Math.PI * 880 * dt) * 0.75 + Math.sin(2 * Math.PI * 1760 * dt) * 0.35) * Math.exp(-dt * 14); }
+      out[i] = v;
     }
     sfx.latch_lock = normalizePeak(out, 0.86);
   }
-
   return sfx;
 }
 
-/**
- * Synthesize a pleasant 16.0-second seamlessly looping Stereo Felt-Marimba + Kalimba
- * + OP-1 Pocket-Synth arpeggio in C Major Pentatonic (120 BPM, 8 bars of 4/4).
- * All decay tails wrap cleanly modulo totalFrames for a click-free loop seam!
- */
 function synthesizeZone1MarimbaLoop() {
-  const bpm = 120;
-  const beats = 32; // 8 bars * 4 beats = 16.0 seconds exact
-  const durSec = (beats * 60) / bpm;
-  const totalFrames = Math.round(durSec * SAMPLE_RATE);
-  const left = new Float32Array(totalFrames);
-  const right = new Float32Array(totalFrames);
-
+  const bpm = 120, beats = 32, durSec = (beats * 60) / bpm, totalFrames = Math.round(durSec * SAMPLE_RATE);
+  const left = new Float32Array(totalFrames), right = new Float32Array(totalFrames);
   const midiToHz = (m) => 440 * Math.pow(2, (m - 69) / 12);
 
-  /** Add a wrapped acoustic note into stereo buffers with pan (-1..+1). */
   function addNote(startBeat, midi, amp, decayRate, timbre, pan) {
-    const hz = midiToHz(midi);
-    const startFrame = Math.round(((startBeat * 60) / bpm) * SAMPLE_RATE);
+    const hz = midiToHz(midi), startFrame = Math.round(((startBeat * 60) / bpm) * SAMPLE_RATE);
     const len = Math.min(totalFrames, Math.round(SAMPLE_RATE * 1.4));
-    const panL = Math.cos(((pan + 1) * Math.PI) / 4);
-    const panR = Math.sin(((pan + 1) * Math.PI) / 4);
-
+    const panL = Math.cos(((pan + 1) * Math.PI) / 4), panR = Math.sin(((pan + 1) * Math.PI) / 4);
     for (let i = 0; i < len; i++) {
       const dt = i / SAMPLE_RATE;
-      const attack = Math.min(1, dt * (timbre === 'synth' ? 90 : 340));
-      const env = attack * Math.exp(-dt * decayRate);
+      const env = Math.min(1, dt * (timbre === 'synth' ? 90 : 340)) * Math.exp(-dt * decayRate);
       if (env < 0.0005) break;
-
       let sample = 0;
-      if (timbre === 'marimba') {
-        sample =
-          Math.sin(2 * Math.PI * hz * dt) * 0.85 +
-          Math.sin(2 * Math.PI * hz * 4 * dt) * Math.exp(-dt * 24) * 0.16;
-      } else if (timbre === 'kalimba') {
-        sample =
-          Math.sin(2 * Math.PI * hz * dt) * 0.78 +
-          Math.sin(2 * Math.PI * hz * 2.92 * dt) * Math.exp(-dt * 20) * 0.22;
-      } else if (timbre === 'bass') {
-        sample =
-          Math.sin(2 * Math.PI * hz * dt) * 0.85 +
-          Math.sin(2 * Math.PI * hz * 2 * dt) * 0.15;
-      } else {
-        // Warm OP-1 pocket-synth sine/triangle blend
-        const phase = (hz * dt) % 1;
-        const tri = 4 * Math.abs(phase - 0.5) - 1;
-        sample = Math.sin(2 * Math.PI * hz * dt) * 0.65 + tri * 0.35;
-      }
-
+      if (timbre === 'marimba') sample = Math.sin(2 * Math.PI * hz * dt) * 0.85 + Math.sin(2 * Math.PI * hz * 4 * dt) * Math.exp(-dt * 24) * 0.16;
+      else if (timbre === 'kalimba') sample = Math.sin(2 * Math.PI * hz * dt) * 0.78 + Math.sin(2 * Math.PI * hz * 2.92 * dt) * Math.exp(-dt * 20) * 0.22;
+      else if (timbre === 'bass') sample = Math.sin(2 * Math.PI * hz * dt) * 0.85 + Math.sin(2 * Math.PI * hz * 2 * dt) * 0.15;
+      else sample = Math.sin(2 * Math.PI * hz * dt) * 0.65 + (4 * Math.abs(((hz * dt) % 1) - 0.5) - 1) * 0.35;
       const idx = (startFrame + i) % totalFrames;
       left[idx] += sample * env * amp * panL;
       right[idx] += sample * env * amp * panR;
     }
   }
 
-  /** Soft wooden block pulse tick. */
   function addWoodTick(startBeat, amp, freq, pan) {
-    const startFrame = Math.round(((startBeat * 60) / bpm) * SAMPLE_RATE);
-    const len = Math.round(SAMPLE_RATE * 0.07);
-    const panL = Math.cos(((pan + 1) * Math.PI) / 4);
-    const panR = Math.sin(((pan + 1) * Math.PI) / 4);
+    const startFrame = Math.round(((startBeat * 60) / bpm) * SAMPLE_RATE), len = Math.round(SAMPLE_RATE * 0.07);
+    const panL = Math.cos(((pan + 1) * Math.PI) / 4), panR = Math.sin(((pan + 1) * Math.PI) / 4);
     for (let i = 0; i < len; i++) {
-      const dt = i / SAMPLE_RATE;
-      const v = Math.sin(2 * Math.PI * freq * dt) * Math.exp(-dt * 72) * amp;
+      const dt = i / SAMPLE_RATE, v = Math.sin(2 * Math.PI * freq * dt) * Math.exp(-dt * 72) * amp;
       const idx = (startFrame + i) % totalFrames;
       left[idx] += v * panL;
       right[idx] += v * panR;
     }
   }
 
-  // 8-Bar Chord Progression: Cmaj7 - Am7 - Fmaj7 - G6 (twice with playful melody variation)
   const chords = [
-    { bass: 48, notes: [60, 64, 67, 71] }, // Bar 1: Cmaj7
-    { bass: 45, notes: [57, 60, 64, 67] }, // Bar 2: Am7
-    { bass: 41, notes: [53, 57, 60, 64] }, // Bar 3: Fmaj7
-    { bass: 43, notes: [55, 59, 62, 67] }, // Bar 4: G6
-    { bass: 48, notes: [60, 64, 67, 72] }, // Bar 5: Cadd9
-    { bass: 45, notes: [57, 60, 64, 69] }, // Bar 6: Am
-    { bass: 41, notes: [53, 57, 60, 64] }, // Bar 7: Fmaj7
-    { bass: 43, notes: [55, 62, 64, 67] }, // Bar 8: G6sus
+    { bass: 48, notes: [60, 64, 67, 71] }, { bass: 45, notes: [57, 60, 64, 67] },
+    { bass: 41, notes: [53, 57, 60, 64] }, { bass: 43, notes: [55, 59, 62, 67] },
+    { bass: 48, notes: [60, 64, 67, 72] }, { bass: 45, notes: [57, 60, 64, 69] },
+    { bass: 41, notes: [53, 57, 60, 64] }, { bass: 43, notes: [55, 62, 64, 67] },
   ];
-
-  // Cheerful C-major pentatonic felt-marimba lead motif across 8 bars
   const melody = [
-    [0, 72], [1, 76], [2, 79], [3, 76],
-    [4, 72], [5.5, 74], [6.5, 76], [7.5, 72],
-    [8, 69], [9, 72], [10, 76], [11, 74],
-    [12, 74], [13.5, 76], [14.5, 79], [15.5, 76],
-    [16, 72], [17, 79], [18, 81], [19, 79],
-    [20, 76], [21.5, 74], [22.5, 72], [23.5, 74],
-    [24, 69], [25, 72], [26, 74], [27, 76],
-    [28, 79], [29.5, 76], [30.5, 74], [31.5, 72],
+    [0, 72], [1, 76], [2, 79], [3, 76], [4, 72], [5.5, 74], [6.5, 76], [7.5, 72],
+    [8, 69], [9, 72], [10, 76], [11, 74], [12, 74], [13.5, 76], [14.5, 79], [15.5, 76],
+    [16, 72], [17, 79], [18, 81], [19, 79], [20, 76], [21.5, 74], [22.5, 72], [23.5, 74],
+    [24, 69], [25, 72], [26, 74], [27, 76], [28, 79], [29.5, 76], [30.5, 74], [31.5, 72],
   ];
-
   for (let bar = 0; bar < 8; bar++) {
-    const ch = chords[bar];
-    const b0 = bar * 4;
-
-    // Warm marimba bass root on beats 1 and 3
-    addNote(b0 + 0, ch.bass, 0.34, 3.2, 'bass', 0.0);
+    const ch = chords[bar], b0 = bar * 4;
+    addNote(b0, ch.bass, 0.34, 3.2, 'bass', 0.0);
     addNote(b0 + 2, ch.bass + 7, 0.22, 4.0, 'bass', -0.1);
-
-    // Gentle OP-1 pocket-synth eighth-note arpeggio
-    for (let step = 0; step < 8; step++) {
-      const midi = ch.notes[step % ch.notes.length];
-      addNote(b0 + step * 0.5, midi, 0.13, 6.2, 'synth', step % 2 === 0 ? -0.35 : 0.35);
-    }
-
-    // Thumb kalimba syncopated sparkles
+    for (let step = 0; step < 8; step++) addNote(b0 + step * 0.5, ch.notes[step % 4], 0.13, 6.2, 'synth', step % 2 === 0 ? -0.35 : 0.35);
     addNote(b0 + 0.5, ch.notes[2] + 12, 0.14, 7.5, 'kalimba', 0.45);
     addNote(b0 + 2.5, ch.notes[1] + 12, 0.14, 7.5, 'kalimba', -0.45);
-
-    // Tactile toy-box wooden block rim-ticks
     addWoodTick(b0 + 1, 0.12, 1120, -0.25);
     addWoodTick(b0 + 3, 0.14, 1380, 0.25);
     addWoodTick(b0 + 3.5, 0.08, 1620, 0.15);
   }
-
-  for (const [beat, midi] of melody) {
-    addNote(beat, midi, 0.28, 4.8, 'marimba', -0.12);
-  }
-
-  // Interleave stereo and peak-normalize cleanly
+  for (const [beat, midi] of melody) addNote(beat, midi, 0.28, 4.8, 'marimba', -0.12);
   const stereo = new Float32Array(totalFrames * 2);
-  for (let i = 0; i < totalFrames; i++) {
-    stereo[i * 2] = left[i];
-    stereo[i * 2 + 1] = right[i];
-  }
+  for (let i = 0; i < totalFrames; i++) { stereo[i * 2] = left[i]; stereo[i * 2 + 1] = right[i]; }
   return { samples: normalizePeak(stereo, 0.78), durationSec: durSec };
 }
 
-/** Encode WAV buffer -> Opus .ogg via ffmpeg, with strict size & loudness targets. */
 async function encodeOpusWithFfmpeg(wavBuffer, outPath, { channels, bitrate, lufsTarget }) {
   const tmpWav = path.join(os.tmpdir(), `tenfold_${crypto.randomUUID()}.wav`);
   await fs.writeFile(tmpWav, wavBuffer);
   try {
-    const args = [
-      '-y',
-      '-hide_banner',
-      '-loglevel', 'error',
-      '-i', tmpWav,
+    await execFileAsync('ffmpeg', [
+      '-y', '-hide_banner', '-loglevel', 'error', '-i', tmpWav,
       '-af', `loudnorm=I=${lufsTarget}:TP=-1.5:LRA=7`,
-      '-ar', '48000',
-      '-ac', String(channels),
-      '-c:a', 'libopus',
-      '-b:a', bitrate,
-      '-vbr', 'on',
-      '-application', 'audio',
+      '-ar', '48000', '-ac', String(channels), '-c:a', 'libopus', '-b:a', bitrate, '-vbr', 'on', '-application', 'audio',
       outPath,
-    ];
-    await execFileAsync('ffmpeg', args);
+    ]);
   } finally {
     await fs.unlink(tmpWav).catch(() => {});
   }
 }
 
-/** Convert an SVG string to crisp WebP (< maxBytes) using sharp. */
-async function renderSvgToWebp(svgString, outPath, { width, height, maxBytes }) {
+/** Convert an SVG string to crisp WebP (<= maxBytes) using sharp. */
+async function renderSvgToWebp(svgString, outPath, { width, height, maxBytes, preferLossy = false }) {
   const input = Buffer.from(svgString, 'utf8');
+  let buf = null;
 
-  // Prefer lossless WebP for razor-sharp 2px technical pen outlines!
-  let buf = await sharp(input, { density: 72 })
-    .resize(width, height, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } })
-    .webp({ lossless: true, effort: 6 })
-    .toBuffer();
-
-  if (buf.length > maxBytes) {
-    // Fallback to near-lossless / high-quality WebP if ever over budget
+  if (!preferLossy) {
     buf = await sharp(input, { density: 72 })
       .resize(width, height, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } })
-      .webp({ quality: 88, alphaQuality: 100, effort: 6 })
+      .webp({ lossless: true, effort: 6 })
       .toBuffer();
+  }
+
+  if (!buf || buf.length > maxBytes) {
+    for (const q of [90, 84, 78, 72]) {
+      buf = await sharp(input, { density: 72 })
+        .resize(width, height, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } })
+        .webp({ quality: q, alphaQuality: 100, effort: 6 })
+        .toBuffer();
+      if (buf.length <= maxBytes) break;
+    }
   }
 
   await fs.writeFile(outPath, buf);
   return buf.length;
 }
 
+async function fileExists(p) {
+  try {
+    await fs.access(p);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 async function main() {
+  const rebuildAudio = process.argv.includes('--rebuild-audio');
+
   await Promise.all([
     fs.mkdir(OUT_FIGURAS_DIR, { recursive: true }),
-    fs.mkdir(OUT_AUDIO_DIR, { recursive: true }),
+    fs.mkdir(OUT_PORTRAITS_DIR, { recursive: true }),
     fs.mkdir(RAW_SVG_DIR, { recursive: true }),
-    fs.mkdir(AUDIO_LEDGER_DIR, { recursive: true }),
   ]);
 
-  console.log('=== TENFOLD Asset Builder: 15 Bauhaus Pop-Up Figuras ===');
+  console.log('=== TENFOLD Asset Builder: 15 Bauhaus Risograph Cutout Sheets (512x512) ===');
   let totalFiguraBytes = 0;
 
   for (const spec of FIGURA_SPECS) {
@@ -1745,6 +2291,30 @@ async function main() {
     }
   }
 
+  console.log('\n=== TENFOLD Assembled Blueprint Portraits (440x260, <= 22 KB each) ===');
+  let totalPortraitBytes = 0;
+
+  for (const spec of FIGURA_SPECS) {
+    const portraitSvg = buildPortraitSvg(spec);
+    const rawPortraitPath = path.join(RAW_SVG_DIR, `portrait_${spec.id}.svg`);
+    const outPortraitPath = path.join(OUT_PORTRAITS_DIR, `${spec.id}.webp`);
+
+    await fs.writeFile(rawPortraitPath, portraitSvg, 'utf8');
+    const bytes = await renderSvgToWebp(portraitSvg, outPortraitPath, {
+      width: 440,
+      height: 260,
+      maxBytes: 21.5 * 1024,
+    });
+
+    totalPortraitBytes += bytes;
+    const kb = (bytes / 1024).toFixed(1);
+    const status = bytes <= 22 * 1024 ? 'OK' : 'OVER_BUDGET';
+    console.log(`  [${status}] portraits/${spec.id.padEnd(12)} -> ${kb} KB`);
+    if (bytes > 22 * 1024) {
+      throw new Error(`Portrait ${spec.id}.webp exceeded 22 KB budget (${bytes} bytes)`);
+    }
+  }
+
   console.log('\n=== TENFOLD Cover Card (480x720) ===');
   const coverSvg = buildCoverSvg();
   await fs.writeFile(path.join(RAW_SVG_DIR, 'cover_2x3.svg'), coverSvg, 'utf8');
@@ -1755,88 +2325,47 @@ async function main() {
   });
   console.log(`  [OK] cover_2x3.webp -> ${(coverBytes / 1024).toFixed(1)} KB`);
 
-  console.log('\n=== TENFOLD Acoustic Toy-Box & OP-1 Opus Audio ===');
-  const ledgerEntries = [];
-  const sfxMap = synthesizeSfxMap();
-
-  for (const [id, samples] of Object.entries(sfxMap)) {
-    const outPath = path.join(OUT_AUDIO_DIR, `${id}.ogg`);
-    const wav = encodeWav(samples, 1, SAMPLE_RATE);
-    await encodeOpusWithFfmpeg(wav, outPath, {
-      channels: 1,
-      bitrate: '24k',
-      lufsTarget: -18,
-    });
-    const fileBuf = await fs.readFile(outPath);
-    const bytes = fileBuf.length;
-    const sha256 = crypto.createHash('sha256').update(fileBuf).digest('hex');
-    const durationSec = Number((samples.length / SAMPLE_RATE).toFixed(3));
-    ledgerEntries.push({
-      id,
-      file: `public/assets/audio/${id}.ogg`,
-      kind: 'sfx',
-      codec: 'libopus',
-      sampleRateHz: 48000,
-      channels: 1,
-      targetLufs: -18,
-      durationSec,
-      bytes,
-      sha256,
-    });
-    console.log(`  [${bytes <= 8 * 1024 ? 'OK' : 'WARN'}] ${id.padEnd(18)} -> ${(bytes / 1024).toFixed(2)} KB (${durationSec}s mono)`);
-    if (bytes > 8 * 1024) {
-      throw new Error(`SFX ${id}.ogg exceeded 8 KB budget (${bytes} bytes)`);
+  const hasAudio = await fileExists(path.join(OUT_AUDIO_DIR, 'zone1_marimba_loop.ogg'));
+  if (rebuildAudio || !hasAudio) {
+    await Promise.all([
+      fs.mkdir(OUT_AUDIO_DIR, { recursive: true }),
+      fs.mkdir(AUDIO_LEDGER_DIR, { recursive: true }),
+    ]);
+    console.log('\n=== TENFOLD Acoustic Toy-Box & OP-1 Opus Audio ===');
+    const ledgerEntries = [];
+    const sfxMap = synthesizeSfxMap();
+    for (const [id, samples] of Object.entries(sfxMap)) {
+      const outPath = path.join(OUT_AUDIO_DIR, `${id}.ogg`);
+      await encodeOpusWithFfmpeg(encodeWav(samples, 1, SAMPLE_RATE), outPath, { channels: 1, bitrate: '24k', lufsTarget: -18 });
+      const fileBuf = await fs.readFile(outPath);
+      ledgerEntries.push({
+        id, file: `public/assets/audio/${id}.ogg`, kind: 'sfx', codec: 'libopus',
+        sampleRateHz: 48000, channels: 1, targetLufs: -18,
+        durationSec: Number((samples.length / SAMPLE_RATE).toFixed(3)),
+        bytes: fileBuf.length, sha256: crypto.createHash('sha256').update(fileBuf).digest('hex'),
+      });
     }
-  }
-
-  // Stereo 16-second seamless felt-marimba + kalimba + OP-1 synth loop
-  {
-    const id = 'zone1_marimba_loop';
-    const outPath = path.join(OUT_AUDIO_DIR, `${id}.ogg`);
     const { samples, durationSec } = synthesizeZone1MarimbaLoop();
-    const wav = encodeWav(samples, 2, SAMPLE_RATE);
-    await encodeOpusWithFfmpeg(wav, outPath, {
-      channels: 2,
-      bitrate: '56k',
-      lufsTarget: -19,
-    });
-    const fileBuf = await fs.readFile(outPath);
-    const bytes = fileBuf.length;
-    const sha256 = crypto.createHash('sha256').update(fileBuf).digest('hex');
+    const bgmPath = path.join(OUT_AUDIO_DIR, 'zone1_marimba_loop.ogg');
+    await encodeOpusWithFfmpeg(encodeWav(samples, 2, SAMPLE_RATE), bgmPath, { channels: 2, bitrate: '56k', lufsTarget: -19 });
+    const bgmBuf = await fs.readFile(bgmPath);
     ledgerEntries.push({
-      id,
-      file: `public/assets/audio/${id}.ogg`,
-      kind: 'bgm_loop',
-      codec: 'libopus',
-      sampleRateHz: 48000,
-      channels: 2,
-      targetLufs: -19,
-      durationSec,
-      seamlessLoop: true,
-      bytes,
-      sha256,
+      id: 'zone1_marimba_loop', file: 'public/assets/audio/zone1_marimba_loop.ogg', kind: 'bgm_loop', codec: 'libopus',
+      sampleRateHz: 48000, channels: 2, targetLufs: -19, durationSec, seamlessLoop: true,
+      bytes: bgmBuf.length, sha256: crypto.createHash('sha256').update(bgmBuf).digest('hex'),
     });
-    console.log(`  [${bytes <= 140 * 1024 ? 'OK' : 'WARN'}] ${id.padEnd(18)} -> ${(bytes / 1024).toFixed(1)} KB (${durationSec}s stereo loop)`);
-    if (bytes > 140 * 1024) {
-      throw new Error(`BGM ${id}.ogg exceeded 140 KB budget (${bytes} bytes)`);
-    }
+    const ledger = {
+      schemaVersion: 1, generatedAt: new Date().toISOString(), generator: 'scripts/build-fallback-cutouts.mjs',
+      totalFiles: ledgerEntries.length, totalBytes: ledgerEntries.reduce((a, e) => a + e.bytes, 0), entries: ledgerEntries,
+    };
+    await fs.writeFile(path.join(AUDIO_LEDGER_DIR, 'opus-ledger.json'), JSON.stringify(ledger, null, 2) + '\n', 'utf8');
+  } else {
+    console.log('\n=== Audio already exists (pass --rebuild-audio to re-encode) ===');
   }
 
-  const ledger = {
-    schemaVersion: 1,
-    generatedAt: new Date().toISOString(),
-    generator: 'scripts/build-fallback-cutouts.mjs',
-    totalFiles: ledgerEntries.length,
-    totalBytes: ledgerEntries.reduce((acc, e) => acc + e.bytes, 0),
-    entries: ledgerEntries,
-  };
-  await fs.writeFile(
-    path.join(AUDIO_LEDGER_DIR, 'opus-ledger.json'),
-    JSON.stringify(ledger, null, 2) + '\n',
-    'utf8'
+  console.log(
+    `\nDone! 15 Cutouts (${(totalFiguraBytes / 1024).toFixed(1)} KB), 15 Portraits (${(totalPortraitBytes / 1024).toFixed(1)} KB), Cover (${(coverBytes / 1024).toFixed(1)} KB).`
   );
-
-  console.log(`\nDone! 15 Figuras (${(totalFiguraBytes / 1024).toFixed(1)} KB), cover (${(coverBytes / 1024).toFixed(1)} KB), ${ledgerEntries.length} Opus audio files (${(ledger.totalBytes / 1024).toFixed(1)} KB).`);
 }
 
 main().catch((err) => {

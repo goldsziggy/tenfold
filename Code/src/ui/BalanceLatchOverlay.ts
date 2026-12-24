@@ -37,24 +37,41 @@ export class BalanceLatchOverlay {
     const card = document.createElement('div');
     card.className = 'tf-latch-card';
 
+    const screwPositions = ['tl', 'tr', 'bl', 'br'] as const;
+    for (let i = 0; i < screwPositions.length; i += 1) {
+      const screw = document.createElement('span');
+      screw.className = `tf-screw tf-screw-${screwPositions[i]}`;
+      screw.setAttribute('aria-hidden', 'true');
+      card.appendChild(screw);
+    }
+
     // Hardware bezel header
     const header = document.createElement('div');
     header.className = 'tf-latch-header';
 
+    const titleGroup = document.createElement('div');
+    titleGroup.className = 'tf-latch-title-group';
+    const warnLed = document.createElement('span');
+    warnLed.className = 'tf-micro-led is-orange';
+    warnLed.setAttribute('aria-hidden', 'true');
     const title = document.createElement('span');
     title.className = 'tf-latch-title';
     title.textContent = 'INCOMING STRIKE // BALANCE LATCH';
+    titleGroup.append(warnLed, title);
 
     this.damageBadgeEl = document.createElement('span');
     this.damageBadgeEl.className = 'tf-latch-dmg-badge';
     this.damageBadgeEl.textContent = '-03 HP';
 
-    header.append(title, this.damageBadgeEl);
+    header.append(titleGroup, this.damageBadgeEl);
 
-    // Mechanical prompt readout
+    // Mechanical prompt readout inside recessed dark bezel
+    const promptBezel = document.createElement('div');
+    promptBezel.className = 'tf-latch-prompt-bezel';
     this.promptEl = document.createElement('div');
     this.promptEl.className = 'tf-latch-prompt';
     this.promptEl.textContent = 'MAKE 10 TO LATCH: [ 7 + _ ]';
+    promptBezel.appendChild(this.promptEl);
 
     // 20 pre-allocated countable pip sockets (2 rows of 10 with 5-pip subitizing gap)
     const pipStage = document.createElement('div');
@@ -104,7 +121,7 @@ export class BalanceLatchOverlay {
     this.resultBannerEl.className = 'tf-latch-result';
     this.resultBannerEl.hidden = true;
 
-    // Pre-allocated tactile keypad buttons 0..9
+    // Pre-allocated sculpted concave PBT keypad buttons 0..9
     const keypad = document.createElement('div');
     keypad.className = 'tf-latch-keypad';
     keypad.setAttribute('role', 'group');
@@ -123,7 +140,7 @@ export class BalanceLatchOverlay {
 
     card.append(
       header,
-      this.promptEl,
+      promptBezel,
       pipStage,
       timerZone,
       this.resultBannerEl,

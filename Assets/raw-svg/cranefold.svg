@@ -6,72 +6,135 @@
     <clipPath id="clip-wing"><rect x="0" y="0" width="224" height="232"/></clipPath>
     <clipPath id="clip-limb"><rect x="0" y="0" width="176" height="232"/></clipPath>
     <clipPath id="clip-eyelet"><rect x="0" y="0" width="48" height="48"/></clipPath>
-    <pattern id="riso-hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-      <line x1="0" y1="0" x2="0" y2="8" stroke="#1B1B1B" stroke-opacity="0.11" stroke-width="1.5"/>
+    
+    <pattern id="riso-hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(42)">
+      <line x1="0" y1="0" x2="0" y2="7" stroke="#1B1B1B" stroke-opacity="0.09" stroke-width="1.3"/>
     </pattern>
+    <pattern id="riso-dots" width="8" height="8" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="0.9" fill="#1B1B1B" fill-opacity="0.09"/>
+      <circle cx="6" cy="6" r="0.9" fill="#1B1B1B" fill-opacity="0.07"/>
+    </pattern>
+    <pattern id="wood-grain" width="18" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(-14)">
+      <path d="M 0 3 Q 9 1.5, 18 3 M 0 8.5 Q 9 10, 18 8.5" fill="none" stroke="#754C29" stroke-opacity="0.18" stroke-width="1.1"/>
+    </pattern>
+    <pattern id="paper-fold-grain" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(25)">
+      <line x1="0" y1="0" x2="0" y2="10" stroke="#1B1B1B" stroke-opacity="0.055" stroke-width="1"/>
+    </pattern>
+    <linearGradient id="grad-gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F6CF65"/>
+      <stop offset="55%" stop-color="#E5A93C"/>
+      <stop offset="100%" stop-color="#B57B1B"/>
+    </linearGradient>
+    <linearGradient id="grad-tape" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FCE07A"/>
+      <stop offset="60%" stop-color="#F0BF42"/>
+      <stop offset="100%" stop-color="#D49A24"/>
+    </linearGradient>
+    <linearGradient id="grad-brass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#EBC978"/>
+      <stop offset="50%" stop-color="#D4A44C"/>
+      <stop offset="100%" stop-color="#7A561E"/>
+    </linearGradient>
+    <linearGradient id="grad-bakelite" x1="0" y1="0" x2="0.8" y2="1">
+      <stop offset="0%" stop-color="#FFFDF6"/>
+      <stop offset="55%" stop-color="#FAF5E6"/>
+      <stop offset="100%" stop-color="#EFE7D4"/>
+    </linearGradient>
+    <linearGradient id="grad-beech" x1="0" y1="0" x2="0.6" y2="1">
+      <stop offset="0%" stop-color="#F0D9B5"/>
+      <stop offset="55%" stop-color="#E3C598"/>
+      <stop offset="100%" stop-color="#C89F72"/>
+    </linearGradient>
+    <linearGradient id="grad-scarlet" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0%" stop-color="#E85D3F"/>
+      <stop offset="55%" stop-color="#D14124"/>
+      <stop offset="100%" stop-color="#9A2B15"/>
+    </linearGradient>
+    <linearGradient id="grad-steel" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#EEF1F4"/>
+      <stop offset="55%" stop-color="#D4D9DF"/>
+      <stop offset="100%" stop-color="#8F98A3"/>
+    </linearGradient>
+  
   </defs>
   <g id="base_torso" transform="translate(16, 16)" clip-path="url(#clip-torso)" stroke-linejoin="round" stroke-linecap="round">
     
-        <!-- Sculpted scarlet cardstock dragon body & folded tail -->
-        <polygon points="16,134 54,154 78,144 62,178 28,166" fill="#D14124" stroke="#1B1B1B" stroke-width="2.8"/>
-        <polygon points="62,178 78,144 128,118 158,92 152,158 106,184" fill="#D14124" stroke="#1B1B1B" stroke-width="3"/>
-        <polygon points="78,144 128,118 118,164" fill="#E8684A" stroke="#1B1B1B" stroke-width="2.4"/>
-        <polygon points="118,164 158,92 152,158" fill="#FAF7F0" stroke="#1B1B1B" stroke-width="2.4"/>
-        <!-- Hind dragon leg -->
-        <polygon points="74,172 102,172 96,212 66,212" fill="#9A2B15" stroke="#1B1B1B" stroke-width="2.8"/>
-        <polygon points="64,212 98,212 106,204 72,204" fill="#FAF7F0" stroke="#1B1B1B" stroke-width="2"/>
-        <!-- Origami crease facets -->
-        <line x1="78" y1="144" x2="152" y2="158" stroke="#1B1B1B" stroke-width="2"/>
-        <line x1="128" y1="118" x2="152" y2="158" stroke="#1B1B1B" stroke-width="2" stroke-dasharray="5,3"/>
-        <!-- Tail tip flare -->
-        <polygon points="16,134 32,110 42,142" fill="#E8684A" stroke="#1B1B1B" stroke-width="2.6"/>
+        <!-- Serrated folded scarlet & cream origami dragon tail -->
+        <polygon points="10,110 38,142 26,158 14,138" fill="#E85D3F" stroke="#1B1B1B" stroke-width="2.4"/>
+        <polygon points="26,158 58,144 68,176 34,174" fill="#D14124" stroke="#1B1B1B" stroke-width="2.4"/>
+        <polygon points="38,142 56,126 58,144" fill="#FAF7F0" stroke="#1B1B1B" stroke-width="2"/>
+        <!-- Multi-faceted origami dragon torso -->
+        <polygon points="58,144 122,110 160,86 154,158 110,184 68,176" fill="#D14124" stroke="#1B1B1B" stroke-width="2.6"/>
+        <!-- Lit dorsal facet & serrated paper spines -->
+        <polygon points="58,144 122,110 116,158" fill="#E85D3F" stroke="#1B1B1B" stroke-width="2.2"/>
+        <polygon points="74,132 88,116 96,126" fill="#E85D3F" stroke="#1B1B1B" stroke-width="2"/>
+        <polygon points="98,120 112,102 120,112" fill="#E85D3F" stroke="#1B1B1B" stroke-width="2"/>
+        <!-- Cream folded chest/belly paper plates -->
+        <polygon points="116,158 160,86 156,154 126,178" fill="#FAF7F0" stroke="#1B1B1B" stroke-width="2.2"/>
+        <line x1="126" y1="142" x2="156" y2="128" stroke="#1B1B1B" stroke-width="1.6"/>
+        <line x1="122" y1="160" x2="154" y2="146" stroke="#1B1B1B" stroke-width="1.6"/>
+        <!-- Shadow underbelly facet -->
+        <polygon points="68,176 116,158 126,178 110,184" fill="#9A2B15" stroke="#1B1B1B" stroke-width="2.2"/>
+        <!-- Sharp folded hind dragon leg & triangular paper talons -->
+        <polygon points="70,168 102,164 96,198 68,198" fill="#9A2B15" stroke="#1B1B1B" stroke-width="2.5"/>
+        <polygon points="68,198 96,198 108,212 62,212" fill="#D14124" stroke="#1B1B1B" stroke-width="2.4"/>
+        <polygon points="96,204 112,212 96,212" fill="#FAF7F0" stroke="#1B1B1B" stroke-width="1.8"/>
+        <!-- Dashed fold crease line -->
+        <line x1="84" y1="138" x2="148" y2="156" stroke="#1B1B1B" stroke-width="1.6" stroke-dasharray="5,3"/>
       
   </g>
   <g id="head_dial" transform="translate(264, 16)" clip-path="url(#clip-head)" stroke-linejoin="round" stroke-linecap="round">
     
-        <!-- Origami dragon neck & angular scarlet horned head -->
-        <polygon points="36,154 66,144 96,86 64,96" fill="#D14124" stroke="#1B1B1B" stroke-width="3"/>
-        <polygon points="64,96 96,86 112,110 56,146" fill="#E8684A" stroke="#1B1B1B" stroke-width="2.4"/>
-        <!-- Horns -->
-        <polygon points="84,84 62,36 102,72" fill="#FAF7F0" stroke="#1B1B1B" stroke-width="2.6"/>
-        <polygon points="104,76 92,30 124,72" fill="#D14124" stroke="#1B1B1B" stroke-width="2.6"/>
-        <!-- Angular dragon snout -->
-        <polygon points="82,78 134,68 188,96 154,116 94,108" fill="#D14124" stroke="#1B1B1B" stroke-width="3"/>
-        <polygon points="118,108 168,112 146,128 102,120" fill="#9A2B15" stroke="#1B1B1B" stroke-width="2.5"/>
-        <!-- Eye -->
-        <polygon points="122,84 140,86 130,96" fill="#E5A93C" stroke="#1B1B1B" stroke-width="2"/>
-        <circle cx="132" cy="89" r="2.2" fill="#1B1B1B"/>
+        <!-- Segmented faceted scarlet origami dragon neck -->
+        <polygon points="32,154 64,144 96,86 64,96" fill="#D14124" stroke="#1B1B1B" stroke-width="2.6"/>
+        <polygon points="64,96 96,86 108,112 56,148" fill="#E85D3F" stroke="#1B1B1B" stroke-width="2.2"/>
+        <polygon points="56,148 96,110 108,112 72,152" fill="#FAF7F0" stroke="#1B1B1B" stroke-width="2"/>
+        <!-- Swept-back angular origami horns -->
+        <polygon points="82,86 52,32 100,72" fill="#FAF7F0" stroke="#1B1B1B" stroke-width="2.4"/>
+        <polygon points="98,76 84,24 120,70" fill="#E85D3F" stroke="#1B1B1B" stroke-width="2.4"/>
+        <polygon points="98,76 84,24 106,68" fill="#D14124" stroke="#1B1B1B" stroke-width="1.8"/>
+        <!-- Chiseled multi-facet dragon snout & hinged lower jaw -->
+        <polygon points="78,78 134,66 192,94 156,112 92,106" fill="#D14124" stroke="#1B1B1B" stroke-width="2.6"/>
+        <polygon points="78,78 134,66 146,92 92,106" fill="#E85D3F" stroke="#1B1B1B" stroke-width="2"/>
+        <polygon points="116,106 172,110 148,128 98,118" fill="#9A2B15" stroke="#1B1B1B" stroke-width="2.4"/>
+        <!-- Fierce amber origami diamond eye -->
+        <polygon points="120,82 140,84 128,96 116,90" fill="#F6CF65" stroke="#1B1B1B" stroke-width="1.8"/>
+        <circle cx="130" cy="88" r="2.5" fill="#1B1B1B"/>
       
   </g>
   <g id="wing_flap" transform="translate(16, 264)" clip-path="url(#clip-wing)" stroke-linejoin="round" stroke-linecap="round">
     
-        <!-- Iconic Cranefold wing with 1/2 and 1/4 FOLD crease markings -->
-        <polygon points="134,184 26,42 198,64 176,178" fill="#D14124" stroke="#1B1B1B" stroke-width="3"/>
-        <polygon points="134,184 96,76 198,64 176,178" fill="#FAF7F0" stroke="#1B1B1B" stroke-width="2.8"/>
-        <polygon points="134,184 96,76 146,130" fill="#FFFDF6" stroke="#1B1B1B" stroke-width="2.4"/>
-        <!-- Crisp dashed fraction fold lines -->
-        <line x1="96" y1="76" x2="176" y2="178" stroke="#1B1B1B" stroke-width="2" stroke-dasharray="6,4"/>
-        <line x1="198" y1="64" x2="134" y2="184" stroke="#1B1B1B" stroke-width="1.8" stroke-dasharray="5,4"/>
-        <text x="156" y="98" dy="0.35em" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="18" fill="#1B1B1B" text-anchor="middle" >1/2</text>
-        <text x="128" y="146" dy="0.35em" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="15" fill="#D14124" text-anchor="middle" >1/4</text>
-        <text x="130" y="162" dy="0.35em" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="10" fill="#1B1B1B" text-anchor="middle" >FOLD</text>
+        <!-- Rear folded crimson wing peak peeking behind -->
+        <polygon points="134,182 16,66 86,28 118,120" fill="#9A2B15" stroke="#1B1B1B" stroke-width="2.5"/>
+        <!-- Iconic front Cranefold wing with 1/2 & 1/4 FOLD crease lines (matching 01_creature_taxonomy.jpg!) -->
+        <polygon points="134,182 54,48 206,56 176,174" fill="#D14124" stroke="#1B1B1B" stroke-width="2.6"/>
+        <polygon points="134,182 96,74 206,56 176,174" fill="#FAF7F0" stroke="#1B1B1B" stroke-width="2.5"/>
+        <polygon points="134,182 96,74 148,128" fill="#FFFDF6" stroke="#1B1B1B" stroke-width="2.2"/>
+        <polygon points="96,74 206,56 148,128" fill="url(#paper-fold-grain)"/>
+        <!-- Crisp dashed fraction fold crease lines -->
+        <line x1="96" y1="74" x2="176" y2="174" stroke="#1B1B1B" stroke-width="1.8" stroke-dasharray="5,3"/>
+        <line x1="206" y1="56" x2="134" y2="182" stroke="#1B1B1B" stroke-width="1.8" stroke-dasharray="5,3"/>
+        <line x1="96" y1="74" x2="188" y2="112" stroke="#1B1B1B" stroke-opacity="0.45" stroke-width="1.4" stroke-dasharray="4,3"/>
+        <text x="158" y="92" dy="0.35em" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="17" fill="#1B1B1B" text-anchor="middle" >1/2</text>
+        <text x="144" y="146" dy="0.35em" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="13.5" fill="#D14124" text-anchor="middle" >1/4</text>
+        <text x="146" y="160" dy="0.35em" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="9" fill="#1B1B1B" text-anchor="middle" >FOLD</text>
       
   </g>
   <g id="fore_limb" transform="translate(264, 264)" clip-path="url(#clip-limb)" stroke-linejoin="round" stroke-linecap="round">
     
-        <!-- Folded front dragon leg & talons -->
-        <polygon points="36,28 66,34 82,88 54,96" fill="#D14124" stroke="#1B1B1B" stroke-width="3"/>
-        <polygon points="54,96 82,88 94,116 64,116" fill="#E8684A" stroke="#1B1B1B" stroke-width="2.8"/>
-        <polygon points="64,116 98,116 106,108 70,108" fill="#FAF7F0" stroke="#1B1B1B" stroke-width="2.2"/>
+        <!-- Sharp folded origami front dragon leg & claws -->
+        <polygon points="34,24 64,30 78,76 50,82" fill="#D14124" stroke="#1B1B1B" stroke-width="2.6"/>
+        <polygon points="50,82 78,76 86,96 54,96" fill="#E85D3F" stroke="#1B1B1B" stroke-width="2.4"/>
+        <polygon points="54,96 88,96 98,104 52,104" fill="#FAF7F0" stroke="#1B1B1B" stroke-width="2"/>
       
   </g>
   <g id="brass_eyelet" transform="translate(452, 264)" clip-path="url(#clip-eyelet)" stroke-linejoin="round" stroke-linecap="round">
     
-    <circle cx="24" cy="24" r="14" fill="#E5A93C" stroke="#1B1B1B" stroke-width="2.6"/>
-    <circle cx="24" cy="24" r="10.2" fill="#F6CF75" stroke="#B87C1E" stroke-width="1.5"/>
-    <path d="M 16 18 A 10 10 0 0 1 30 16" fill="none" stroke="#FFFDF6" stroke-width="2" stroke-linecap="round"/>
-    <circle cx="24" cy="24" r="5.2" fill="#1B1B1B"/>
-    <circle cx="24" cy="24" r="2.2" fill="#FAF7F0"/>
+    <circle cx="24" cy="24" r="6.2" fill="url(#grad-brass)" stroke="#1B1B1B" stroke-width="1.8"/>
+    <circle cx="24" cy="24" r="4.4" fill="none" stroke="#EBC978" stroke-width="0.9" stroke-opacity="0.85"/>
+    <path d="M 20.6 21.4 A 4.4 4.4 0 0 1 26.8 20.8" fill="none" stroke="#FFFDF6" stroke-width="1.3" stroke-linecap="round"/>
+    <circle cx="24" cy="24" r="2.3" fill="#7A561E" stroke="#1B1B1B" stroke-width="1"/>
+    <circle cx="24.2" cy="24.2" r="1.1" fill="#3D290D"/>
   
   </g>
 </svg>

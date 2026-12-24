@@ -8,17 +8,15 @@ const STAGE_H = 800;
 
 // Perspective cardboard pop-up grid geometry (framed cleanly between top HUD & bottom OP-TEN deck)
 const BOARD_TOP_Y = 238;
-const BOARD_BOT_Y = 580;
-const BOARD_LIP_H = 22;
-const TOP_LEFT_X = 230;
-const TOP_RIGHT_X = 1050;
-const BOT_LEFT_X = 130;
-const BOT_RIGHT_X = 1150;
+const BOARD_BOT_Y = 584;
+const BOARD_LIP_H = 20;
+const TOP_LEFT_X = 246;
+const TOP_RIGHT_X = 1034;
+const BOT_LEFT_X = 144;
+const BOT_RIGHT_X = 1136;
 
 const INK = '#1B1B1B';
 const KRAFT_LIGHT = '#D4AF83';
-const KRAFT_MID = '#C89F72';
-const KRAFT_DARK = '#AE8459';
 const BEECH = '#E3C598';
 const IVORY = '#FAF7F0';
 const COBALT = '#2563EB';
@@ -646,19 +644,30 @@ export class DioramaBattleScene {
   }
 
   private paintBoardDirect(ctx: CanvasRenderingContext2D): void {
-    // 1. Ground shadow underneath unfolded cardboard board
+    // 1. Multi-layered grounded contact shadow onto the viridian cutting mat
     ctx.save();
+    // Wide soft ambient studio shadow
     ctx.beginPath();
-    ctx.moveTo(TOP_LEFT_X - 10, BOARD_TOP_Y + 12);
-    ctx.lineTo(TOP_RIGHT_X + 10, BOARD_TOP_Y + 12);
-    ctx.lineTo(BOT_RIGHT_X + 16, BOARD_BOT_Y + BOARD_LIP_H + 14);
-    ctx.lineTo(BOT_LEFT_X - 16, BOARD_BOT_Y + BOARD_LIP_H + 14);
+    ctx.moveTo(TOP_LEFT_X - 10, BOARD_TOP_Y + 14);
+    ctx.lineTo(TOP_RIGHT_X + 16, BOARD_TOP_Y + 14);
+    ctx.lineTo(BOT_RIGHT_X + 24, BOARD_BOT_Y + BOARD_LIP_H + 18);
+    ctx.lineTo(BOT_LEFT_X - 18, BOARD_BOT_Y + BOARD_LIP_H + 18);
     ctx.closePath();
-    ctx.fillStyle = 'rgba(10, 28, 22, 0.42)';
+    ctx.fillStyle = 'rgba(7, 24, 18, 0.24)';
+    ctx.fill();
+
+    // Tight dark contact shadow directly under corrugated front & right edges
+    ctx.beginPath();
+    ctx.moveTo(TOP_LEFT_X - 4, BOARD_TOP_Y + 6);
+    ctx.lineTo(TOP_RIGHT_X + 9, BOARD_TOP_Y + 6);
+    ctx.lineTo(BOT_RIGHT_X + 11, BOARD_BOT_Y + BOARD_LIP_H + 7);
+    ctx.lineTo(BOT_LEFT_X - 6, BOARD_BOT_Y + BOARD_LIP_H + 7);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(6, 20, 15, 0.46)';
     ctx.fill();
     ctx.restore();
 
-    // 2. Main perspective corrugated-cardboard plane
+    // 2. Main perspective unfolded corrugated-cardboard plane
     ctx.save();
     ctx.beginPath();
     ctx.moveTo(TOP_LEFT_X, BOARD_TOP_Y);
@@ -667,30 +676,74 @@ export class DioramaBattleScene {
     ctx.lineTo(BOT_LEFT_X, BOARD_BOT_Y);
     ctx.closePath();
 
-    const boardGrad = ctx.createLinearGradient(0, BOARD_TOP_Y, 0, BOARD_BOT_Y);
-    boardGrad.addColorStop(0, '#BC9165');
-    boardGrad.addColorStop(0.5, KRAFT_MID);
-    boardGrad.addColorStop(1, KRAFT_LIGHT);
+    const boardGrad = ctx.createLinearGradient(TOP_LEFT_X, BOARD_TOP_Y, BOT_RIGHT_X, BOARD_BOT_Y);
+    boardGrad.addColorStop(0, '#D4B084');
+    boardGrad.addColorStop(0.35, '#C89F72');
+    boardGrad.addColorStop(0.7, '#BFA07A');
+    boardGrad.addColorStop(1, '#B38B5F');
     ctx.fillStyle = boardGrad;
     ctx.fill();
 
-    // Subtle alternating kraft checkerboard (10 cols x 3 rows)
+    // Clip texture & grid neatly to the perspective board trapezoid
+    ctx.save();
+    ctx.clip();
+
+    // Warm radial studio lamp highlight across the center-left of the cardboard board
+    const lampGlow = ctx.createRadialGradient(540, 360, 40, 620, 400, 520);
+    lampGlow.addColorStop(0, 'rgba(255, 244, 218, 0.16)');
+    lampGlow.addColorStop(0.65, 'rgba(255, 244, 218, 0.04)');
+    lampGlow.addColorStop(1, 'rgba(84, 52, 24, 0.08)');
+    ctx.fillStyle = lampGlow;
+    ctx.fillRect(BOT_LEFT_X, BOARD_TOP_Y, BOT_RIGHT_X - BOT_LEFT_X, BOARD_BOT_Y - BOARD_TOP_Y);
+
+    // Subtle alternating light/dark kraft tile checkerboard (10 cols x 3 rows)
     const rows = 3;
     for (let r = 0; r < rows; r += 1) {
       const v0 = r / rows;
       const v1 = (r + 1) / rows;
       for (let c = 0; c < 10; c += 1) {
         if ((r + c) % 2 === 0) {
-          this.drawBoardQuad(ctx, c, c + 1, v0, v1, 'rgba(250, 247, 240, 0.08)');
+          this.drawBoardQuad(ctx, c, c + 1, v0, v1, 'rgba(252, 243, 224, 0.14)');
         } else {
-          this.drawBoardQuad(ctx, c, c + 1, v0, v1, 'rgba(92, 62, 34, 0.08)');
+          this.drawBoardQuad(ctx, c, c + 1, v0, v1, 'rgba(98, 66, 36, 0.11)');
         }
       }
     }
 
-    // Grid etched lines (10 columns x 3 rows)
-    ctx.strokeStyle = 'rgba(58, 38, 20, 0.44)';
-    ctx.lineWidth = 1.6;
+    // Deterministic fibrous kraft cardboard speckle & micro-fibers (baked once)
+    let seed = 4207;
+    for (let i = 0; i < 1600; i += 1) {
+      seed = (seed * 16807) % 2147483647;
+      const fx = BOT_LEFT_X + (seed % (BOT_RIGHT_X - BOT_LEFT_X));
+      seed = (seed * 16807) % 2147483647;
+      const fy = BOARD_TOP_Y + (seed % (BOARD_BOT_Y - BOARD_TOP_Y));
+      ctx.fillStyle = i % 3 === 0 ? 'rgba(255, 248, 232, 0.14)' : 'rgba(72, 46, 22, 0.10)';
+      ctx.fillRect(fx, fy, i % 5 === 0 ? 3.2 : 1.6, 1.3);
+    }
+
+    // Crisp recessed ink grid grooves (subtle light highlight + #6E5438 groove)
+    ctx.strokeStyle = 'rgba(255, 248, 232, 0.20)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    for (let c = 1; c < 10; c += 1) {
+      const u = c / 10;
+      const tx = TOP_LEFT_X + (TOP_RIGHT_X - TOP_LEFT_X) * u + 1.2;
+      const bx = BOT_LEFT_X + (BOT_RIGHT_X - BOT_LEFT_X) * u + 1.2;
+      ctx.moveTo(tx, BOARD_TOP_Y);
+      ctx.lineTo(bx, BOARD_BOT_Y);
+    }
+    for (let r = 1; r < rows; r += 1) {
+      const v = r / rows;
+      const lx = TOP_LEFT_X + (BOT_LEFT_X - TOP_LEFT_X) * v;
+      const rx = TOP_RIGHT_X + (BOT_RIGHT_X - TOP_RIGHT_X) * v;
+      const y = BOARD_TOP_Y + (BOARD_BOT_Y - BOARD_TOP_Y) * v + 1.2;
+      ctx.moveTo(lx, y);
+      ctx.lineTo(rx, y);
+    }
+    ctx.stroke();
+
+    ctx.strokeStyle = 'rgba(110, 84, 56, 0.62)';
+    ctx.lineWidth = 1.5;
     ctx.beginPath();
     for (let c = 1; c < 10; c += 1) {
       const u = c / 10;
@@ -709,102 +762,163 @@ export class DioramaBattleScene {
     }
     ctx.stroke();
 
-    // Center fold valley crease between column 5 and column 6
-    const foldGrad = ctx.createLinearGradient(622, 0, 658, 0);
-    foldGrad.addColorStop(0, 'rgba(52, 34, 18, 0)');
-    foldGrad.addColorStop(0.47, 'rgba(52, 34, 18, 0.28)');
-    foldGrad.addColorStop(0.5, 'rgba(250, 247, 240, 0.34)');
-    foldGrad.addColorStop(0.53, 'rgba(52, 34, 18, 0.22)');
-    foldGrad.addColorStop(1, 'rgba(52, 34, 18, 0)');
+    // Deep realistic center book-fold spine shadow & crease highlight (between Col 5 & Col 6)
+    const foldGrad = ctx.createLinearGradient(602, 0, 678, 0);
+    foldGrad.addColorStop(0, 'rgba(46, 28, 12, 0)');
+    foldGrad.addColorStop(0.32, 'rgba(46, 28, 12, 0.14)');
+    foldGrad.addColorStop(0.47, 'rgba(38, 22, 10, 0.40)');
+    foldGrad.addColorStop(0.5, 'rgba(255, 245, 225, 0.42)');
+    foldGrad.addColorStop(0.535, 'rgba(42, 26, 12, 0.30)');
+    foldGrad.addColorStop(0.72, 'rgba(46, 28, 12, 0.08)');
+    foldGrad.addColorStop(1, 'rgba(46, 28, 12, 0)');
     ctx.fillStyle = foldGrad;
-    ctx.fillRect(622, BOARD_TOP_Y, 36, BOARD_BOT_Y - BOARD_TOP_Y);
+    ctx.fillRect(602, BOARD_TOP_Y, 76, BOARD_BOT_Y - BOARD_TOP_Y);
 
-    ctx.strokeStyle = '#3E2916';
-    ctx.lineWidth = 2;
+    ctx.strokeStyle = '#3B2512';
+    ctx.lineWidth = 1.9;
     ctx.beginPath();
     ctx.moveTo(640, BOARD_TOP_Y);
     ctx.lineTo(640, BOARD_BOT_Y);
     ctx.stroke();
 
-    // Outer technical ink outline of top board plane
+    // Subtle crisp paper-fold ridge highlight right alongside spine valley
+    ctx.strokeStyle = 'rgba(255, 248, 232, 0.35)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(642.5, BOARD_TOP_Y);
+    ctx.lineTo(642.5, BOARD_BOT_Y);
+    ctx.stroke();
+
+    // 3. Laser-etched Beechwood Column Numbers 1..10 subtly recessed in front row tiles
+    for (let col = 1; col <= 10; col += 1) {
+      const u = (col - 0.5) / 10;
+      const v = 0.905;
+      const lx = TOP_LEFT_X + (BOT_LEFT_X - TOP_LEFT_X) * v;
+      const rx = TOP_RIGHT_X + (BOT_RIGHT_X - TOP_RIGHT_X) * v;
+      const cx = lx + (rx - lx) * u;
+      const cy = BOARD_TOP_Y + (BOARD_BOT_Y - BOARD_TOP_Y) * v;
+
+      // Subtle recessed beechwood inset plaque
+      drawRoundedRect(ctx, cx - 15, cy - 12, 30, 22, 3.5);
+      ctx.fillStyle = 'rgba(232, 206, 166, 0.72)';
+      ctx.fill();
+      ctx.lineWidth = 1.1;
+      ctx.strokeStyle = 'rgba(92, 62, 34, 0.52)';
+      ctx.stroke();
+
+      // Inner top bevel shadow for recessed laser-etched look
+      ctx.strokeStyle = 'rgba(255, 248, 232, 0.45)';
+      ctx.lineWidth = 0.9;
+      ctx.beginPath();
+      ctx.moveTo(cx - 12, cy + 9.5);
+      ctx.lineTo(cx + 12, cy + 9.5);
+      ctx.stroke();
+
+      ctx.fillStyle = '#4A3118';
+      ctx.font = 'bold 14.5px "DIN Alternate", "Bahnschrift", monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(String(col), cx, cy - 0.5);
+    }
+
+    ctx.restore(); // end trapezoid clip
+
+    // Outer technical ink cut border around board plane
     ctx.beginPath();
     ctx.moveTo(TOP_LEFT_X, BOARD_TOP_Y);
     ctx.lineTo(TOP_RIGHT_X, BOARD_TOP_Y);
     ctx.lineTo(BOT_RIGHT_X, BOARD_BOT_Y);
     ctx.lineTo(BOT_LEFT_X, BOARD_BOT_Y);
     ctx.closePath();
-    ctx.lineWidth = 2.4;
+    ctx.lineWidth = 2.1;
     ctx.strokeStyle = INK;
     ctx.stroke();
 
-    // 3. Laser-etched Beechwood Column Numbers 1..10 along front row strip
-    for (let col = 1; col <= 10; col += 1) {
-      const u = (col - 0.5) / 10;
-      const v = 0.91;
-      const lx = TOP_LEFT_X + (BOT_LEFT_X - TOP_LEFT_X) * v;
-      const rx = TOP_RIGHT_X + (BOT_RIGHT_X - TOP_RIGHT_X) * v;
-      const cx = lx + (rx - lx) * u;
-      const cy = BOARD_TOP_Y + (BOARD_BOT_Y - BOARD_TOP_Y) * v;
-
-      // Recessed beechwood tile tag
-      drawRoundedRect(ctx, cx - 18, cy - 14, 36, 26, 4);
-      ctx.fillStyle = BEECH;
-      ctx.fill();
-      ctx.lineWidth = 1.6;
-      ctx.strokeStyle = '#6E4C2B';
-      ctx.stroke();
-
-      ctx.fillStyle = '#3D2712';
-      ctx.font = 'bold 16px "DIN Alternate", "Bahnschrift", monospace';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(String(col), cx, cy);
-    }
-
-    // 4. Corrugated Cardboard Cutaway Front Edge with Visible Sinusoidal Fluting!
-    ctx.fillStyle = '#8C6744';
-    ctx.fillRect(BOT_LEFT_X, BOARD_BOT_Y, BOT_RIGHT_X - BOT_LEFT_X, BOARD_LIP_H);
-
-    // Top & bottom kraft liner sheets
-    ctx.fillStyle = KRAFT_LIGHT;
-    ctx.fillRect(BOT_LEFT_X, BOARD_BOT_Y, BOT_RIGHT_X - BOT_LEFT_X, 4);
-    ctx.fillRect(BOT_LEFT_X, BOARD_BOT_Y + BOARD_LIP_H - 4, BOT_RIGHT_X - BOT_LEFT_X, 4);
-
-    // Dark recessed fluting cavities (visible corrugated wave!)
-    ctx.fillStyle = '#4A3420';
-    ctx.strokeStyle = '#C89F72';
-    ctx.lineWidth = 1.7;
+    // Thin angled corrugated cardboard side thickness on left & right edges
+    ctx.fillStyle = '#8F6842';
     ctx.beginPath();
-    const fluteStart = BOT_LEFT_X + 4;
-    const fluteEnd = BOT_RIGHT_X - 4;
+    ctx.moveTo(TOP_LEFT_X, BOARD_TOP_Y);
+    ctx.lineTo(BOT_LEFT_X, BOARD_BOT_Y);
+    ctx.lineTo(BOT_LEFT_X, BOARD_BOT_Y + BOARD_LIP_H);
+    ctx.lineTo(TOP_LEFT_X, BOARD_TOP_Y + 9);
+    ctx.closePath();
+    ctx.fill();
+    ctx.lineWidth = 1.6;
+    ctx.strokeStyle = INK;
+    ctx.stroke();
+
+    ctx.fillStyle = '#7C5836';
+    ctx.beginPath();
+    ctx.moveTo(TOP_RIGHT_X, BOARD_TOP_Y);
+    ctx.lineTo(BOT_RIGHT_X, BOARD_BOT_Y);
+    ctx.lineTo(BOT_RIGHT_X, BOARD_BOT_Y + BOARD_LIP_H);
+    ctx.lineTo(TOP_RIGHT_X, BOARD_TOP_Y + 9);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // 4. Thick Multi-Layer Corrugated Cardboard Cutaway Front Edge with Sinusoidal Wave Fluting!
+    const lipW = BOT_RIGHT_X - BOT_LEFT_X;
+    // Recessed dark hollow interior
+    ctx.fillStyle = '#3E2A17';
+    ctx.fillRect(BOT_LEFT_X, BOARD_BOT_Y, lipW, BOARD_LIP_H);
+
+    // Sinusoidal corrugated wave fluting inside the two kraft liners
+    const fluteStart = BOT_LEFT_X + 3;
+    const fluteEnd = BOT_RIGHT_X - 3;
     const fluteMidY = BOARD_BOT_Y + BOARD_LIP_H * 0.5;
-    for (let x = fluteStart; x <= fluteEnd; x += 14) {
-      // Dark arch hole
-      ctx.fillRect(x + 2, BOARD_BOT_Y + 5, 6, BOARD_LIP_H - 10);
-    }
+    const fluteAmp = BOARD_LIP_H * 0.31;
+
+    // Shaded underside of flute wave
     ctx.beginPath();
-    for (let x = fluteStart; x <= fluteEnd; x += 7) {
-      const y = ((x - fluteStart) / 7) % 2 === 0 ? fluteMidY - 6 : fluteMidY + 6;
+    for (let x = fluteStart; x <= fluteEnd; x += 2) {
+      const y = fluteMidY + Math.sin((x - fluteStart) * 0.44) * fluteAmp;
+      if (x === fluteStart) ctx.moveTo(x, y + 1.4);
+      else ctx.lineTo(x, y + 1.4);
+    }
+    ctx.strokeStyle = '#6E4C2C';
+    ctx.lineWidth = 2.6;
+    ctx.stroke();
+
+    // Lit warm kraft crest of corrugated wave fluting
+    ctx.beginPath();
+    for (let x = fluteStart; x <= fluteEnd; x += 2) {
+      const y = fluteMidY + Math.sin((x - fluteStart) * 0.44) * fluteAmp;
       if (x === fluteStart) ctx.moveTo(x, y);
       else ctx.lineTo(x, y);
     }
+    ctx.strokeStyle = '#CFA77A';
+    ctx.lineWidth = 1.9;
     ctx.stroke();
 
-    // Notch at the center fold crease on front edge
-    ctx.fillStyle = '#2B1D10';
+    // Top kraft liner sheet
+    ctx.fillStyle = '#DFBC90';
+    ctx.fillRect(BOT_LEFT_X, BOARD_BOT_Y, lipW, 4);
+    ctx.fillStyle = 'rgba(255, 248, 232, 0.35)';
+    ctx.fillRect(BOT_LEFT_X, BOARD_BOT_Y, lipW, 1.3);
+
+    // Bottom kraft liner sheet
+    ctx.fillStyle = '#B88F62';
+    ctx.fillRect(BOT_LEFT_X, BOARD_BOT_Y + BOARD_LIP_H - 4, lipW, 4);
+
+    // Center book-fold V-pinch notch on front corrugated edge
+    ctx.fillStyle = '#24170B';
     ctx.beginPath();
-    ctx.moveTo(635, BOARD_BOT_Y + BOARD_LIP_H);
-    ctx.lineTo(640, BOARD_BOT_Y + 4);
-    ctx.lineTo(645, BOARD_BOT_Y + BOARD_LIP_H);
+    ctx.moveTo(633, BOARD_BOT_Y + BOARD_LIP_H);
+    ctx.lineTo(640, BOARD_BOT_Y + 3);
+    ctx.lineTo(647, BOARD_BOT_Y + BOARD_LIP_H);
     ctx.closePath();
     ctx.fill();
+    ctx.strokeStyle = '#A88055';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
 
-    // Technical ink outline on corrugated lip
+    // Crisp outer cut outline on front corrugated lip
     ctx.strokeStyle = INK;
-    ctx.lineWidth = 2.2;
-    ctx.strokeRect(BOT_LEFT_X, BOARD_BOT_Y, BOT_RIGHT_X - BOT_LEFT_X, BOARD_LIP_H);
+    ctx.lineWidth = 2;
+    ctx.strokeRect(BOT_LEFT_X, BOARD_BOT_Y, lipW, BOARD_LIP_H);
 
-    // 5. Pop-Up Folded Cardboard Corner Scenery (Cliffs, Origami Trees, Grass Tufts)
+    // 5. Sculpted 2.5D Layered Corrugated-Cardboard Corner Diorama Props
     this.paintCornerScenery(ctx);
 
     ctx.restore();
@@ -838,107 +952,230 @@ export class DioramaBattleScene {
   }
 
   private paintCornerScenery(ctx: CanvasRenderingContext2D): void {
-    // Top-Left Pop-Up Cardboard Cliff Mesa
     ctx.save();
     ctx.lineJoin = 'round';
-    // Top face
+    ctx.lineCap = 'round';
+
+    // === 1. Top-Left Stepped Corrugated Cardboard Cliff Mesa ===
+    // Cast 45-degree shadow onto cardboard board tiles
     ctx.beginPath();
-    ctx.moveTo(214, 214);
-    ctx.lineTo(410, 214);
-    ctx.lineTo(390, 266);
-    ctx.lineTo(192, 266);
+    ctx.moveTo(212, 304);
+    ctx.lineTo(404, 304);
+    ctx.lineTo(466, 266);
+    ctx.lineTo(444, 240);
+    ctx.lineTo(394, 274);
+    ctx.lineTo(206, 286);
     ctx.closePath();
-    ctx.fillStyle = '#D9B88C';
+    ctx.fillStyle = 'rgba(48, 30, 14, 0.24)';
     ctx.fill();
-    ctx.lineWidth = 2;
+
+    // Beveled top kraft plateau
+    ctx.beginPath();
+    ctx.moveTo(240, 206);
+    ctx.lineTo(418, 206);
+    ctx.lineTo(438, 224);
+    ctx.lineTo(394, 262);
+    ctx.lineTo(204, 262);
+    ctx.closePath();
+    ctx.fillStyle = '#DFC096';
+    ctx.fill();
+    ctx.lineWidth = 1.8;
     ctx.strokeStyle = INK;
     ctx.stroke();
 
-    // Front vertical folded cliff face
+    // Inner bevel highlight along top cliff rim
+    ctx.strokeStyle = 'rgba(255, 248, 232, 0.48)';
+    ctx.lineWidth = 1.4;
     ctx.beginPath();
-    ctx.moveTo(192, 266);
-    ctx.lineTo(390, 266);
-    ctx.lineTo(390, 304);
-    ctx.lineTo(192, 304);
-    ctx.closePath();
-    ctx.fillStyle = KRAFT_DARK;
-    ctx.fill();
+    ctx.moveTo(210, 259);
+    ctx.lineTo(392, 259);
+    ctx.lineTo(432, 224);
     ctx.stroke();
 
-    // Right bevel face
+    // Front vertical corrugated cliff wall
     ctx.beginPath();
-    ctx.moveTo(410, 214);
-    ctx.lineTo(432, 248);
-    ctx.lineTo(390, 304);
-    ctx.lineTo(390, 266);
+    ctx.moveTo(204, 262);
+    ctx.lineTo(394, 262);
+    ctx.lineTo(394, 304);
+    ctx.lineTo(204, 304);
     ctx.closePath();
-    ctx.fillStyle = '#997149';
+    ctx.fillStyle = '#A87E54';
     ctx.fill();
+    ctx.lineWidth = 1.8;
+    ctx.strokeStyle = INK;
     ctx.stroke();
 
-    // Pop-up Origami Pine Trees on Top-Left Cliff
-    this.drawOrigamiTree(ctx, 298, 224, 1.05);
-    this.drawOrigamiTree(ctx, 248, 232, 0.72);
-    this.drawOrigamiTree(ctx, 356, 236, 0.65);
-
-    // Top-Right Pop-Up Cardboard Cliff Mesa
+    // Corrugated vertical ribbing & cardboard fold creases on front wall
+    ctx.strokeStyle = 'rgba(66, 42, 20, 0.34)';
+    ctx.lineWidth = 1.1;
     ctx.beginPath();
-    ctx.moveTo(868, 214);
-    ctx.lineTo(1062, 214);
-    ctx.lineTo(1086, 268);
-    ctx.lineTo(892, 268);
-    ctx.closePath();
-    ctx.fillStyle = '#D9B88C';
-    ctx.fill();
+    ctx.moveTo(256, 263);
+    ctx.lineTo(256, 303);
+    ctx.moveTo(324, 263);
+    ctx.lineTo(324, 303);
+    ctx.moveTo(205, 271);
+    ctx.lineTo(393, 271);
     ctx.stroke();
 
+    // Shaded right-angled cliff flank
     ctx.beginPath();
-    ctx.moveTo(892, 268);
-    ctx.lineTo(1086, 268);
-    ctx.lineTo(1086, 306);
+    ctx.moveTo(438, 224);
+    ctx.lineTo(448, 262);
+    ctx.lineTo(394, 304);
+    ctx.lineTo(394, 262);
+    ctx.closePath();
+    ctx.fillStyle = '#87603B';
+    ctx.fill();
+    ctx.lineWidth = 1.8;
+    ctx.strokeStyle = INK;
+    ctx.stroke();
+
+    // Faceted low-poly folded cardstock pine trees perched on Top-Left Cliff (matches 02_opten_battle.jpg!)
+    this.drawOrigamiTree(ctx, 306, 236, 1.08);
+    this.drawOrigamiTree(ctx, 254, 244, 0.72);
+    this.drawOrigamiTree(ctx, 362, 240, 0.66);
+
+    // === 2. Top-Right Stepped Corrugated Cardboard Cliff Mesa ===
+    // Cast shadow onto right-side tiles
+    ctx.beginPath();
+    ctx.moveTo(848, 264);
     ctx.lineTo(892, 306);
+    ctx.lineTo(1078, 306);
+    ctx.lineTo(1078, 294);
+    ctx.lineTo(880, 252);
     ctx.closePath();
-    ctx.fillStyle = KRAFT_DARK;
+    ctx.fillStyle = 'rgba(48, 30, 14, 0.24)';
     ctx.fill();
+
+    // Top kraft plateau
+    ctx.beginPath();
+    ctx.moveTo(862, 206);
+    ctx.lineTo(1038, 206);
+    ctx.lineTo(1074, 264);
+    ctx.lineTo(886, 264);
+    ctx.lineTo(844, 224);
+    ctx.closePath();
+    ctx.fillStyle = '#DFC096';
+    ctx.fill();
+    ctx.lineWidth = 1.8;
+    ctx.strokeStyle = INK;
+    ctx.stroke();
+
+    // Rim bevel highlight
+    ctx.strokeStyle = 'rgba(255, 248, 232, 0.46)';
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.moveTo(848, 224);
+    ctx.lineTo(888, 261);
+    ctx.lineTo(1068, 261);
+    ctx.stroke();
+
+    // Front vertical corrugated cliff face
+    ctx.beginPath();
+    ctx.moveTo(886, 264);
+    ctx.lineTo(1074, 264);
+    ctx.lineTo(1074, 304);
+    ctx.lineTo(886, 304);
+    ctx.closePath();
+    ctx.fillStyle = '#9C734B';
+    ctx.fill();
+    ctx.lineWidth = 1.8;
+    ctx.strokeStyle = INK;
+    ctx.stroke();
+
+    ctx.strokeStyle = 'rgba(66, 42, 20, 0.34)';
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.moveTo(950, 265);
+    ctx.lineTo(950, 303);
+    ctx.moveTo(1018, 265);
+    ctx.lineTo(1018, 303);
+    ctx.stroke();
+
+    // Left shaded bevel flank
+    ctx.beginPath();
+    ctx.moveTo(844, 224);
+    ctx.lineTo(886, 264);
+    ctx.lineTo(886, 304);
+    ctx.lineTo(836, 262);
+    ctx.closePath();
+    ctx.fillStyle = '#7E5A36';
+    ctx.fill();
+    ctx.lineWidth = 1.8;
+    ctx.strokeStyle = INK;
+    ctx.stroke();
+
+    // Folded paper grass tufts tucked beside cliffs & front corners
+    this.drawPaperBush(ctx, 438, 250, 0.88);
+    this.drawPaperBush(ctx, 974, 228, 0.82);
+
+    // === 3. Bottom-Left Sculpted Folded Corrugated Corner Outcrop + Grass Tuft ===
+    ctx.beginPath();
+    ctx.moveTo(148, 578);
+    ctx.lineTo(286, 578);
+    ctx.lineTo(260, 540);
+    ctx.lineTo(176, 526);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(48, 30, 14, 0.22)';
+    ctx.fill();
+
+    // Outcrop top rim
+    ctx.beginPath();
+    ctx.moveTo(156, 514);
+    ctx.lineTo(234, 534);
+    ctx.lineTo(272, 576);
+    ctx.lineTo(150, 576);
+    ctx.closePath();
+    ctx.fillStyle = '#D5B285';
+    ctx.fill();
+    ctx.lineWidth = 1.8;
+    ctx.strokeStyle = INK;
+    ctx.stroke();
+
+    // Front folded vertical cardboard wall on left corner outcrop
+    ctx.beginPath();
+    ctx.moveTo(150, 536);
+    ctx.lineTo(212, 550);
+    ctx.lineTo(240, 578);
+    ctx.lineTo(146, 578);
+    ctx.closePath();
+    ctx.fillStyle = '#9D754D';
+    ctx.fill();
+    ctx.stroke();
+    this.drawPaperBush(ctx, 200, 540, 1.06);
+
+    // === 4. Bottom-Right Sculpted Folded Corrugated Corner Outcrop + Grass Tuft ===
+    ctx.beginPath();
+    ctx.moveTo(1132, 578);
+    ctx.lineTo(994, 578);
+    ctx.lineTo(1020, 540);
+    ctx.lineTo(1104, 526);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(48, 30, 14, 0.22)';
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(1124, 514);
+    ctx.lineTo(1046, 534);
+    ctx.lineTo(1008, 576);
+    ctx.lineTo(1130, 576);
+    ctx.closePath();
+    ctx.fillStyle = '#D5B285';
+    ctx.fill();
+    ctx.lineWidth = 1.8;
+    ctx.strokeStyle = INK;
     ctx.stroke();
 
     ctx.beginPath();
-    ctx.moveTo(868, 214);
-    ctx.lineTo(892, 268);
-    ctx.lineTo(892, 306);
-    ctx.lineTo(848, 250);
+    ctx.moveTo(1130, 536);
+    ctx.lineTo(1068, 550);
+    ctx.lineTo(1040, 578);
+    ctx.lineTo(1134, 578);
     ctx.closePath();
-    ctx.fillStyle = '#997149';
+    ctx.fillStyle = '#8F6842';
     ctx.fill();
     ctx.stroke();
-
-    // Grass tufts around cliffs & front corners
-    this.drawPaperBush(ctx, 434, 246, 0.9);
-    this.drawPaperBush(ctx, 972, 226, 0.85);
-    this.drawPaperBush(ctx, 180, 536, 1.05);
-    this.drawPaperBush(ctx, 1084, 534, 1.0);
-
-    // Bottom-Left folded low cardboard outcrop
-    ctx.beginPath();
-    ctx.moveTo(132, 526);
-    ctx.lineTo(222, 540);
-    ctx.lineTo(256, 578);
-    ctx.lineTo(130, 578);
-    ctx.closePath();
-    ctx.fillStyle = KRAFT_DARK;
-    ctx.fill();
-    ctx.stroke();
-
-    // Bottom-Right folded low cardboard outcrop
-    ctx.beginPath();
-    ctx.moveTo(1148, 526);
-    ctx.lineTo(1056, 540);
-    ctx.lineTo(1022, 578);
-    ctx.lineTo(1150, 578);
-    ctx.closePath();
-    ctx.fillStyle = KRAFT_DARK;
-    ctx.fill();
-    ctx.stroke();
+    this.drawPaperBush(ctx, 1076, 540, 1.04);
 
     ctx.restore();
   }
@@ -953,43 +1190,83 @@ export class DioramaBattleScene {
     ctx.translate(x, y);
     ctx.scale(scale, scale);
 
-    // Trunk
-    ctx.fillStyle = '#8C5E3C';
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = 2;
-    ctx.fillRect(-6, -24, 12, 24);
-    ctx.strokeRect(-6, -24, 12, 24);
-
-    // Polyhedral paper crown (light & dark fold facets)
+    // Cast ground shadow onto cliff top
     ctx.beginPath();
-    ctx.moveTo(0, -82);
+    ctx.ellipse(8, 2, 22, 6, 0, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(46, 28, 12, 0.22)';
+    ctx.fill();
+
+    // Folded 2-tone cardstock tree trunk
+    ctx.fillStyle = '#9A6943';
+    ctx.fillRect(-6.5, -26, 6.5, 26);
+    ctx.fillStyle = '#714A2C';
+    ctx.fillRect(0, -26, 6.5, 26);
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.8;
+    ctx.strokeRect(-6.5, -26, 13, 26);
+
+    // Lower folded faceted crown skirt
+    ctx.beginPath();
+    ctx.moveTo(-22, -26);
+    ctx.lineTo(0, -38);
+    ctx.lineTo(22, -26);
+    ctx.lineTo(14, -18);
+    ctx.lineTo(-14, -18);
+    ctx.closePath();
+    ctx.fillStyle = '#4B743D';
+    ctx.fill();
+    ctx.stroke();
+
+    // Main polyhedral paper crown base
+    ctx.beginPath();
+    ctx.moveTo(0, -84);
     ctx.lineTo(-32, -46);
-    ctx.lineTo(-16, -18);
-    ctx.lineTo(18, -18);
+    ctx.lineTo(-18, -22);
+    ctx.lineTo(18, -22);
     ctx.lineTo(32, -46);
     ctx.closePath();
-    ctx.fillStyle = '#7AA866';
+    ctx.fillStyle = '#77A259';
+    ctx.fill();
+    ctx.stroke();
+
+    // Sunlit upper-left diamond facet
+    ctx.beginPath();
+    ctx.moveTo(0, -84);
+    ctx.lineTo(-32, -46);
+    ctx.lineTo(-4, -36);
+    ctx.closePath();
+    ctx.fillStyle = '#A6C97E';
+    ctx.fill();
+    ctx.stroke();
+
+    // Mid-lit center-left lower facet
+    ctx.beginPath();
+    ctx.moveTo(-32, -46);
+    ctx.lineTo(-18, -22);
+    ctx.lineTo(-4, -36);
+    ctx.closePath();
+    ctx.fillStyle = '#85AF65';
     ctx.fill();
     ctx.stroke();
 
     // Shaded right facet
     ctx.beginPath();
-    ctx.moveTo(0, -82);
+    ctx.moveTo(0, -84);
     ctx.lineTo(32, -46);
-    ctx.lineTo(18, -18);
-    ctx.lineTo(0, -34);
+    ctx.lineTo(18, -22);
+    ctx.lineTo(-4, -36);
     ctx.closePath();
-    ctx.fillStyle = '#537E44';
+    ctx.fillStyle = '#537C42';
     ctx.fill();
     ctx.stroke();
 
-    // Highlight top-left facet
+    // Deepest right-edge shadow facet
     ctx.beginPath();
-    ctx.moveTo(0, -82);
-    ctx.lineTo(-32, -46);
-    ctx.lineTo(0, -34);
+    ctx.moveTo(32, -46);
+    ctx.lineTo(18, -22);
+    ctx.lineTo(14, -40);
     ctx.closePath();
-    ctx.fillStyle = '#9BC27F';
+    ctx.fillStyle = '#3F6332';
     ctx.fill();
     ctx.stroke();
 
@@ -1000,24 +1277,42 @@ export class DioramaBattleScene {
     ctx.save();
     ctx.translate(x, y);
     ctx.scale(scale, scale);
+
+    // Contact shadow
+    ctx.beginPath();
+    ctx.ellipse(2, 2, 20, 5, 0, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(42, 26, 12, 0.22)';
+    ctx.fill();
+
     ctx.strokeStyle = INK;
-    ctx.lineWidth = 1.8;
+    ctx.lineWidth = 1.6;
 
     const blades = [
-      [-18, -26, -6, 0, '#6B9957'],
-      [-6, -34, 4, 0, '#8DB871'],
-      [8, -28, 16, 0, '#558045'],
-      [20, -22, 10, 0, '#7AA866'],
+      [-20, -25, -8, 0, '#67944F', '#84B168'],
+      [-7, -34, 2, 0, '#8FB96D', '#AAD086'],
+      [7, -30, 13, 0, '#4E793D', '#6D9B55'],
+      [21, -21, 12, 0, '#6B9957', '#89B56F'],
     ] as const;
 
     for (let i = 0; i < blades.length; i += 1) {
-      const [tipX, tipY, baseX, baseY, color] = blades[i];
+      const [tipX, tipY, baseX, baseY, darkCol, lightCol] = blades[i];
+      // Left lit half of folded grass blade
       ctx.beginPath();
-      ctx.moveTo(baseX - 8, baseY);
+      ctx.moveTo(baseX - 7, baseY);
       ctx.lineTo(tipX, tipY);
-      ctx.lineTo(baseX + 8, baseY);
+      ctx.lineTo(baseX, baseY);
       ctx.closePath();
-      ctx.fillStyle = color;
+      ctx.fillStyle = lightCol;
+      ctx.fill();
+      ctx.stroke();
+
+      // Right shaded half of folded grass blade
+      ctx.beginPath();
+      ctx.moveTo(baseX, baseY);
+      ctx.lineTo(tipX, tipY);
+      ctx.lineTo(baseX + 7, baseY);
+      ctx.closePath();
+      ctx.fillStyle = darkCol;
       ctx.fill();
       ctx.stroke();
     }
@@ -1228,108 +1523,195 @@ export class DioramaBattleScene {
     isActive: boolean,
     timeSec: number
   ): void {
-    const bob = Math.sin(timeSec * 3.1 + enemy.col) * 2.2;
-    const tagW = 86;
-    const tagH = 54;
+    const bob = Math.sin(timeSec * 2.8 + enemy.col) * 1.8;
+    const tagW = 82;
+    const tagH = 52;
     const tagX = x - tagW * 0.5;
-    const tagY = y - 166 * scale + bob;
+    const tagY = Math.max(176, y - 156 * scale + bob);
 
     ctx.save();
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
 
-    // Balance-Scale Vector Icon perched above the paper tag (matches 02_opten_battle.jpg!)
-    const scX = x;
-    const scY = tagY - 22;
-    ctx.fillStyle = IVORY;
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = 2;
-    drawRoundedRect(ctx, scX - 24, scY - 17, 48, 30, 6);
-    ctx.fill();
-    ctx.stroke();
+    // 1. Die-cut white-bordered cardboard Balance-Scale icon floating above wild Figuras (matches 02_opten_battle.jpg!)
+    if (enemy.isWild || enemy.captureMode === 'exact_ten') {
+      const scX = x;
+      const scY = tagY - 24;
 
-    // Scale stand & beam
-    ctx.beginPath();
-    ctx.moveTo(scX, scY - 11);
-    ctx.lineTo(scX, scY + 7);
-    ctx.moveTo(scX - 9, scY + 7);
-    ctx.lineTo(scX + 9, scY + 7);
-    ctx.moveTo(scX - 14, scY - 7);
-    ctx.lineTo(scX + 14, scY - 7);
-    ctx.lineWidth = 1.8;
-    ctx.strokeStyle = INK;
-    ctx.stroke();
-
-    // Left & right balance pans
-    ctx.beginPath();
-    ctx.moveTo(scX - 14, scY - 7);
-    ctx.lineTo(scX - 18, scY + 1);
-    ctx.lineTo(scX - 10, scY + 1);
-    ctx.closePath();
-    ctx.moveTo(scX + 14, scY - 7);
-    ctx.lineTo(scX + 10, scY + 1);
-    ctx.lineTo(scX + 18, scY + 1);
-    ctx.closePath();
-    ctx.fillStyle = enemy.captureMode === 'exact_ten' ? MUSTARD : COBALT;
-    ctx.fill();
-    ctx.lineWidth = 1.4;
-    ctx.stroke();
-
-    // Archival hanging paper tag shadow
-    drawRoundedRect(ctx, tagX + 3, tagY + 3, tagW, tagH, 5);
-    ctx.fillStyle = 'rgba(27, 27, 27, 0.24)';
-    ctx.fill();
-
-    // Archival paper tag body
-    drawRoundedRect(ctx, tagX, tagY, tagW, tagH, 5);
-    ctx.fillStyle = IVORY;
-    ctx.fill();
-    ctx.lineWidth = isActive ? 2.6 : 2;
-    ctx.strokeStyle = isActive ? ORANGE : INK;
-    ctx.stroke();
-
-    // Top punch hole rivet
-    ctx.beginPath();
-    ctx.arc(x, tagY + 7, 3, 0, Math.PI * 2);
-    ctx.fillStyle = '#3E3021';
-    ctx.fill();
-
-    // Big Stability numeral
-    ctx.fillStyle = INK;
-    ctx.font = 'bold 22px "DIN Alternate", "Bahnschrift", monospace';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(String(enemy.stability), x, tagY + 25);
-
-    // Caption ("STABILITY" or "EXACT 10")
-    ctx.fillStyle = enemy.captureMode === 'exact_ten' ? SCARLET : '#4A4A4A';
-    ctx.font = 'bold 9.5px "JetBrains Mono", monospace';
-    ctx.fillText(enemy.captureMode === 'exact_ten' ? 'STABILITY · =10' : 'STABILITY', x, tagY + 43);
-
-    // Armor Shield Badge beside tag if armor > 0
-    if (enemy.armor > 0) {
-      const shX = tagX + tagW + 16;
-      const shY = tagY + 24;
-      ctx.beginPath();
-      ctx.moveTo(shX, shY - 17);
-      ctx.lineTo(shX + 15, shY - 11);
-      ctx.lineTo(shX + 13, shY + 6);
-      ctx.lineTo(shX, shY + 17);
-      ctx.lineTo(shX - 13, shY + 6);
-      ctx.lineTo(shX - 15, shY - 11);
-      ctx.closePath();
-      ctx.fillStyle = '#3B4CCA';
+      // Cast drop shadow under die-cut scale silhouette
+      ctx.save();
+      ctx.translate(2, 3);
+      this.traceBalanceScaleCutout(ctx, scX, scY);
+      ctx.fillStyle = 'rgba(24, 18, 12, 0.24)';
       ctx.fill();
-      ctx.lineWidth = 2;
+      ctx.restore();
+
+      // Cream die-cut cardstock sticker outline
+      this.traceBalanceScaleCutout(ctx, scX, scY);
+      ctx.fillStyle = '#F7F1E2';
+      ctx.fill();
+      ctx.lineWidth = 1.9;
       ctx.strokeStyle = INK;
       ctx.stroke();
 
+      // Inner warm kraft tint & crisp technical ink balance scale illustration
+      ctx.beginPath();
+      ctx.moveTo(scX, scY - 12);
+      ctx.lineTo(scX, scY + 9);
+      ctx.moveTo(scX - 9, scY + 9);
+      ctx.lineTo(scX + 9, scY + 9);
+      ctx.moveTo(scX - 15, scY - 7);
+      ctx.lineTo(scX + 15, scY - 7);
+      ctx.lineWidth = 1.8;
+      ctx.strokeStyle = INK;
+      ctx.stroke();
+
+      // Center fulcrum finial circle
+      ctx.beginPath();
+      ctx.arc(scX, scY - 12, 2.2, 0, Math.PI * 2);
+      ctx.fillStyle = MUSTARD;
+      ctx.fill();
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+
+      // Left & right hanging balance pans
+      ctx.beginPath();
+      ctx.moveTo(scX - 15, scY - 7);
+      ctx.lineTo(scX - 20, scY + 2);
+      ctx.lineTo(scX - 10, scY + 2);
+      ctx.closePath();
+      ctx.moveTo(scX + 15, scY - 7);
+      ctx.lineTo(scX + 10, scY + 2);
+      ctx.lineTo(scX + 20, scY + 2);
+      ctx.closePath();
+      ctx.fillStyle = enemy.captureMode === 'exact_ten' ? MUSTARD : '#60A5FA';
+      ctx.fill();
+      ctx.lineWidth = 1.4;
+      ctx.strokeStyle = INK;
+      ctx.stroke();
+    }
+
+    // 2. Authentic Die-Cut Cream Cardstock Stability Tag with Twin Dark Eyelets!
+    drawRoundedRect(ctx, tagX + 3, tagY + 4, tagW, tagH, 4.5);
+    ctx.fillStyle = 'rgba(24, 18, 12, 0.25)';
+    ctx.fill();
+
+    // Warm cream archival cardstock body
+    drawRoundedRect(ctx, tagX, tagY, tagW, tagH, 4.5);
+    ctx.fillStyle = '#F9F3E4';
+    ctx.fill();
+    ctx.lineWidth = isActive ? 2.4 : 1.9;
+    ctx.strokeStyle = isActive ? ORANGE : INK;
+    ctx.stroke();
+
+    // Subtle inner archival hairline frame
+    drawRoundedRect(ctx, tagX + 3.5, tagY + 3.5, tagW - 7, tagH - 7, 2.5);
+    ctx.strokeStyle = 'rgba(138, 114, 84, 0.42)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    // Twin dark eyelets + subtle pin-twine loops at top-left & top-right (matching Clackstack's chest tag!)
+    const eyeletLx = tagX + 16;
+    const eyeletRx = tagX + tagW - 16;
+    const eyeletY = tagY + 7.5;
+    for (let e = 0; e < 2; e += 1) {
+      const ex = e === 0 ? eyeletLx : eyeletRx;
+      // Short pin cord loop
+      ctx.strokeStyle = '#6E5438';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(ex, eyeletY);
+      ctx.lineTo(ex, tagY - 3);
+      ctx.stroke();
+
+      // Dark punched eyelet
+      ctx.beginPath();
+      ctx.arc(ex, eyeletY, 2.7, 0, Math.PI * 2);
+      ctx.fillStyle = '#362719';
+      ctx.fill();
+      ctx.lineWidth = 0.9;
+      ctx.strokeStyle = '#B88C54';
+      ctx.stroke();
+    }
+
+    // Bold high-contrast Stability numeral
+    ctx.fillStyle = INK;
+    ctx.font = 'bold 23px "DIN Alternate", "Bahnschrift", monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(String(enemy.stability), x, tagY + 25.5);
+
+    // Crisp technical caption
+    ctx.fillStyle = enemy.captureMode === 'exact_ten' ? SCARLET : '#4A3C2E';
+    ctx.font = 'bold 9px "JetBrains Mono", monospace';
+    ctx.fillText(enemy.captureMode === 'exact_ten' ? 'STABILITY · =10' : 'STABILITY', x, tagY + 42.5);
+
+    // 3. Compact Cobalt Armor Shield Badge neatly beside the tag when armor > 0
+    if (enemy.armor > 0) {
+      const shX = tagX + tagW + 15;
+      const shY = tagY + 25;
+
+      ctx.beginPath();
+      ctx.moveTo(shX + 1.5, shY - 14.5);
+      ctx.lineTo(shX + 14.5, shY - 9.5);
+      ctx.lineTo(shX + 13, shY + 6.5);
+      ctx.lineTo(shX + 1.5, shY + 16.5);
+      ctx.lineTo(shX - 10, shY + 6.5);
+      ctx.lineTo(shX - 11.5, shY - 9.5);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(24, 18, 12, 0.25)';
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(shX, shY - 16);
+      ctx.lineTo(shX + 13.5, shY - 11);
+      ctx.lineTo(shX + 12, shY + 5);
+      ctx.lineTo(shX, shY + 15);
+      ctx.lineTo(shX - 12, shY + 5);
+      ctx.lineTo(shX - 13.5, shY - 11);
+      ctx.closePath();
+      ctx.fillStyle = '#2563EB';
+      ctx.fill();
+      ctx.lineWidth = 1.8;
+      ctx.strokeStyle = INK;
+      ctx.stroke();
+
+      // Subtle shield highlight rim
+      ctx.strokeStyle = 'rgba(224, 242, 254, 0.45)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(shX - 9, shY - 8.5);
+      ctx.lineTo(shX, shY - 12.5);
+      ctx.lineTo(shX + 9, shY - 8.5);
+      ctx.stroke();
+
       ctx.fillStyle = IVORY;
-      ctx.font = 'bold 13px "JetBrains Mono", monospace';
+      ctx.font = 'bold 12px "JetBrains Mono", monospace';
       ctx.fillText(String(enemy.armor), shX, shY + 1);
     }
 
     ctx.restore();
     ctx.textAlign = 'left';
     ctx.textBaseline = 'alphabetic';
+  }
+
+  private traceBalanceScaleCutout(ctx: CanvasRenderingContext2D, cx: number, cy: number): void {
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - 19);
+    ctx.quadraticCurveTo(cx + 9, cy - 19, cx + 11, cy - 13);
+    ctx.lineTo(cx + 22, cy - 12);
+    ctx.quadraticCurveTo(cx + 27, cy - 10, cx + 26, cy - 1);
+    ctx.lineTo(cx + 25, cy + 7);
+    ctx.quadraticCurveTo(cx + 23, cy + 12, cx + 15, cy + 12);
+    ctx.lineTo(cx + 12, cy + 15);
+    ctx.lineTo(cx - 12, cy + 15);
+    ctx.lineTo(cx - 15, cy + 12);
+    ctx.quadraticCurveTo(cx - 23, cy + 12, cx - 25, cy + 7);
+    ctx.lineTo(cx - 26, cy - 1);
+    ctx.quadraticCurveTo(cx - 27, cy - 10, cx - 22, cy - 12);
+    ctx.lineTo(cx - 11, cy - 13);
+    ctx.quadraticCurveTo(cx - 9, cy - 19, cx, cy - 19);
+    ctx.closePath();
   }
 
   private renderBlueprintGapArc(
@@ -1346,72 +1728,103 @@ export class DioramaBattleScene {
     this.getTilePoint(battle.player.col, battle.player.lane, lanes, this.scratchPtA);
     this.getTilePoint(activeEnemy.col, activeEnemy.lane, lanes, this.scratchPtB);
 
-    const startX = this.scratchPtA.x + 18;
-    const startY = this.scratchPtA.y - 74 * this.scratchPtA.scale;
-    const endX = this.scratchPtB.x - 24;
-    const endY = this.scratchPtB.y - 78 * this.scratchPtB.scale;
+    const startX = this.scratchPtA.x + 22;
+    const startY = this.scratchPtA.y - 76 * this.scratchPtA.scale;
+    const endX = this.scratchPtB.x - 32;
+    const endY = this.scratchPtB.y - 84 * this.scratchPtB.scale;
 
     const midX = (startX + endX) * 0.5;
     const span = Math.abs(endX - startX);
-    const arcLift = Math.max(85, Math.min(165, span * 0.34));
+    const arcLift = Math.max(92, Math.min(172, span * 0.36));
     const ctrlY = Math.min(startY, endY) - arcLift;
 
     const evalState = battle.lastEvaluation;
     const isGolden = Boolean(evalState && (evalState.isBullseye || evalState.hasTenForge));
-    const primaryColor = isGolden ? MUSTARD : COBALT;
-    const glowColor = isGolden ? 'rgba(229, 169, 60, 0.45)' : 'rgba(56, 189, 248, 0.42)';
+    const pulse = 0.88 + Math.sin(timeSec * 4.2) * 0.12;
 
     ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
 
-    // 1. Soft blueprint outer glow
+    // 1. Soft wide atmospheric bloom (cobalt blueprint or luminous golden-ochre)
     ctx.beginPath();
     ctx.moveTo(startX, startY);
     ctx.quadraticCurveTo(midX, ctrlY, endX, endY);
-    ctx.strokeStyle = glowColor;
-    ctx.lineWidth = 13;
-    ctx.lineCap = 'round';
+    ctx.strokeStyle = isGolden
+      ? `rgba(229, 169, 60, ${0.22 * pulse})`
+      : `rgba(37, 99, 235, ${0.22 * pulse})`;
+    ctx.lineWidth = 24;
     ctx.stroke();
 
-    // 2. Crisp Cobalt (or Golden) vector stroke
+    // 2. Medium luminous energy aura
     ctx.beginPath();
     ctx.moveTo(startX, startY);
     ctx.quadraticCurveTo(midX, ctrlY, endX, endY);
-    ctx.strokeStyle = primaryColor;
+    ctx.strokeStyle = isGolden
+      ? `rgba(245, 192, 66, ${0.52 * pulse})`
+      : `rgba(59, 130, 246, ${0.55 * pulse})`;
+    ctx.lineWidth = 11.5;
+    ctx.stroke();
+
+    // 3. Saturated inner energy sheath
+    ctx.beginPath();
+    ctx.moveTo(startX, startY);
+    ctx.quadraticCurveTo(midX, ctrlY, endX, endY);
+    ctx.strokeStyle = isGolden ? '#FDE68A' : '#93C5FD';
     ctx.lineWidth = 5;
     ctx.stroke();
 
-    // 3. Luminous white inner drafting dash animated along the arc
+    // 4. Crisp glowing #E0F2FE (or warm white-gold) inner core filament
     ctx.beginPath();
     ctx.moveTo(startX, startY);
     ctx.quadraticCurveTo(midX, ctrlY, endX, endY);
-    ctx.strokeStyle = '#FFFFFF';
-    ctx.lineWidth = 2;
-    ctx.setLineDash([10, 8]);
-    ctx.lineDashOffset = -timeSec * 38;
+    ctx.strokeStyle = isGolden ? '#FFFBEB' : '#E0F2FE';
+    ctx.lineWidth = 2.4;
     ctx.stroke();
-    ctx.setLineDash([]);
 
-    // 4. Crisp Arrowhead tangent at end point
+    // Subtle gliding light spark traveling gracefully along the blueprint curve
+    const sparkT = (timeSec * 0.55) % 1;
+    const invT = 1 - sparkT;
+    const sparkX = invT * invT * startX + 2 * invT * sparkT * midX + sparkT * sparkT * endX;
+    const sparkY = invT * invT * startY + 2 * invT * sparkT * ctrlY + sparkT * sparkT * endY;
+    ctx.beginPath();
+    ctx.arc(sparkX, sparkY, 4.5, 0, Math.PI * 2);
+    ctx.fillStyle = isGolden ? 'rgba(255, 251, 235, 0.85)' : 'rgba(224, 242, 254, 0.85)';
+    ctx.fill();
+
+    // 5. Sleek Luminous Arrowhead pointing cleanly at target
     const tanX = endX - midX;
     const tanY = endY - ctrlY;
     const angle = Math.atan2(tanY, tanX);
     ctx.save();
     ctx.translate(endX, endY);
     ctx.rotate(angle);
+
+    // Arrowhead outer glow
     ctx.beginPath();
-    ctx.moveTo(6, 0);
-    ctx.lineTo(-14, -9);
-    ctx.lineTo(-10, 0);
-    ctx.lineTo(-14, 9);
+    ctx.moveTo(14, 0);
+    ctx.lineTo(-12, -13);
+    ctx.lineTo(-6, 0);
+    ctx.lineTo(-12, 13);
     ctx.closePath();
-    ctx.fillStyle = isGolden ? '#FFE48F' : '#BAE6FD';
+    ctx.fillStyle = isGolden ? 'rgba(229, 169, 60, 0.45)' : 'rgba(59, 130, 246, 0.48)';
+    ctx.fill();
+
+    // Arrowhead crisp glowing core
+    ctx.beginPath();
+    ctx.moveTo(10, 0);
+    ctx.lineTo(-10, -9);
+    ctx.lineTo(-5, 0);
+    ctx.lineTo(-10, 9);
+    ctx.closePath();
+    ctx.fillStyle = isGolden ? '#FFFBEB' : '#E0F2FE';
     ctx.fill();
     ctx.lineWidth = 2;
-    ctx.strokeStyle = primaryColor;
+    ctx.strokeStyle = isGolden ? '#E5A93C' : '#3B82F6';
     ctx.stroke();
     ctx.restore();
 
-    // 5. Bold Archival Pill Label at Apex: e.g. "7 - 2 = GAP 5!"
+    // 6. Floating Bold White Technical Typography right above the arc apex (NO bulky capsule pill!)
     const hiCol = Math.max(battle.player.col, activeEnemy.col);
     const loCol = Math.min(battle.player.col, activeEnemy.col);
     const gap = Math.abs(activeEnemy.col - battle.player.col);
@@ -1422,32 +1835,24 @@ export class DioramaBattleScene {
     const apexX = 0.25 * startX + 0.5 * midX + 0.25 * endX;
     const apexY = 0.25 * startY + 0.5 * ctrlY + 0.25 * endY - 22;
 
-    ctx.font = 'bold 20px "DIN Alternate", "Bahnschrift", sans-serif';
-    const textW = ctx.measureText(mainLabel).width;
-    const pillW = Math.max(176, textW + 34);
-    const pillH = 36;
-    const pillX = apexX - pillW * 0.5;
-    const pillY = apexY - pillH * 0.5;
-
-    // Hard graphic drop shadow
-    drawRoundedRect(ctx, pillX + 3, pillY + 3, pillW, pillH, 18);
-    ctx.fillStyle = 'rgba(27, 27, 27, 0.34)';
-    ctx.fill();
-
-    // Pill fill
-    drawRoundedRect(ctx, pillX, pillY, pillW, pillH, 18);
-    ctx.fillStyle = isGolden ? MUSTARD : COBALT;
-    ctx.fill();
-    ctx.lineWidth = 2.4;
-    ctx.strokeStyle = INK;
-    ctx.stroke();
-
-    ctx.fillStyle = isGolden ? INK : '#FFFFFF';
+    ctx.font = 'bold 27px "DIN Alternate", "Bahnschrift", sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(mainLabel, apexX, apexY + 1);
 
-    // Golden Sub-Pill Badge when Bullseye or Ten-Forge is primed!
+    // Soft outer luminous glow behind text
+    ctx.strokeStyle = isGolden ? 'rgba(229, 169, 60, 0.36)' : 'rgba(37, 99, 235, 0.38)';
+    ctx.lineWidth = 11;
+    ctx.strokeText(mainLabel, apexX, apexY + 1);
+
+    // Crisp dark-cobalt (or dark-umber) outline & subtle shadow for razor-sharp contrast
+    ctx.strokeStyle = isGolden ? 'rgba(58, 32, 8, 0.92)' : 'rgba(14, 34, 78, 0.90)';
+    ctx.lineWidth = 5.2;
+    ctx.strokeText(mainLabel, apexX, apexY + 1.5);
+
+    ctx.fillStyle = isGolden ? '#FFE699' : '#FFFFFF';
+    ctx.fillText(mainLabel, apexX, apexY);
+
+    // Sleek compact Golden Sub-Badge when Bullseye or Ten-Forge is primed!
     if (isGolden) {
       const subText =
         evalState.hasTenForge && evalState.isBullseye
@@ -1458,15 +1863,15 @@ export class DioramaBattleScene {
       ctx.font = 'bold 11px "JetBrains Mono", monospace';
       const subW = ctx.measureText(subText).width + 20;
       const subX = apexX - subW * 0.5;
-      const subY = pillY - 22;
-      drawRoundedRect(ctx, subX, subY, subW, 20, 10);
+      const subY = apexY - 34;
+      drawRoundedRect(ctx, subX, subY, subW, 19, 9.5);
       ctx.fillStyle = ORANGE;
       ctx.fill();
-      ctx.lineWidth = 1.8;
+      ctx.lineWidth = 1.6;
       ctx.strokeStyle = INK;
       ctx.stroke();
       ctx.fillStyle = '#FFFFFF';
-      ctx.fillText(subText, apexX, subY + 10.5);
+      ctx.fillText(subText, apexX, subY + 10);
     }
 
     ctx.restore();

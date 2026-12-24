@@ -112,32 +112,40 @@ export class CardstockFlipTracker {
 }
 
 /**
- * Renders a crisp Ø 3mm brass eyelet pivot rivet at local (x, y).
+ * Renders a crisp, subtle antique-brass Ø 3mm eyelet pivot rivet at local (x, y).
  */
 export function drawBrassEyelet(
   ctx: CanvasRenderingContext2D,
   x: number,
   y: number,
-  radius: number = 3.4
+  radius: number = 2.7
 ): void {
   ctx.save();
+  // Outer antique-brass flange
   ctx.beginPath();
   ctx.arc(x, y, radius, 0, Math.PI * 2);
-  ctx.fillStyle = '#E5A93C';
+  ctx.fillStyle = '#C9963B';
   ctx.fill();
-  ctx.lineWidth = 1.4;
-  ctx.strokeStyle = INK;
+  ctx.lineWidth = Math.max(0.9, radius * 0.38);
+  ctx.strokeStyle = '#2B2117';
   ctx.stroke();
 
-  // Inner eyelet bore
+  // Warm upper-left metallic chamfer arc
+  ctx.beginPath();
+  ctx.arc(x - radius * 0.14, y - radius * 0.14, radius * 0.72, Math.PI * 0.9, Math.PI * 1.85);
+  ctx.strokeStyle = '#F3D896';
+  ctx.lineWidth = Math.max(0.6, radius * 0.24);
+  ctx.stroke();
+
+  // Dark recessed eyelet bore
   ctx.beginPath();
   ctx.arc(x, y, radius * 0.42, 0, Math.PI * 2);
-  ctx.fillStyle = '#3E3021';
+  ctx.fillStyle = '#2E2216';
   ctx.fill();
 
-  // Crisp highlight crescent dot
+  // Tiny crisp specular pinpoint
   ctx.beginPath();
-  ctx.arc(x - radius * 0.34, y - radius * 0.34, radius * 0.22, 0, Math.PI * 2);
+  ctx.arc(x - radius * 0.34, y - radius * 0.34, radius * 0.18, 0, Math.PI * 2);
   ctx.fillStyle = PAPER_RIM;
   ctx.fill();
   ctx.restore();
@@ -227,68 +235,87 @@ export class HingedCutoutRig {
     const p = Math.max(0, Math.min(1, animProgress));
     const flipScaleX = this.flipTracker.sampleScaleX(entityId, facing, timeSec);
 
-    // Compute state motion offsets without allocating
+    // Compute smooth, grounded physical motion offsets without allocating
     let offsetX = 0;
     let offsetY = 0;
     let bodyTiltRad = 0;
     let squashX = 1;
     let squashY = 1;
     let swingAmpBoost = 1;
-    let swingFreq = 2.8;
+    let swingFreq = 2.1;
 
     if (animState === 'idle') {
-      offsetY = Math.sin(timeSec * 2.6) * 2.2;
-      bodyTiltRad = Math.sin(timeSec * 1.9) * 0.025;
+      const breath = Math.sin(timeSec * 2.2);
+      offsetY = breath * 1.4;
+      bodyTiltRad = Math.sin(timeSec * 1.5) * 0.017;
+      squashX = 1 - breath * 0.01;
+      squashY = 1 + breath * 0.014;
     } else if (animState === 'walk') {
-      const stride = Math.sin(timeSec * 8.5);
-      offsetY = -Math.abs(stride) * 6.5;
-      bodyTiltRad = stride * 0.08;
-      swingFreq = 6.2;
-      swingAmpBoost = 1.6;
+      const stride = Math.sin(timeSec * 7.4);
+      offsetY = -Math.abs(stride) * 5.2;
+      bodyTiltRad = stride * 0.06;
+      swingFreq = 5.2;
+      swingAmpBoost = 1.35;
     } else if (animState === 'attack') {
       const lunge = Math.sin(p * Math.PI);
-      offsetX = facing * lunge * 28;
-      offsetY = -lunge * 12;
-      bodyTiltRad = facing * lunge * 0.16;
-      squashX = 1 + lunge * 0.1;
-      squashY = 1 - lunge * 0.06;
-      swingFreq = 9.0;
-      swingAmpBoost = 2.1;
+      offsetX = facing * lunge * 26;
+      offsetY = -lunge * 10;
+      bodyTiltRad = facing * lunge * 0.14;
+      squashX = 1 + lunge * 0.08;
+      squashY = 1 - lunge * 0.05;
+      swingFreq = 7.4;
+      swingAmpBoost = 1.65;
     } else if (animState === 'recoil') {
       const hit = Math.sin(p * Math.PI);
-      const rattle = Math.sin(p * Math.PI * 5) * (1 - p);
-      offsetX = -facing * hit * 18 + rattle * 6;
-      offsetY = -hit * 7;
-      bodyTiltRad = -facing * hit * 0.22;
-      squashX = 1 - hit * 0.12;
-      squashY = 1 + hit * 0.1;
-      swingAmpBoost = 2.0;
+      const rattle = Math.sin(p * Math.PI * 4.5) * (1 - p);
+      offsetX = -facing * hit * 16 + rattle * 5;
+      offsetY = -hit * 6;
+      bodyTiltRad = -facing * hit * 0.18;
+      squashX = 1 - hit * 0.1;
+      squashY = 1 + hit * 0.08;
+      swingAmpBoost = 1.55;
     } else if (animState === 'capture') {
       // Tactile origami fold-capture squash
       const fold = Math.min(1, p * 1.25);
-      offsetY = -Math.sin(fold * Math.PI) * 26;
+      offsetY = -Math.sin(fold * Math.PI) * 24;
       squashX = 1 - fold * 0.55;
       squashY = 1 - fold * 0.58;
       bodyTiltRad = fold * Math.PI * 0.25 * facing;
       swingAmpBoost = 0.2;
     } else if (animState === 'celebrate') {
-      const hop = Math.abs(Math.sin(timeSec * 6.4));
-      offsetY = -hop * 16;
-      bodyTiltRad = Math.sin(timeSec * 6.4) * 0.09;
-      squashX = 1 - hop * 0.05;
-      squashY = 1 + hop * 0.07;
-      swingFreq = 5.4;
-      swingAmpBoost = 1.5;
+      const hop = Math.abs(Math.sin(timeSec * 5.6));
+      offsetY = -hop * 14;
+      bodyTiltRad = Math.sin(timeSec * 5.6) * 0.075;
+      squashX = 1 - hop * 0.045;
+      squashY = 1 + hop * 0.06;
+      swingFreq = 4.6;
+      swingAmpBoost = 1.3;
     }
 
-    // 1. Grounded contact drop-shadow ellipse on the cardboard board
+    // 1. Two-layer grounded contact drop-shadow ellipse on the cardboard board
     const shadowLift = Math.max(0.55, 1 + offsetY / 90);
     const shadowRx = 42 * scale * shadowLift * squashX;
-    const shadowRy = 11 * scale * shadowLift;
+    const shadowRy = 11.5 * scale * shadowLift;
+    const shCx = x + offsetX * 0.65;
+    const shCy = y + 3.5 * scale;
     ctx.save();
+    // Soft ambient studio penumbra offset slightly down-right from top-left lamp
     ctx.beginPath();
-    ctx.ellipse(x + offsetX * 0.65, y + 3 * scale, Math.max(8, shadowRx), Math.max(3, shadowRy), 0, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(27, 27, 27, 0.24)';
+    ctx.ellipse(
+      shCx + 5 * scale,
+      shCy + 2.5 * scale,
+      Math.max(10, shadowRx * 1.16),
+      Math.max(4, shadowRy * 1.18),
+      0,
+      0,
+      Math.PI * 2
+    );
+    ctx.fillStyle = 'rgba(24, 18, 12, 0.14)';
+    ctx.fill();
+    // Crisp dark contact core directly beneath feet
+    ctx.beginPath();
+    ctx.ellipse(shCx, shCy, Math.max(8, shadowRx * 0.88), Math.max(3, shadowRy * 0.78), 0, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(20, 15, 10, 0.30)';
     ctx.fill();
     ctx.restore();
 
@@ -300,7 +327,17 @@ export class HingedCutoutRig {
 
     const entry = this.atlasCache.get(assetId);
     if (entry && entry.loaded && entry.image && entry.manifest.parts.length > 0) {
-      this.drawAtlasRig(ctx, entry.image, entry.manifest.parts, entry.manifest.logicalWidth, entry.manifest.groundY, timeSec, swingFreq, swingAmpBoost);
+      this.drawAtlasRig(
+        ctx,
+        entry.image,
+        entry.manifest.parts,
+        entry.manifest.logicalWidth,
+        entry.manifest.logicalHeight,
+        entry.manifest.groundY,
+        timeSec,
+        swingFreq,
+        swingAmpBoost
+      );
     } else {
       this.drawProceduralRig(ctx, assetId, family, accentColor || '#D14124', timeSec, swingFreq, swingAmpBoost);
     }
@@ -351,6 +388,7 @@ export class HingedCutoutRig {
     image: HTMLImageElement,
     parts: CutoutPartSpec[],
     logicalWidth: number,
+    logicalHeight: number,
     groundY: number,
     timeSec: number,
     swingFreq: number,
@@ -363,11 +401,29 @@ export class HingedCutoutRig {
     }
     scratch.sort((a, b) => a.zIndex - b.zIndex);
 
+    // Normalize high-res atlas manifests (e.g., 280px logical height) to crisp tabletop scale
+    const atlasScale = logicalHeight > 190 ? 186 / logicalHeight : 1;
     const originX = logicalWidth * 0.5;
+
+    ctx.save();
+    ctx.scale(atlasScale, atlasScale);
+
     for (let i = 0; i < scratch.length; i += 1) {
       const part = scratch[i];
+
+      // Replace oversized sprite brass_eyelet stamps with a subtle Ø 3mm antique-brass rivet
+      if (part.id === 'brass_eyelet') {
+        drawBrassEyelet(ctx, part.attachX - originX, part.attachY - groundY, 2.8 / atlasScale);
+        continue;
+      }
+
+      // Moderate per-part swing so constructs stay tightly assembled and weighty
+      const cappedSwing =
+        part.id === 'base_torso'
+          ? Math.min(part.swingDeg, 2.5) * 0.45
+          : Math.min(part.swingDeg, 12) * 0.52;
       const swingRad =
-        Math.sin(timeSec * swingFreq + part.phaseOffset) * part.swingDeg * swingAmpBoost * DEG_TO_RAD;
+        Math.sin(timeSec * swingFreq + part.phaseOffset) * cappedSwing * swingAmpBoost * DEG_TO_RAD;
 
       ctx.save();
       ctx.translate(part.attachX - originX, part.attachY - groundY);
@@ -384,11 +440,14 @@ export class HingedCutoutRig {
         part.sh
       );
 
-      if (part.id !== 'base_torso') {
-        drawBrassEyelet(ctx, 0, 0, 3.2);
+      // Subtle antique-brass pivot rivet at articulated limb joints (omitted on torso & head face)
+      if (part.id === 'fore_limb' || part.id === 'wing_flap') {
+        drawBrassEyelet(ctx, 0, 0, 2.3 / atlasScale);
       }
       ctx.restore();
     }
+
+    ctx.restore();
   }
 
   /**

@@ -1,8 +1,8 @@
 /**
  * TENFOLD — 3-Ring Archival Figura Folio Binder & Block-Fusion Workbench
  * Molded putty-white OP-TEN bezel housing an open #FAF7F0 dot-grid 3-ring binder
- * with 5 color-coded family tabs, live cutout preview, countable 10-frame stats,
- * holographic Exact-Zero stamp, Squad Lead selector, and Ten-Block Fusion Lab.
+ * with 5 color-coded family tabs, portrait/cutout blueprint preview, countable 10-frame
+ * stats, holographic Exact-Zero stamp, Squad Lead selector, and Ten-Block Fusion Lab.
  */
 
 import type {
@@ -67,6 +67,7 @@ interface RosterSlotNodes {
 }
 
 interface StatBarNodes {
+  rowEl: HTMLDivElement;
   valueEl: HTMLSpanElement;
   pips: HTMLSpanElement[];
 }
@@ -115,6 +116,8 @@ export class FiguraFolioBinder {
   private activeFamily: FiguraFamily = 'METROLOG';
   private selectedBlueprintId = 'tapelash';
   private latestSave: TenfoldSaveData | null = null;
+  private currentAssetId = '';
+  private previewFallbackStage: 0 | 1 | 2 = 0;
 
   constructor(container: HTMLElement, callbacks: FiguraFolioCallbacks) {
     this.container = container;
@@ -135,33 +138,63 @@ export class FiguraFolioBinder {
     this.container.textContent = '';
     this.container.hidden = true;
 
-    // Outer molded putty-white hardware plate
+    // Outer molded putty-white desk plate with 4 recessed hex screws
     const chassis = document.createElement('div');
     chassis.className = 'tf-folio-chassis';
 
-    // Top Hardware Bezel (Rotary Knobs, Mini Switches, Title, Close)
+    const screwPos = ['tl', 'tr', 'bl', 'br'] as const;
+    for (let i = 0; i < screwPos.length; i += 1) {
+      const hex = document.createElement('span');
+      hex.className = `tf-folio-screw tf-folio-screw-${screwPos[i]}`;
+      hex.setAttribute('aria-hidden', 'true');
+      chassis.appendChild(hex);
+    }
+
+    // Top Hardware Bezel (Inset Matte Badge, Rotary Knobs, Chrome Toggles, Summary, Close)
     const bezel = document.createElement('div');
     bezel.className = 'tf-folio-bezel';
 
-    const knobsGroup = document.createElement('div');
-    knobsGroup.className = 'tf-folio-hardware-deco';
-    const knobOrange = document.createElement('span');
-    knobOrange.className = 'tf-rotary-knob tf-knob-orange';
-    knobOrange.setAttribute('aria-hidden', 'true');
-    const knobYellow = document.createElement('span');
-    knobYellow.className = 'tf-rotary-knob tf-knob-yellow';
-    knobYellow.setAttribute('aria-hidden', 'true');
-    const switch1 = document.createElement('span');
-    switch1.className = 'tf-mini-toggle is-up';
-    switch1.setAttribute('aria-hidden', 'true');
-    const switch2 = document.createElement('span');
-    switch2.className = 'tf-mini-toggle';
-    switch2.setAttribute('aria-hidden', 'true');
-    knobsGroup.append(knobOrange, knobYellow, switch1, switch2);
-
+    const nameplate = document.createElement('div');
+    nameplate.className = 'tf-folio-nameplate';
     const bezelTitle = document.createElement('h2');
     bezelTitle.className = 'tf-folio-title';
     bezelTitle.textContent = 'TENFOLD — THE FIGURA FOLIO & BLOCK-FUSION WORKBENCH';
+    const bezelSub = document.createElement('span');
+    bezelSub.className = 'tf-folio-subtitle';
+    bezelSub.textContent = 'MODEL TF-01 // ARCHIVAL HARDWARE INTERFACE';
+    nameplate.append(bezelTitle, bezelSub);
+
+    const knobsGroup = document.createElement('div');
+    knobsGroup.className = 'tf-folio-hardware-deco';
+    knobsGroup.setAttribute('aria-hidden', 'true');
+
+    const ledDark = document.createElement('span');
+    ledDark.className = 'tf-bezel-led is-dark';
+    const ledAmber1 = document.createElement('span');
+    ledAmber1.className = 'tf-bezel-led is-amber';
+
+    const knobOrange = document.createElement('span');
+    knobOrange.className = 'tf-rotary-knob tf-knob-orange';
+    const knobYellow = document.createElement('span');
+    knobYellow.className = 'tf-rotary-knob tf-knob-yellow';
+
+    const ledAmber2 = document.createElement('span');
+    ledAmber2.className = 'tf-bezel-led is-amber';
+
+    const switch1 = document.createElement('span');
+    switch1.className = 'tf-chrome-toggle is-up';
+    const switch2 = document.createElement('span');
+    switch2.className = 'tf-chrome-toggle';
+
+    knobsGroup.append(
+      ledDark,
+      ledAmber1,
+      knobOrange,
+      knobYellow,
+      ledAmber2,
+      switch1,
+      switch2
+    );
 
     const bezelRight = document.createElement('div');
     bezelRight.className = 'tf-folio-bezel-right';
@@ -177,7 +210,7 @@ export class FiguraFolioBinder {
     closeBtn.addEventListener('click', () => this.callbacks.onClose());
 
     bezelRight.append(this.summaryCountEl, closeBtn);
-    bezel.append(knobsGroup, bezelTitle, bezelRight);
+    bezel.append(nameplate, knobsGroup, bezelRight);
 
     // Open 3-Ring Archival Binder Spread
     const binderBody = document.createElement('div');
@@ -248,7 +281,7 @@ export class FiguraFolioBinder {
       this.rosterSlots.push({ btn, numEl, nameEl, badgeEl });
     }
 
-    // Selected Figura Blueprint Card
+    // Selected Figura Blueprint Card (embedded directly onto archival page)
     this.cardEl = document.createElement('div');
     this.cardEl.className = 'tf-blueprint-card';
 
@@ -262,30 +295,33 @@ export class FiguraFolioBinder {
     this.cardTitleEl.textContent = 'FIGURA FOLIO #091 — TAPELASH';
     this.cardGenusEl = document.createElement('span');
     this.cardGenusEl.className = 'tf-bp-genus';
-    this.cardGenusEl.textContent = 'TAPE-MEASURE CHAMELEON';
+    this.cardGenusEl.textContent = 'CLASS: METROLOG // GENUS: TAPE-MEASURE CHAMELEON';
     cardTitles.append(this.cardTitleEl, this.cardGenusEl);
 
     this.cardCaptureModeEl = document.createElement('span');
     this.cardCaptureModeEl.className = 'tf-bp-capture-tag';
-    this.cardCaptureModeEl.textContent = 'EXACT-0';
+    this.cardCaptureModeEl.textContent = 'EXACT-ZERO';
 
     cardHeader.append(cardTitles, this.cardCaptureModeEl);
 
-    // Middle: Cutout Preview + 3 Countable 10-Frame Stat Bars
-    const cardMid = document.createElement('div');
-    cardMid.className = 'tf-bp-mid';
-
+    // Wide Archival Blueprint Portrait Card
     this.previewStageEl = document.createElement('div');
     this.previewStageEl.className = 'tf-bp-preview';
 
     this.previewImgEl = document.createElement('img');
     this.previewImgEl.className = 'tf-bp-img';
-    this.previewImgEl.alt = 'Figura Cutout Preview';
+    this.previewImgEl.alt = 'Figura Blueprint Portrait';
     this.previewImgEl.addEventListener('load', () => {
       this.previewStageEl.classList.remove('is-img-missing');
     });
     this.previewImgEl.addEventListener('error', () => {
-      this.previewStageEl.classList.add('is-img-missing');
+      if (this.previewFallbackStage === 0 && this.currentAssetId) {
+        this.previewFallbackStage = 1;
+        this.previewImgEl.src = `./assets/figuras/${this.currentAssetId}.webp`;
+      } else {
+        this.previewFallbackStage = 2;
+        this.previewStageEl.classList.add('is-img-missing');
+      }
     });
 
     this.previewFallbackEl = document.createElement('span');
@@ -294,31 +330,34 @@ export class FiguraFolioBinder {
 
     this.previewStageEl.append(this.previewImgEl, this.previewFallbackEl);
 
+    // 3 Crisp Horizontal Dark-Ink 10-Square Stat Bars
     const statsCol = document.createElement('div');
     statsCol.className = 'tf-bp-stats';
 
-    this.capacityBar = this.createStatBar('TEN-FRAME CAPACITY');
-    this.tensionBar = this.createStatBar('TENSION FORCE');
-    this.accuracyBar = this.createStatBar('ACCURACY RATING');
+    this.capacityBar = this.createStatBar('TEN-FRAME CAPACITY:');
+    this.tensionBar = this.createStatBar('TENSION FORCE:');
+    this.accuracyBar = this.createStatBar('ACCURACY RATING:');
+
+    statsCol.append(
+      this.capacityBar.rowEl,
+      this.tensionBar.rowEl,
+      this.accuracyBar.rowEl
+    );
+
+    const metaRow = document.createElement('div');
+    metaRow.className = 'tf-bp-meta-row';
 
     this.skillTagEl = document.createElement('span');
     this.skillTagEl.className = 'tf-bp-skill-tag';
     this.skillTagEl.textContent = 'SKILL · GAP COUNTING';
 
-    statsCol.append(
-      this.capacityBar.valueEl.parentElement!.parentElement!,
-      this.tensionBar.valueEl.parentElement!.parentElement!,
-      this.accuracyBar.valueEl.parentElement!.parentElement!,
-      this.skillTagEl
-    );
-
-    cardMid.append(this.previewStageEl, statsCol);
-
     this.descEl = document.createElement('p');
     this.descEl.className = 'tf-bp-desc';
     this.descEl.textContent = '';
 
-    // Holographic Rainbow Stamp + Set as Lead button
+    metaRow.append(this.skillTagEl, this.descEl);
+
+    // Holographic Exact-Zero Verified Pill + Set as Lead Keycap
     const cardFooter = document.createElement('div');
     cardFooter.className = 'tf-bp-footer';
 
@@ -336,17 +375,31 @@ export class FiguraFolioBinder {
 
     cardFooter.append(this.holoStampEl, this.setLeadBtn);
 
-    this.cardEl.append(cardHeader, cardMid, this.descEl, cardFooter);
+    this.cardEl.append(cardHeader, this.previewStageEl, statsCol, metaRow, cardFooter);
     leftPage.append(famHeader, rosterStrip, this.cardEl);
 
-    // --- CENTER METALLIC 3-RING SPINE ---
+    // --- CENTER METALLIC 3-RING CHROME SPINE ---
     const spine = document.createElement('div');
     spine.className = 'tf-binder-spine';
     spine.setAttribute('aria-hidden', 'true');
+
+    const spineCapTop = document.createElement('span');
+    spineCapTop.className = 'tf-spine-cap tf-spine-cap-top';
+    const spineCapBottom = document.createElement('span');
+    spineCapBottom.className = 'tf-spine-cap tf-spine-cap-bottom';
+    spine.append(spineCapTop, spineCapBottom);
+
     for (let r = 0; r < 3; r += 1) {
+      const ringWrap = document.createElement('div');
+      ringWrap.className = 'tf-binder-ring-unit';
+      const holeL = document.createElement('span');
+      holeL.className = 'tf-ring-hole tf-ring-hole-l';
+      const holeR = document.createElement('span');
+      holeR.className = 'tf-ring-hole tf-ring-hole-r';
       const ring = document.createElement('div');
       ring.className = 'tf-binder-ring';
-      spine.appendChild(ring);
+      ringWrap.append(holeL, holeR, ring);
+      spine.appendChild(ringWrap);
     }
 
     // --- RIGHT ARCHIVAL DOT-GRID PAGE (Block-Fusion Workbench) ---
@@ -358,6 +411,7 @@ export class FiguraFolioBinder {
       onExportSave: () => this.callbacks.onExportSave(),
       onImportSave: (jsonText) => this.callbacks.onImportSave(jsonText),
       onToggleCozy: () => this.callbacks.onToggleCozy(),
+      onFlipCard: () => this.cycleCard(1),
     });
 
     spread.append(leftPage, spine, rightPage);
@@ -430,31 +484,29 @@ export class FiguraFolioBinder {
   }
 
   private createStatBar(label: string): StatBarNodes {
-    const wrap = document.createElement('div');
-    wrap.className = 'tf-stat-bar';
+    const rowEl = document.createElement('div');
+    rowEl.className = 'tf-stat-bar';
 
-    const rowHead = document.createElement('div');
-    rowHead.className = 'tf-stat-head';
     const labelEl = document.createElement('span');
     labelEl.className = 'tf-stat-label';
     labelEl.textContent = label;
-    const valueEl = document.createElement('span');
-    valueEl.className = 'tf-stat-val';
-    valueEl.textContent = '00/10';
-    rowHead.append(labelEl, valueEl);
 
     const pipRow = document.createElement('div');
-    pipRow.className = 'tf-pip-row tf-stat-pips';
+    pipRow.className = 'tf-stat-pips';
     const pips: HTMLSpanElement[] = [];
     for (let i = 0; i < 10; i += 1) {
       const pip = document.createElement('span');
-      pip.className = 'tf-pip tf-pip-stat';
+      pip.className = 'tf-pip-stat';
       pipRow.appendChild(pip);
       pips.push(pip);
     }
 
-    wrap.append(rowHead, pipRow);
-    return { valueEl, pips };
+    const valueEl = document.createElement('span');
+    valueEl.className = 'tf-stat-val';
+    valueEl.textContent = '0 / 10';
+
+    rowEl.append(labelEl, pipRow, valueEl);
+    return { rowEl, valueEl, pips };
   }
 
   private renderCurrentState(save: TenfoldSaveData): void {
@@ -478,7 +530,7 @@ export class FiguraFolioBinder {
       }
     }
 
-    this.familyHeadingEl.textContent = `${this.activeFamily} FAMILY`;
+    this.familyHeadingEl.textContent = `${this.activeFamily} INDEX`;
     this.familyRangeEl.textContent = FAMILY_RANGES[this.activeFamily];
 
     // Family roster chips
@@ -527,33 +579,34 @@ export class FiguraFolioBinder {
     this.cardEl.classList.toggle('is-foil', foil);
 
     this.cardTitleEl.textContent = `FIGURA FOLIO #${pad3(bp.folioNumber)} — ${bp.name.toUpperCase()}`;
-    this.cardGenusEl.textContent = bp.genus;
+    this.cardGenusEl.textContent = `CLASS: ${bp.family} // GENUS: ${bp.genus.toUpperCase()}`;
     this.cardCaptureModeEl.textContent =
       bp.captureMode === 'exact_ten' ? 'EXACT-10' : 'EXACT-ZERO';
 
-    const assetSrc = `./assets/figuras/${bp.assetId}.webp`;
-    if (this.previewImgEl.getAttribute('src') !== assetSrc) {
+    if (this.currentAssetId !== bp.assetId) {
+      this.currentAssetId = bp.assetId;
+      this.previewFallbackStage = 0;
       this.previewStageEl.classList.remove('is-img-missing');
-      this.previewImgEl.src = assetSrc;
+      this.previewImgEl.src = `./assets/portraits/${bp.assetId}.webp`;
     }
-    this.previewImgEl.alt = `${bp.name} cutout`;
+    this.previewImgEl.alt = `${bp.name} blueprint portrait`;
     this.previewStageEl.classList.toggle('is-locked', !captured);
     this.previewFallbackEl.textContent = captured
       ? bp.name.toUpperCase()
       : 'UNDISCOVERED';
 
-    // 3 Countable 10-Frame Square Pip Stat Bars
+    // 3 Crisp Dark-Ink 10-Square Stat Bars
     const capacityPips = Math.max(1, Math.min(10, Math.round((bp.baseHp / 24) * 10)));
-    this.updateStatBar(this.capacityBar, capacityPips, `HP ${pad2(bp.baseHp)}`, bp.accentColor);
-    this.updateStatBar(this.tensionBar, bp.tensionForce, `${pad2(bp.tensionForce)}/10`, bp.accentColor);
-    this.updateStatBar(this.accuracyBar, bp.accuracyRating, `${pad2(bp.accuracyRating)}/10`, bp.accentColor);
+    this.updateStatBar(this.capacityBar, capacityPips, `${capacityPips} / 10`);
+    this.updateStatBar(this.tensionBar, bp.tensionForce, `${bp.tensionForce} / 10`);
+    this.updateStatBar(this.accuracyBar, bp.accuracyRating, `${bp.accuracyRating} / 10`);
 
-    this.skillTagEl.textContent = `SKILL · ${SKILL_LABELS[bp.mathSkill]}`;
+    this.skillTagEl.textContent = `HP ${pad2(bp.baseHp)} · ${SKILL_LABELS[bp.mathSkill]}`;
     this.descEl.textContent = captured
       ? bp.description
       : `Unregistered blueprint in ${bp.family} index. Capture with Exact precision to unlock field notes.`;
 
-    // Holographic Exact-Zero Verified Stamp
+    // Iridescent Holographic Exact-Zero Verified Pill
     this.holoStampEl.hidden = !captured;
     this.holoStampEl.classList.toggle('is-foil', foil);
     this.holoStampEl.textContent = foil
@@ -582,16 +635,13 @@ export class FiguraFolioBinder {
   private updateStatBar(
     bar: StatBarNodes,
     filledCount: number,
-    valueText: string,
-    accentColor: string
+    valueText: string
   ): void {
     const safeFill = Math.max(0, Math.min(10, Math.round(filledCount)));
     bar.valueEl.textContent = valueText;
     for (let i = 0; i < 10; i += 1) {
       const pip = bar.pips[i];
-      const lit = i < safeFill;
-      pip.classList.toggle('is-filled', lit);
-      pip.style.backgroundColor = lit ? accentColor : '';
+      pip.classList.toggle('is-filled', i < safeFill);
     }
   }
 }

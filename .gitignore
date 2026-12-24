@@ -6,3 +6,4 @@ Code/dist/
 Thumbs.db
 .env
 .env.local
+*.mp4

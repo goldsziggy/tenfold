@@ -1,0 +1,417 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="260" viewBox="0 0 440 260">
+  <defs>
+    
+    <pattern id="riso-hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(42)">
+      <line x1="0" y1="0" x2="0" y2="7" stroke="#1B1B1B" stroke-opacity="0.09" stroke-width="1.3"/>
+    </pattern>
+    <pattern id="riso-dots" width="8" height="8" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="0.9" fill="#1B1B1B" fill-opacity="0.09"/>
+      <circle cx="6" cy="6" r="0.9" fill="#1B1B1B" fill-opacity="0.07"/>
+    </pattern>
+    <pattern id="wood-grain" width="18" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(-14)">
+      <path d="M 0 3 Q 9 1.5, 18 3 M 0 8.5 Q 9 10, 18 8.5" fill="none" stroke="#754C29" stroke-opacity="0.18" stroke-width="1.1"/>
+    </pattern>
+    <pattern id="paper-fold-grain" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(25)">
+      <line x1="0" y1="0" x2="0" y2="10" stroke="#1B1B1B" stroke-opacity="0.055" stroke-width="1"/>
+    </pattern>
+    <linearGradient id="grad-gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F6CF65"/>
+      <stop offset="55%" stop-color="#E5A93C"/>
+      <stop offset="100%" stop-color="#B57B1B"/>
+    </linearGradient>
+    <linearGradient id="grad-tape" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FCE07A"/>
+      <stop offset="60%" stop-color="#F0BF42"/>
+      <stop offset="100%" stop-color="#D49A24"/>
+    </linearGradient>
+    <linearGradient id="grad-brass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#EBC978"/>
+      <stop offset="50%" stop-color="#D4A44C"/>
+      <stop offset="100%" stop-color="#7A561E"/>
+    </linearGradient>
+    <linearGradient id="grad-bakelite" x1="0" y1="0" x2="0.8" y2="1">
+      <stop offset="0%" stop-color="#FFFDF6"/>
+      <stop offset="55%" stop-color="#FAF5E6"/>
+      <stop offset="100%" stop-color="#EFE7D4"/>
+    </linearGradient>
+    <linearGradient id="grad-beech" x1="0" y1="0" x2="0.6" y2="1">
+      <stop offset="0%" stop-color="#F0D9B5"/>
+      <stop offset="55%" stop-color="#E3C598"/>
+      <stop offset="100%" stop-color="#C89F72"/>
+    </linearGradient>
+    <linearGradient id="grad-scarlet" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0%" stop-color="#E85D3F"/>
+      <stop offset="55%" stop-color="#D14124"/>
+      <stop offset="100%" stop-color="#9A2B15"/>
+    </linearGradient>
+    <linearGradient id="grad-steel" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#EEF1F4"/>
+      <stop offset="55%" stop-color="#D4D9DF"/>
+      <stop offset="100%" stop-color="#8F98A3"/>
+    </linearGradient>
+  
+    <pattern id="bp-grid-minor" width="16" height="16" patternUnits="userSpaceOnUse">
+      <path d="M 16 0 L 0 0 0 16" fill="none" stroke="#B7CDD8" stroke-opacity="0.58" stroke-width="0.9"/>
+    </pattern>
+    <pattern id="bp-grid-major" width="64" height="64" patternUnits="userSpaceOnUse">
+      <path d="M 64 0 L 0 0 0 64" fill="none" stroke="#97B5C4" stroke-opacity="0.55" stroke-width="1.2"/>
+    </pattern>
+  </defs>
+
+  <!-- Archival #FAF7F0 cyan-gray quad-grid drafting card (matching 04_figura_folio.jpg!) -->
+  <rect x="0" y="0" width="440" height="260" fill="#FAF7F0"/>
+  <rect x="8" y="8" width="424" height="244" rx="6" fill="url(#bp-grid-minor)"/>
+  <rect x="8" y="8" width="424" height="244" rx="6" fill="url(#bp-grid-major)"/>
+  <!-- Subtle archival card inner hairline border & corner registration crosshairs -->
+  <rect x="8" y="8" width="424" height="244" rx="6" fill="none" stroke="#CFC7B6" stroke-width="1.4"/>
+  <path d="M 16 24 L 16 16 L 24 16 M 416 16 L 424 16 L 424 24 M 16 236 L 16 244 L 24 244 M 416 244 L 424 244 L 424 236"
+        fill="none" stroke="#8FA8B5" stroke-width="1.3"/>
+
+  <!-- Subtle grounded contact drop-shadow under assembled Figura -->
+  <ellipse cx="220" cy="230" rx="82" ry="12" fill="#9FB0B8" fill-opacity="0.45"/>
+  <ellipse cx="220" cy="230" rx="55.8" ry="7.0" fill="#1B1B1B" fill-opacity="0.14"/>
+
+  <!-- Fully Assembled Heroic Figura -->
+  
+    <g transform="translate(220, 150) scale(0.9)" stroke-linejoin="round" stroke-linecap="round">
+      
+      <g transform="translate(-218.0, -72.0)">
+        
+        <!-- Heavy Articulated 3D-Beveled Rear Bakelite Domino Arm ([2|3]) -->
+        <g transform="rotate(14 162 46)">
+          <!-- Circular pivot shoulder joint -->
+          <circle cx="152" cy="46" r="10" fill="#DDD2B8" stroke="#1B1B1B" stroke-width="2.4"/>
+          
+    <circle cx="152" cy="46" r="3.4" fill="#D4A44C" stroke="#1B1B1B" stroke-width="1.3"/>
+    <circle cx="151.0" cy="45.0" r="1.2" fill="#FFFDF6"/>
+  
+          
+    <!-- 3D extruded bakelite depth slab -->
+    <rect x="120" y="39" width="44" height="96" rx="9" fill="#DDD2B8" stroke="#1B1B1B" stroke-width="2.5"/>
+    <!-- Side bevel bridge corners -->
+    <polygon points="155.3,36 161.3,41 163,131.4 157,126.4" fill="#DDD2B8"/>
+    <!-- Main front ivory bakelite face -->
+    <rect x="114" y="34" width="44" height="96" rx="9" fill="url(#grad-bakelite)" stroke="#1B1B1B" stroke-width="2.5"/>
+    <!-- Subtle inner molded bevel rim -->
+    <rect x="117.5" y="37.5" width="37" height="89" rx="6" fill="none" stroke="#C6B99B" stroke-opacity="0.55" stroke-width="1.3"/>
+    <!-- Top-left polished bakelite specular highlight -->
+    <path d="M 123 37.2 L 149 37.2" fill="none" stroke="#FFFDF6" stroke-width="2" stroke-linecap="round" stroke-opacity="0.9"/>
+  
+          
+    <line x1="118" y1="82" x2="154" y2="82" stroke="#1B1B1B" stroke-width="3.2" stroke-linecap="round"/>
+    <line x1="118" y1="82" x2="154" y2="82" stroke="#D4A44C" stroke-width="1.2" stroke-linecap="round"/>
+  
+          
+    <circle cx="127.7" cy="47.8" r="4.1" fill="#FFFDF6" fill-opacity="0.8"/>
+    <circle cx="127" cy="47" r="4.1" fill="#1B1B1B" stroke="#1B1B1B" stroke-width="0.9"/>
+    <circle cx="125.9" cy="45.9" r="1.0" fill="#4A4742" fill-opacity="0.55"/>
+  
+    <circle cx="145.7" cy="69.8" r="4.1" fill="#FFFDF6" fill-opacity="0.8"/>
+    <circle cx="145" cy="69" r="4.1" fill="#1B1B1B" stroke="#1B1B1B" stroke-width="0.9"/>
+    <circle cx="143.9" cy="67.9" r="1.0" fill="#4A4742" fill-opacity="0.55"/>
+  
+          
+    <circle cx="127.7" cy="95.8" r="4.1" fill="#FFFDF6" fill-opacity="0.8"/>
+    <circle cx="127" cy="95" r="4.1" fill="#1B1B1B" stroke="#1B1B1B" stroke-width="0.9"/>
+    <circle cx="125.9" cy="93.9" r="1.0" fill="#4A4742" fill-opacity="0.55"/>
+  
+    <circle cx="136.7" cy="106.8" r="4.1" fill="#FFFDF6" fill-opacity="0.8"/>
+    <circle cx="136" cy="106" r="4.1" fill="#1B1B1B" stroke="#1B1B1B" stroke-width="0.9"/>
+    <circle cx="134.9" cy="104.9" r="1.0" fill="#4A4742" fill-opacity="0.55"/>
+  
+    <circle cx="145.7" cy="117.8" r="4.1" fill="#FFFDF6" fill-opacity="0.8"/>
+    <circle cx="145" cy="117" r="4.1" fill="#1B1B1B" stroke="#1B1B1B" stroke-width="0.9"/>
+    <circle cx="143.9" cy="115.9" r="1.0" fill="#4A4742" fill-opacity="0.55"/>
+  
+          <!-- Blocky domino fist cap -->
+          
+    <!-- 3D extruded bakelite depth slab -->
+    <rect x="121" y="136" width="38" height="22" rx="6" fill="#DDD2B8" stroke="#1B1B1B" stroke-width="2.5"/>
+    <!-- Side bevel bridge corners -->
+    <polygon points="152.2,134 157.2,138 158,155.6 153,151.6" fill="#DDD2B8"/>
+    <!-- Main front ivory bakelite face -->
+    <rect x="116" y="132" width="38" height="22" rx="6" fill="url(#grad-bakelite)" stroke="#1B1B1B" stroke-width="2.5"/>
+    <!-- Subtle inner molded bevel rim -->
+    <rect x="118.5" y="134.5" width="33" height="17" rx="3" fill="none" stroke="#C6B99B" stroke-opacity="0.55" stroke-width="1.3"/>
+    <!-- Top-left polished bakelite specular highlight -->
+    <path d="M 122 135.2 L 148 135.2" fill="none" stroke="#FFFDF6" stroke-width="2" stroke-linecap="round" stroke-opacity="0.9"/>
+  
+        </g>
+      
+      </g>
+      <g transform="translate(-112.0, -112.0)">
+        
+        <!-- Articulated 3D-Beveled Bakelite Domino Golem Torso (matching 01_creature_taxonomy.jpg!) -->
+        <!-- Upper horizontal 3D domino slab [2|2] = 4 pips -->
+        
+    <!-- 3D extruded bakelite depth slab -->
+    <rect x="64" y="72" width="108" height="44" rx="10" fill="#DDD2B8" stroke="#1B1B1B" stroke-width="2.5"/>
+    <!-- Side bevel bridge corners -->
+    <polygon points="161,68 169,74 171,112 163,106" fill="#DDD2B8"/>
+    <!-- Main front ivory bakelite face -->
+    <rect x="56" y="66" width="108" height="44" rx="10" fill="url(#grad-bakelite)" stroke="#1B1B1B" stroke-width="2.5"/>
+    <!-- Subtle inner molded bevel rim -->
+    <rect x="60.5" y="70.5" width="99" height="35" rx="7" fill="none" stroke="#C6B99B" stroke-opacity="0.55" stroke-width="1.3"/>
+    <!-- Top-left polished bakelite specular highlight -->
+    <path d="M 66 69.2 L 154 69.2" fill="none" stroke="#FFFDF6" stroke-width="2" stroke-linecap="round" stroke-opacity="0.9"/>
+  
+        
+    <line x1="110" y1="72" x2="110" y2="104" stroke="#1B1B1B" stroke-width="3.2" stroke-linecap="round"/>
+    <line x1="110" y1="72" x2="110" y2="104" stroke="#D4A44C" stroke-width="1.2" stroke-linecap="round"/>
+  
+        
+    <circle cx="71.7" cy="79.8" r="4.5" fill="#FFFDF6" fill-opacity="0.8"/>
+    <circle cx="71" cy="79" r="4.5" fill="#1B1B1B" stroke="#1B1B1B" stroke-width="0.9"/>
+    <circle cx="69.7" cy="77.7" r="1.1" fill="#4A4742" fill-opacity="0.55"/>
+  
+    <circle cx="95.7" cy="97.8" r="4.5" fill="#FFFDF6" fill-opacity="0.8"/>
+    <circle cx="95" cy="97" r="4.5" fill="#1B1B1B" stroke="#1B1B1B" stroke-width="0.9"/>
+    <circle cx="93.7" cy="95.7" r="1.1" fill="#4A4742" fill-opacity="0.55"/>
+  
+        
+    <circle cx="125.7" cy="79.8" r="4.5" fill="#FFFDF6" fill-opacity="0.8"/>
+    <circle cx="125" cy="79" r="4.5" fill="#1B1B1B" stroke="#1B1B1B" stroke-width="0.9"/>
+    <circle cx="123.7" cy="77.7" r="1.1" fill="#4A4742" fill-opacity="0.55"/>
+  
+    <circle cx="149.7" cy="97.8" r="4.5" fill="#FFFDF6" fill-opacity="0.8"/>
+    <circle cx="149" cy="97" r="4.5" fill="#1B1B1B" stroke="#1B1B1B" stroke-width="0.9"/>
+    <circle cx="147.7" cy="95.7" r="1.1" fill="#4A4742" fill-opacity="0.55"/>
+  
+        <!-- Lower horizontal 3D domino slab [3|3] = 6 pips (4 + 6 = 10 total!) -->
+        
+    <!-- 3D extruded bakelite depth slab -->
+    <rect x="64" y="118" width="108" height="46" rx="10" fill="#DDD2B8" stroke="#1B1B1B" stroke-width="2.5"/>
+    <!-- Side bevel bridge corners -->
+    <polygon points="161,114 169,120 171,160 163,154" fill="#DDD2B8"/>
+    <!-- Main front ivory bakelite face -->
+    <rect x="56" y="112" width="108" height="46" rx="10" fill="url(#grad-bakelite)" stroke="#1B1B1B" stroke-width="2.5"/>
+    <!-- Subtle inner molded bevel rim -->
+    <rect x="60.5" y="116.5" width="99" height="37" rx="7" fill="none" stroke="#C6B99B" stroke-opacity="0.55" stroke-width="1.3"/>
+    <!-- Top-left polished bakelite specular highlight -->
+    <path d="M 66 115.2 L 154 115.2" fill="none" stroke="#FFFDF6" stroke-width="2" stroke-linecap="round" stroke-opacity="0.9"/>
+  
+        
+    <line x1="110" y1="118" x2="110" y2="152" stroke="#1B1B1B" stroke-width="3.2" stroke-linecap="round"/>
+    <line x1="110" y1="118" x2="110" y2="152" stroke="#D4A44C" stroke-width="1.2" stroke-linecap="round"/>
+  
+        
+    <circle cx="70.7" cy="125.8" r="4.5" fill="#FFFDF6" fill-opacity="0.8"/>
+    <circle cx="70" cy="125" r="4.5" fill="#1B1B1B" stroke="#1B1B1B" stroke-width="0.9"/>
+    <circle cx="68.7" cy="123.7" r="1.1" fill="#4A4742" fill-opacity="0.55"/>
+  
+    <circle cx="83.7" cy="135.8" r="4.5" fill="#FFFDF6" fill-opacity="0.8"/>
+    <circle cx="83" cy="135" r="4.5" fill="#1B1B1B" stroke="#1B1B1B" stroke-width="0.9"/>
+    <circle cx="81.7" cy="133.7" r="1.1" fill="#4A4742" fill-opacity="0.55"/>
+  
+    <circle cx="96.7" cy="145.8" r="4.5" fill="#FFFDF6" fill-opacity="0.8"/>
+    <circle cx="96" cy="145" r="4.5" fill="#1B1B1B" stroke="#1B1B1B" stroke-width="0.9"/>
+    <circle cx="94.7" cy="143.7" r="1.1" fill="#4A4742" fill-opacity="0.55"/>
+  
+        
+    <circle cx="124.7" cy="125.8" r="4.5" fill="#FFFDF6" fill-opacity="0.8"/>
+    <circle cx="124" cy="125" r="4.5" fill="#1B1B1B" stroke="#1B1B1B" stroke-width="0.9"/>
+    <circle cx="122.7" cy="123.7" r="1.1" fill="#4A4742" fill-opacity="0.55"/>
+  
+    <circle cx="137.7" cy="135.8" r="4.5" fill="#FFFDF6" fill-opacity="0.8"/>
+    <circle cx="137" cy="135" r="4.5" fill="#1B1B1B" stroke="#1B1B1B" stroke-width="0.9"/>
+    <circle cx="135.7" cy="133.7" r="1.1" fill="#4A4742" fill-opacity="0.55"/>
+  
+    <circle cx="150.7" cy="145.8" r="4.5" fill="#FFFDF6" fill-opacity="0.8"/>
+    <circle cx="150" cy="145" r="4.5" fill="#1B1B1B" stroke="#1B1B1B" stroke-width="0.9"/>
+    <circle cx="148.7" cy="143.7" r="1.1" fill="#4A4742" fill-opacity="0.55"/>
+  
+        <!-- Articulated hip pivot joints -->
+        <circle cx="80" cy="162" r="7" fill="#C6B99B" stroke="#1B1B1B" stroke-width="2.2"/>
+        <circle cx="144" cy="162" r="7" fill="#C6B99B" stroke="#1B1B1B" stroke-width="2.2"/>
+        <!-- Left articulated 3D domino leg ([2|1]) -->
+        
+    <!-- 3D extruded bakelite depth slab -->
+    <rect x="64" y="167" width="40" height="46" rx="8" fill="#DDD2B8" stroke="#1B1B1B" stroke-width="2.5"/>
+    <!-- Side bevel bridge corners -->
+    <polygon points="95.6,164 101.6,169 103,209.8 97,204.8" fill="#DDD2B8"/>
+    <!-- Main front ivory bakelite face -->
+    <rect x="58" y="162" width="40" height="46" rx="8" fill="url(#grad-bakelite)" stroke="#1B1B1B" stroke-width="2.5"/>
+    <!-- Subtle inner molded bevel rim -->
+    <rect x="61.5" y="165.5" width="33" height="39" rx="5" fill="none" stroke="#C6B99B" stroke-opacity="0.55" stroke-width="1.3"/>
+    <!-- Top-left polished bakelite specular highlight -->
+    <path d="M 66 165.2 L 90 165.2" fill="none" stroke="#FFFDF6" stroke-width="2" stroke-linecap="round" stroke-opacity="0.9"/>
+  
+        
+    <line x1="62" y1="185" x2="94" y2="185" stroke="#1B1B1B" stroke-width="3.2" stroke-linecap="round"/>
+    <line x1="62" y1="185" x2="94" y2="185" stroke="#D4A44C" stroke-width="1.2" stroke-linecap="round"/>
+  
+        
+    <circle cx="70.7" cy="169.8" r="3.4" fill="#FFFDF6" fill-opacity="0.8"/>
+    <circle cx="70" cy="169" r="3.4" fill="#1B1B1B" stroke="#1B1B1B" stroke-width="0.9"/>
+    <circle cx="69.0" cy="168.0" r="0.8" fill="#4A4742" fill-opacity="0.55"/>
+  
+    <circle cx="86.7" cy="179.8" r="3.4" fill="#FFFDF6" fill-opacity="0.8"/>
+    <circle cx="86" cy="179" r="3.4" fill="#1B1B1B" stroke="#1B1B1B" stroke-width="0.9"/>
+    <circle cx="85.0" cy="178.0" r="0.8" fill="#4A4742" fill-opacity="0.55"/>
+  
+        
+    <circle cx="78.7" cy="197.8" r="3.6" fill="#FFFDF6" fill-opacity="0.8"/>
+    <circle cx="78" cy="197" r="3.6" fill="#1B1B1B" stroke="#1B1B1B" stroke-width="0.9"/>
+    <circle cx="77.0" cy="196.0" r="0.9" fill="#4A4742" fill-opacity="0.55"/>
+  
+        <!-- Right articulated 3D domino leg ([2|2]) -->
+        
+    <!-- 3D extruded bakelite depth slab -->
+    <rect x="128" y="167" width="40" height="46" rx="8" fill="#DDD2B8" stroke="#1B1B1B" stroke-width="2.5"/>
+    <!-- Side bevel bridge corners -->
+    <polygon points="159.6,164 165.6,169 167,209.8 161,204.8" fill="#DDD2B8"/>
+    <!-- Main front ivory bakelite face -->
+    <rect x="122" y="162" width="40" height="46" rx="8" fill="url(#grad-bakelite)" stroke="#1B1B1B" stroke-width="2.5"/>
+    <!-- Subtle inner molded bevel rim -->
+    <rect x="125.5" y="165.5" width="33" height="39" rx="5" fill="none" stroke="#C6B99B" stroke-opacity="0.55" stroke-width="1.3"/>
+    <!-- Top-left polished bakelite specular highlight -->
+    <path d="M 130 165.2 L 154 165.2" fill="none" stroke="#FFFDF6" stroke-width="2" stroke-linecap="round" stroke-opacity="0.9"/>
+  
+        
+    <line x1="126" y1="185" x2="158" y2="185" stroke="#1B1B1B" stroke-width="3.2" stroke-linecap="round"/>
+    <line x1="126" y1="185" x2="158" y2="185" stroke="#D4A44C" stroke-width="1.2" stroke-linecap="round"/>
+  
+        
+    <circle cx="134.7" cy="169.8" r="3.4" fill="#FFFDF6" fill-opacity="0.8"/>
+    <circle cx="134" cy="169" r="3.4" fill="#1B1B1B" stroke="#1B1B1B" stroke-width="0.9"/>
+    <circle cx="133.0" cy="168.0" r="0.8" fill="#4A4742" fill-opacity="0.55"/>
+  
+    <circle cx="150.7" cy="179.8" r="3.4" fill="#FFFDF6" fill-opacity="0.8"/>
+    <circle cx="150" cy="179" r="3.4" fill="#1B1B1B" stroke="#1B1B1B" stroke-width="0.9"/>
+    <circle cx="149.0" cy="178.0" r="0.8" fill="#4A4742" fill-opacity="0.55"/>
+  
+        
+    <circle cx="134.7" cy="192.8" r="3.4" fill="#FFFDF6" fill-opacity="0.8"/>
+    <circle cx="134" cy="192" r="3.4" fill="#1B1B1B" stroke="#1B1B1B" stroke-width="0.9"/>
+    <circle cx="133.0" cy="191.0" r="0.8" fill="#4A4742" fill-opacity="0.55"/>
+  
+    <circle cx="150.7" cy="202.8" r="3.4" fill="#FFFDF6" fill-opacity="0.8"/>
+    <circle cx="150" cy="202" r="3.4" fill="#1B1B1B" stroke="#1B1B1B" stroke-width="0.9"/>
+    <circle cx="149.0" cy="201.0" r="0.8" fill="#4A4742" fill-opacity="0.55"/>
+  
+      
+      </g>
+      <g transform="translate(22.0, -68.0)">
+        
+        <!-- Heavy Articulated 3D-Beveled Front Bakelite Domino Fist Arm ([2|3]) -->
+        <g transform="rotate(-10 34 42)">
+          <circle cx="34" cy="42" r="10" fill="#DDD2B8" stroke="#1B1B1B" stroke-width="2.4"/>
+          
+    <circle cx="34" cy="42" r="3.4" fill="#D4A44C" stroke="#1B1B1B" stroke-width="1.3"/>
+    <circle cx="33.0" cy="41.0" r="1.2" fill="#FFFDF6"/>
+  
+          
+    <!-- 3D extruded bakelite depth slab -->
+    <rect x="31" y="35" width="44" height="96" rx="9" fill="#DDD2B8" stroke="#1B1B1B" stroke-width="2.5"/>
+    <!-- Side bevel bridge corners -->
+    <polygon points="65.3,32 72.3,37 74,127.4 67,122.4" fill="#DDD2B8"/>
+    <!-- Main front ivory bakelite face -->
+    <rect x="24" y="30" width="44" height="96" rx="9" fill="url(#grad-bakelite)" stroke="#1B1B1B" stroke-width="2.5"/>
+    <!-- Subtle inner molded bevel rim -->
+    <rect x="27.5" y="33.5" width="37" height="89" rx="6" fill="none" stroke="#C6B99B" stroke-opacity="0.55" stroke-width="1.3"/>
+    <!-- Top-left polished bakelite specular highlight -->
+    <path d="M 33 33.2 L 59 33.2" fill="none" stroke="#FFFDF6" stroke-width="2" stroke-linecap="round" stroke-opacity="0.9"/>
+  
+          
+    <line x1="28" y1="78" x2="64" y2="78" stroke="#1B1B1B" stroke-width="3.2" stroke-linecap="round"/>
+    <line x1="28" y1="78" x2="64" y2="78" stroke="#D4A44C" stroke-width="1.2" stroke-linecap="round"/>
+  
+          
+    <circle cx="37.7" cy="43.8" r="4.1" fill="#FFFDF6" fill-opacity="0.8"/>
+    <circle cx="37" cy="43" r="4.1" fill="#1B1B1B" stroke="#1B1B1B" stroke-width="0.9"/>
+    <circle cx="35.9" cy="41.9" r="1.0" fill="#4A4742" fill-opacity="0.55"/>
+  
+    <circle cx="55.7" cy="65.8" r="4.1" fill="#FFFDF6" fill-opacity="0.8"/>
+    <circle cx="55" cy="65" r="4.1" fill="#1B1B1B" stroke="#1B1B1B" stroke-width="0.9"/>
+    <circle cx="53.9" cy="63.9" r="1.0" fill="#4A4742" fill-opacity="0.55"/>
+  
+          
+    <circle cx="37.7" cy="91.8" r="4.1" fill="#FFFDF6" fill-opacity="0.8"/>
+    <circle cx="37" cy="91" r="4.1" fill="#1B1B1B" stroke="#1B1B1B" stroke-width="0.9"/>
+    <circle cx="35.9" cy="89.9" r="1.0" fill="#4A4742" fill-opacity="0.55"/>
+  
+    <circle cx="46.7" cy="102.8" r="4.1" fill="#FFFDF6" fill-opacity="0.8"/>
+    <circle cx="46" cy="102" r="4.1" fill="#1B1B1B" stroke="#1B1B1B" stroke-width="0.9"/>
+    <circle cx="44.9" cy="100.9" r="1.0" fill="#4A4742" fill-opacity="0.55"/>
+  
+    <circle cx="55.7" cy="113.8" r="4.1" fill="#FFFDF6" fill-opacity="0.8"/>
+    <circle cx="55" cy="113" r="4.1" fill="#1B1B1B" stroke="#1B1B1B" stroke-width="0.9"/>
+    <circle cx="53.9" cy="111.9" r="1.0" fill="#4A4742" fill-opacity="0.55"/>
+  
+          <!-- Blocky domino fist cap -->
+          
+    <!-- 3D extruded bakelite depth slab -->
+    <rect x="32" y="132" width="38" height="22" rx="6" fill="#DDD2B8" stroke="#1B1B1B" stroke-width="2.5"/>
+    <!-- Side bevel bridge corners -->
+    <polygon points="62.2,130 68.2,134 69,151.6 63,147.6" fill="#DDD2B8"/>
+    <!-- Main front ivory bakelite face -->
+    <rect x="26" y="128" width="38" height="22" rx="6" fill="url(#grad-bakelite)" stroke="#1B1B1B" stroke-width="2.5"/>
+    <!-- Subtle inner molded bevel rim -->
+    <rect x="28.5" y="130.5" width="33" height="17" rx="3" fill="none" stroke="#C6B99B" stroke-opacity="0.55" stroke-width="1.3"/>
+    <!-- Top-left polished bakelite specular highlight -->
+    <path d="M 32 131.2 L 58 131.2" fill="none" stroke="#FFFDF6" stroke-width="2" stroke-linecap="round" stroke-opacity="0.9"/>
+  
+        </g>
+      
+      </g>
+      <g transform="translate(-112.0, -204.0)">
+        
+        <!-- Sculpted 3D-Beveled Square Bakelite Domino Golem Head (01_creature_taxonomy.jpg & 02_opten_battle.jpg!) -->
+        
+    <!-- 3D extruded bakelite depth slab -->
+    <rect x="83" y="95" width="72" height="70" rx="12" fill="#DDD2B8" stroke="#1B1B1B" stroke-width="2.5"/>
+    <!-- Side bevel bridge corners -->
+    <polygon points="142.4,90 151.4,97 154,160.2 145,153.2" fill="#DDD2B8"/>
+    <!-- Main front ivory bakelite face -->
+    <rect x="74" y="88" width="72" height="70" rx="12" fill="url(#grad-bakelite)" stroke="#1B1B1B" stroke-width="2.5"/>
+    <!-- Subtle inner molded bevel rim -->
+    <rect x="78.5" y="92.5" width="63" height="61" rx="9" fill="none" stroke="#C6B99B" stroke-opacity="0.55" stroke-width="1.3"/>
+    <!-- Top-left polished bakelite specular highlight -->
+    <path d="M 86 91.2 L 134 91.2" fill="none" stroke="#FFFDF6" stroke-width="2" stroke-linecap="round" stroke-opacity="0.9"/>
+  
+        <!-- Top face single accent pip on bevel edge -->
+        <ellipse cx="114" cy="94" rx="4.5" ry="2.2" fill="#C6B99B" fill-opacity="0.5"/>
+        <!-- Expressive recessed pip eyes & horizontal divider-bar mouth -->
+        
+    <circle cx="95.7" cy="114.8" r="5.8" fill="#FFFDF6" fill-opacity="0.8"/>
+    <circle cx="95" cy="114" r="5.8" fill="#1B1B1B" stroke="#1B1B1B" stroke-width="0.9"/>
+    <circle cx="93.4" cy="112.4" r="1.4" fill="#4A4742" fill-opacity="0.55"/>
+  
+        
+    <circle cx="125.7" cy="114.8" r="5.8" fill="#FFFDF6" fill-opacity="0.8"/>
+    <circle cx="125" cy="114" r="5.8" fill="#1B1B1B" stroke="#1B1B1B" stroke-width="0.9"/>
+    <circle cx="123.4" cy="112.4" r="1.4" fill="#4A4742" fill-opacity="0.55"/>
+  
+        
+    <line x1="88" y1="136" x2="132" y2="136" stroke="#1B1B1B" stroke-width="3.2" stroke-linecap="round"/>
+    <line x1="88" y1="136" x2="132" y2="136" stroke="#D4A44C" stroke-width="1.2" stroke-linecap="round"/>
+  
+      
+      </g>
+      <g transform="translate(-24.0, -22.0)">
+        
+    <circle cx="24" cy="24" r="6.2" fill="url(#grad-brass)" stroke="#1B1B1B" stroke-width="1.8"/>
+    <circle cx="24" cy="24" r="4.4" fill="none" stroke="#EBC978" stroke-width="0.9" stroke-opacity="0.85"/>
+    <path d="M 20.6 21.4 A 4.4 4.4 0 0 1 26.8 20.8" fill="none" stroke="#FFFDF6" stroke-width="1.3" stroke-linecap="round"/>
+    <circle cx="24" cy="24" r="2.3" fill="#7A561E" stroke="#1B1B1B" stroke-width="1"/>
+    <circle cx="24.2" cy="24.2" r="1.1" fill="#3D290D"/>
+  
+      </g>
+    </g>
+  
+
+  <!-- Authentic Blueprint Drafting Annotations -->
+  <g stroke-linecap="round" stroke-linejoin="round">
+    
+      <line x1="258" y1="64" x2="316" y2="48" stroke="#1B1B1B" stroke-width="1.2" stroke-dasharray="3,2"/>
+      <circle cx="258" cy="64" r="2.5" fill="#1B1B1B"/>
+      <text x="320" y="48" dy="0.35em" font-family="Courier New, Consolas, monospace" font-weight="700" font-size="9.5" fill="#1B1B1B" text-anchor="start" letter-spacing="0.4">BAKELITE</text>
+      <text x="320" y="60" dy="0.35em" font-family="Courier New, Consolas, monospace" font-weight="700" font-size="9.5" fill="#1B1B1B" text-anchor="start" letter-spacing="0.4">DOMINO TILES</text>
+      <line x1="254" y1="192" x2="322" y2="212" stroke="#1B1B1B" stroke-width="1.2"/>
+      <circle cx="254" cy="192" r="2.5" fill="#D4A44C"/>
+      <text x="326" y="212" dy="0.35em" font-family="Courier New, Consolas, monospace" font-weight="700" font-size="9.5" fill="#7A561E" text-anchor="start" letter-spacing="0.4">PIVOT JOINTS</text>
+      <text x="20" y="32" dy="0.35em" font-family="Courier New, Consolas, monospace" font-weight="700" font-size="9.5" fill="#1B1B1B" text-anchor="start" letter-spacing="0.4">CHEST SUM: 4 + 6 = 10</text>
+    
+  </g>
+</svg>

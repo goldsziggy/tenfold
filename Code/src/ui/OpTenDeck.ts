@@ -57,6 +57,44 @@ function pad3(n: number): string {
   return String(clamped);
 }
 
+function appendCornerScrews(parent: HTMLElement): void {
+  const positions = ['tl', 'tr', 'bl', 'br'] as const;
+  for (let i = 0; i < positions.length; i += 1) {
+    const screw = document.createElement('span');
+    screw.className = `tf-screw tf-screw-${positions[i]}`;
+    screw.setAttribute('aria-hidden', 'true');
+    parent.appendChild(screw);
+  }
+}
+
+function createSynthKnob(angleDeg: number, variant = ''): HTMLSpanElement {
+  const knob = document.createElement('span');
+  knob.className = variant ? `tf-synth-knob ${variant}` : 'tf-synth-knob';
+  knob.style.transform = `rotate(${angleDeg}deg)`;
+  knob.setAttribute('aria-hidden', 'true');
+  return knob;
+}
+
+function createSynthFader(thumbPercent: number): HTMLDivElement {
+  const wrap = document.createElement('div');
+  wrap.className = 'tf-synth-fader';
+  wrap.setAttribute('aria-hidden', 'true');
+
+  const ticks = document.createElement('span');
+  ticks.className = 'tf-fader-ticks';
+
+  const track = document.createElement('span');
+  track.className = 'tf-fader-track';
+
+  const thumb = document.createElement('span');
+  thumb.className = 'tf-fader-thumb';
+  thumb.style.left = `${thumbPercent}%`;
+
+  track.appendChild(thumb);
+  wrap.append(ticks, track);
+  return wrap;
+}
+
 export class OpTenDeck {
   private readonly topContainer: HTMLElement;
   private readonly bottomContainer: HTMLElement;
@@ -65,7 +103,9 @@ export class OpTenDeck {
   // Reusable lookup set to avoid per-update allocations
   private readonly railBlockIds = new Set<string>();
 
-  // Top Left Pod (Player Telemetry)
+  // Top Left Pod (Player Telemetry + Overworld Sleek Nameplate)
+  private readonly owNameplateEl: HTMLDivElement;
+  private readonly owNameplateTextEl: HTMLSpanElement;
   private readonly activeFiguraLabelEl: HTMLSpanElement;
   private readonly abacusLedEl: HTMLDivElement;
   private readonly abacusTextEl: HTMLSpanElement;
@@ -84,7 +124,10 @@ export class OpTenDeck {
   private readonly folioBtn: HTMLButtonElement;
   private readonly retreatBtn: HTMLButtonElement;
 
-  // Top Right Pod (Target Telemetry & Stamps/Folio)
+  // Top Right Pod (Target Telemetry + Overworld Split-Flap Odometer)
+  private readonly owOdometerEl: HTMLDivElement;
+  private readonly stampOdometerFlap: SplitFlapDisplay;
+  private readonly owOdometerTextEl: HTMLSpanElement;
   private readonly targetFlap: SplitFlapDisplay;
   private readonly targetSubLabelEl: HTMLSpanElement;
   private readonly targetPipWrapEl: HTMLDivElement;
@@ -96,6 +139,7 @@ export class OpTenDeck {
   private readonly stampsFolioEl: HTMLSpanElement;
 
   // Bottom Deck (OP-TEN Synthesizer)
+  private readonly railGrooveEl: HTMLDivElement;
   private readonly handHintEl: HTMLSpanElement;
   private readonly blockSlots: BlockSlotNodes[] = [];
   private readonly opAddBtn: HTMLButtonElement;
@@ -134,9 +178,25 @@ export class OpTenDeck {
     // 1. TOP TELEMETRY LAYER (#hud-top)
     // =========================================================
 
-    // --- Left Putty-White Hardware Pod (Player) ---
+    // --- Left Putty-White Hardware Pod (Player / Overworld Nameplate) ---
     const leftPod = document.createElement('div');
     leftPod.className = 'tf-pod tf-pod-player';
+    appendCornerScrews(leftPod);
+
+    // Overworld sleek riveted nameplate (shown only in tf-mode-overworld)
+    this.owNameplateEl = document.createElement('div');
+    this.owNameplateEl.className = 'tf-ow-nameplate';
+    this.owNameplateTextEl = document.createElement('span');
+    this.owNameplateTextEl.className = 'tf-ow-nameplate-text';
+    this.owNameplateTextEl.textContent = 'TEN-FRAME TABLE · POP-UP ZONE 01';
+    this.owNameplateEl.appendChild(this.owNameplateTextEl);
+
+    // Battle player telemetry body (hidden cleanly in tf-mode-overworld)
+    const leftBattleWrap = document.createElement('div');
+    leftBattleWrap.className = 'tf-pod-battle-body';
+
+    const leftMainCol = document.createElement('div');
+    leftMainCol.className = 'tf-pod-main-col';
 
     const leftTopRow = document.createElement('div');
     leftTopRow.className = 'tf-pod-header';
@@ -165,11 +225,14 @@ export class OpTenDeck {
     const leftMidRow = document.createElement('div');
     leftMidRow.className = 'tf-hp-row-wrap';
 
+    const hpBezel = document.createElement('div');
+    hpBezel.className = 'tf-flap-bezel';
     this.hpFlap = new SplitFlapDisplay(5, {
       className: 'tf-flap-sm',
       initialText: 'HP 15',
       ariaLabel: 'Player Hit Points',
     });
+    hpBezel.appendChild(this.hpFlap.element);
 
     this.hpNumericEl = document.createElement('span');
     this.hpNumericEl.className = 'tf-hp-fraction';
@@ -192,10 +255,28 @@ export class OpTenDeck {
 
     const hpReadoutCol = document.createElement('div');
     hpReadoutCol.className = 'tf-hp-readout-col';
-    hpReadoutCol.append(this.hpFlap.element, this.hpNumericEl);
+    hpReadoutCol.append(hpBezel, this.hpNumericEl);
 
     leftMidRow.append(hpReadoutCol, hpGrid);
-    leftPod.append(leftTopRow, leftMidRow);
+    leftMainCol.append(leftTopRow, leftMidRow);
+
+    // Right hardware cheek on Player Pod (green/orange LEDs + miniature toggle)
+    const leftCheek = document.createElement('div');
+    leftCheek.className = 'tf-pod-cheek tf-pod-cheek-left';
+    leftCheek.setAttribute('aria-hidden', 'true');
+    const leftLedPair = document.createElement('div');
+    leftLedPair.className = 'tf-cheek-leds';
+    const ledG = document.createElement('span');
+    ledG.className = 'tf-micro-led is-green';
+    const ledO = document.createElement('span');
+    ledO.className = 'tf-micro-led is-orange';
+    leftLedPair.append(ledG, ledO);
+    const leftMicroSwitch = document.createElement('span');
+    leftMicroSwitch.className = 'tf-cheek-toggle';
+    leftCheek.append(leftLedPair, leftMicroSwitch);
+
+    leftBattleWrap.append(leftMainCol, leftCheek);
+    leftPod.append(this.owNameplateEl, leftBattleWrap);
 
     // --- Center Controls Strip ---
     const centerPod = document.createElement('div');
@@ -203,7 +284,7 @@ export class OpTenDeck {
 
     this.modePillEl = document.createElement('span');
     this.modePillEl.className = 'tf-mode-pill';
-    this.modePillEl.textContent = 'OVERWORLD · UNITVILLE PLAZA';
+    this.modePillEl.textContent = 'OVERWORLD · TEN-FRAME TABLE';
 
     const controlRow = document.createElement('div');
     controlRow.className = 'tf-center-controls';
@@ -253,24 +334,49 @@ export class OpTenDeck {
     controlRow.append(this.cozyToggleBtn, this.muteToggleBtn, this.folioBtn, this.retreatBtn);
     centerPod.append(this.modePillEl, controlRow);
 
-    // --- Right Putty-White Hardware Pod (Target & Stamps) ---
+    // --- Right Putty-White Hardware Pod (Target / Overworld Split-Flap Odometer) ---
     const rightPod = document.createElement('div');
     rightPod.className = 'tf-pod tf-pod-target';
+    appendCornerScrews(rightPod);
+
+    // Overworld sleek split-flap odometer pill (shown only in tf-mode-overworld)
+    this.owOdometerEl = document.createElement('div');
+    this.owOdometerEl.className = 'tf-ow-odometer';
+    this.stampOdometerFlap = new SplitFlapDisplay(3, {
+      className: 'tf-flap-odo',
+      initialText: '000',
+      align: 'right',
+      ariaLabel: 'Folio Stamps',
+    });
+    this.owOdometerTextEl = document.createElement('span');
+    this.owOdometerTextEl.className = 'tf-ow-odometer-text';
+    this.owOdometerTextEl.textContent = `STAMPS · FOLIO 00/${TOTAL_LOCKED_ROSTER}`;
+    this.owOdometerEl.append(this.stampOdometerFlap.element, this.owOdometerTextEl);
+
+    // Battle target telemetry body (hidden cleanly in tf-mode-overworld)
+    const rightBattleWrap = document.createElement('div');
+    rightBattleWrap.className = 'tf-pod-battle-body';
+
+    const rightMainCol = document.createElement('div');
+    rightMainCol.className = 'tf-pod-main-col';
 
     const rightTopRow = document.createElement('div');
     rightTopRow.className = 'tf-pod-header tf-pod-header-right';
 
+    const targetBezel = document.createElement('div');
+    targetBezel.className = 'tf-flap-bezel';
     this.targetFlap = new SplitFlapDisplay(16, {
       className: 'tf-flap-sm tf-flap-target',
       initialText: 'TARGET: EXACT 0 ',
       ariaLabel: 'Capture Target',
     });
+    targetBezel.appendChild(this.targetFlap.element);
 
     this.targetSubLabelEl = document.createElement('span');
     this.targetSubLabelEl.className = 'tf-target-sub';
     this.targetSubLabelEl.textContent = 'ZONE 01 · READY';
 
-    rightTopRow.append(this.targetFlap.element, this.targetSubLabelEl);
+    rightTopRow.append(targetBezel, this.targetSubLabelEl);
 
     this.targetPipWrapEl = document.createElement('div');
     this.targetPipWrapEl.className = 'tf-target-pips-wrap';
@@ -314,12 +420,37 @@ export class OpTenDeck {
     this.stampsFolioEl.className = 'tf-stamps-folio';
     this.stampsFolioEl.textContent = `000 STAMPS · FOLIO 00/${TOTAL_LOCKED_ROSTER}`;
 
-    rightPod.append(
+    rightMainCol.append(
       rightTopRow,
       this.targetPipWrapEl,
       this.overworldSummaryEl,
       this.stampsFolioEl
     );
+
+    // Right hardware cheek on Target Pod (mini indicator bars + 2 miniature rotary dials)
+    const rightCheek = document.createElement('div');
+    rightCheek.className = 'tf-pod-cheek tf-pod-cheek-right';
+    rightCheek.setAttribute('aria-hidden', 'true');
+    const indicatorCol = document.createElement('div');
+    indicatorCol.className = 'tf-cheek-bars';
+    const bar1 = document.createElement('span');
+    bar1.className = 'tf-cheek-bar is-orange';
+    const bar2 = document.createElement('span');
+    bar2.className = 'tf-cheek-bar';
+    const bar3 = document.createElement('span');
+    bar3.className = 'tf-cheek-bar';
+    indicatorCol.append(bar1, bar2, bar3);
+
+    const dialCol = document.createElement('div');
+    dialCol.className = 'tf-cheek-dials';
+    dialCol.append(
+      createSynthKnob(-32, 'tf-knob-mini'),
+      createSynthKnob(48, 'tf-knob-mini')
+    );
+    rightCheek.append(indicatorCol, dialCol);
+
+    rightBattleWrap.append(rightMainCol, rightCheek);
+    rightPod.append(this.owOdometerEl, rightBattleWrap);
 
     this.topContainer.append(leftPod, centerPod, rightPod);
 
@@ -328,37 +459,70 @@ export class OpTenDeck {
     // =========================================================
     const chassis = document.createElement('div');
     chassis.className = 'tf-opten-chassis';
+    appendCornerScrews(chassis);
 
-    // Silkscreen top bar
-    const deckHeader = document.createElement('div');
-    deckHeader.className = 'tf-opten-header';
+    // OP-1 Top Instrument Strip (Rotary Encoders, Linear Faders, Dual LEDs, Embossed Brand)
+    const instrumentStrip = document.createElement('div');
+    instrumentStrip.className = 'tf-opten-instrument-strip';
 
+    const leftCluster = document.createElement('div');
+    leftCluster.className = 'tf-inst-cluster tf-inst-left';
+    const knobGroupLeft = document.createElement('div');
+    knobGroupLeft.className = 'tf-inst-knobs';
+    knobGroupLeft.append(
+      createSynthKnob(-40),
+      createSynthKnob(12),
+      createSynthKnob(-18)
+    );
+    const microToggles = document.createElement('div');
+    microToggles.className = 'tf-inst-toggles';
+    microToggles.setAttribute('aria-hidden', 'true');
+    const mt1 = document.createElement('span');
+    mt1.className = 'tf-synth-pin';
+    const mt2 = document.createElement('span');
+    mt2.className = 'tf-synth-pin is-alt';
+    microToggles.append(mt1, mt2);
+    leftCluster.append(knobGroupLeft, microToggles, createSynthFader(28));
+
+    const centerCluster = document.createElement('div');
+    centerCluster.className = 'tf-inst-cluster tf-inst-center';
+    const ledDock = document.createElement('div');
+    ledDock.className = 'tf-inst-leds';
+    ledDock.setAttribute('aria-hidden', 'true');
+    const deckLedGreen = document.createElement('span');
+    deckLedGreen.className = 'tf-micro-led is-green';
+    const deckLedOrange = document.createElement('span');
+    deckLedOrange.className = 'tf-micro-led is-orange';
+    ledDock.append(deckLedGreen, deckLedOrange);
     const brandLabel = document.createElement('span');
     brandLabel.className = 'tf-opten-brand';
     brandLabel.textContent = 'OP-TEN // FOLD ENGINE V.02';
+    centerCluster.append(ledDock, brandLabel);
 
-    const screws = document.createElement('span');
-    screws.className = 'tf-opten-specs';
-    screws.textContent = '1U = 24PX · MAGNETIC BASE-10 RAIL';
+    const rightCluster = document.createElement('div');
+    rightCluster.className = 'tf-inst-cluster tf-inst-right';
+    const matrixLabel = document.createElement('span');
+    matrixLabel.className = 'tf-opten-matrix';
+    matrixLabel.textContent = 'DECIMAL MATRIX';
+    const knobGroupRight = document.createElement('div');
+    knobGroupRight.className = 'tf-inst-knobs';
+    knobGroupRight.append(createSynthKnob(25), createSynthKnob(-22));
+    rightCluster.append(createSynthFader(68), matrixLabel, knobGroupRight);
 
-    this.handHintEl = document.createElement('span');
-    this.handHintEl.className = 'tf-opten-hint';
-    this.handHintEl.textContent = 'KEYS: [1-9] BLOCK · [+/-] OP · [S] SPLIT · [F] FUSE · [ENTER] FIRE';
-
-    deckHeader.append(brandLabel, screws, this.handHintEl);
+    instrumentStrip.append(leftCluster, centerCluster, rightCluster);
 
     // Main 4-zone instrument body
     const deckBody = document.createElement('div');
     deckBody.className = 'tf-opten-body';
 
-    // --- Zone 1: Recessed #2B2E34 Magnetic Rail (8 pre-allocated Snap-Blocks) ---
+    // --- Zone 1: Recessed #2B2E34 Single-Row Magnetic Rail (8 pre-allocated Snap-Blocks) ---
     const railZone = document.createElement('div');
     railZone.className = 'tf-rail-zone';
 
-    const railGroove = document.createElement('div');
-    railGroove.className = 'tf-magnetic-rail';
-    railGroove.setAttribute('role', 'group');
-    railGroove.setAttribute('aria-label', 'Snap-Block Magnetic Rail');
+    this.railGrooveEl = document.createElement('div');
+    this.railGrooveEl.className = 'tf-magnetic-rail';
+    this.railGrooveEl.setAttribute('role', 'group');
+    this.railGrooveEl.setAttribute('aria-label', 'Snap-Block Magnetic Rail');
 
     for (let i = 0; i < MAX_RAIL_SLOTS; i += 1) {
       const btn = document.createElement('button');
@@ -383,35 +547,45 @@ export class OpTenDeck {
         }
       });
 
-      railGroove.appendChild(btn);
+      this.railGrooveEl.appendChild(btn);
       this.blockSlots.push({ button: btn, numEl, tagEl });
     }
 
-    railZone.appendChild(railGroove);
+    const railFooterRow = document.createElement('div');
+    railFooterRow.className = 'tf-zone-caption-row';
+    const railCaption = document.createElement('span');
+    railCaption.className = 'tf-zone-caption';
+    railCaption.textContent = 'SNAP-BLOCKS';
+    this.handHintEl = document.createElement('span');
+    this.handHintEl.className = 'tf-opten-hint';
+    this.handHintEl.textContent = '[1-9] BLOCK · [+/-] OP · [S] SPLIT · [F] FUSE · [ENTER] FIRE';
+    railFooterRow.append(railCaption, this.handHintEl);
 
-    // --- Zone 2: Center-Left PBT Mechanical Keycaps + Pre-allocated Split Bar ---
+    railZone.append(this.railGrooveEl, railFooterRow);
+
+    // --- Zone 2: Center-Left Sculpted Concave PBT Mechanical Keycaps + Pre-allocated Split Bar ---
     const keysZone = document.createElement('div');
     keysZone.className = 'tf-keys-zone';
 
     const keyGrid = document.createElement('div');
     keyGrid.className = 'tf-keycap-grid';
 
-    this.opAddBtn = this.createKeycap('+ SNAP', 'tf-keycap tf-key-op', () =>
+    this.opAddBtn = this.createSculptedKeycap('+', 'SNAP', 'tf-keycap tf-key-op', () =>
       this.callbacks.onOpClick('+')
     );
-    this.opSubBtn = this.createKeycap('- SLICE', 'tf-keycap tf-key-op', () =>
+    this.opSubBtn = this.createSculptedKeycap('−', 'SLICE', 'tf-keycap tf-key-op', () =>
       this.callbacks.onOpClick('-')
     );
-    this.splitBtn = this.createKeycap('S SPLIT', 'tf-keycap tf-key-tool', () =>
+    this.splitBtn = this.createSculptedKeycap('S', 'SPLIT', 'tf-keycap tf-key-tool', () =>
       this.callbacks.onSplitClick()
     );
-    this.fuseBtn = this.createKeycap('F FUSE-10', 'tf-keycap tf-key-fuse', () =>
+    this.fuseBtn = this.createSculptedKeycap('F', 'FUSE-10', 'tf-keycap tf-key-fuse', () =>
       this.callbacks.onFuseTenClick()
     );
-    this.opArrayBtn = this.createKeycap('× ARRAY', 'tf-keycap tf-key-array', () =>
+    this.opArrayBtn = this.createSculptedKeycap('×', 'ARR', 'tf-keycap tf-key-array', () =>
       this.callbacks.onOpClick('x')
     );
-    this.undoBtn = this.createKeycap('⌫ UNDO', 'tf-keycap tf-key-undo', () =>
+    this.undoBtn = this.createSculptedKeycap('⌫', 'UNDO', 'tf-keycap tf-key-undo', () =>
       this.callbacks.onUndoClick()
     );
 
@@ -448,17 +622,24 @@ export class OpTenDeck {
     }
     this.splitBarEl.appendChild(splitDigitsWrap);
 
-    keysZone.append(keyGrid, this.splitBarEl);
+    const keysCaption = document.createElement('span');
+    keysCaption.className = 'tf-zone-caption tf-zone-caption-center';
+    keysCaption.textContent = 'TACTILE MECHANICAL KEYCAPS';
 
-    // --- Zone 3: Center-Right Split-Flap Equation Readout & Status LEDs ---
+    keysZone.append(keyGrid, this.splitBarEl, keysCaption);
+
+    // --- Zone 3: Center-Right Recessed Split-Flap Equation Readout & Status LEDs ---
     const readoutZone = document.createElement('div');
     readoutZone.className = 'tf-readout-zone';
 
+    const eqBezel = document.createElement('div');
+    eqBezel.className = 'tf-flap-bezel tf-flap-bezel-eq';
     this.equationFlap = new SplitFlapDisplay(28, {
       className: 'tf-flap-eq',
       initialText: 'PLACE BLOCKS ON MAGNETIC RAIL',
       ariaLabel: 'Equation Readout',
     });
+    eqBezel.appendChild(this.equationFlap.element);
 
     const ledStrip = document.createElement('div');
     ledStrip.className = 'tf-led-strip';
@@ -493,7 +674,11 @@ export class OpTenDeck {
     this.evalNoteEl.className = 'tf-eval-note';
     this.evalNoteEl.textContent = 'SNAP BLOCKS TO MATCH TILE GAP';
 
-    readoutZone.append(this.equationFlap.element, ledStrip, this.evalNoteEl);
+    const readoutCaption = document.createElement('span');
+    readoutCaption.className = 'tf-zone-caption tf-zone-caption-center';
+    readoutCaption.textContent = 'SPLIT-FLAP READOUT';
+
+    readoutZone.append(eqBezel, ledStrip, this.evalNoteEl, readoutCaption);
 
     // --- Zone 4: Far-Right Signal Orange [ENTER · FIRE] Trigger Keycap ---
     const fireZone = document.createElement('div');
@@ -502,25 +687,30 @@ export class OpTenDeck {
     this.fireBtn = document.createElement('button');
     this.fireBtn.type = 'button';
     this.fireBtn.className = 'tf-keycap tf-key-fire';
-    const fireSub = document.createElement('span');
-    fireSub.className = 'tf-fire-sub';
-    fireSub.textContent = '[ENTER]';
     const fireMain = document.createElement('span');
     fireMain.className = 'tf-fire-main';
-    fireMain.textContent = 'FIRE';
-    this.fireBtn.append(fireSub, fireMain);
+    fireMain.textContent = '[ENTER · FIRE]';
+    this.fireBtn.appendChild(fireMain);
     this.fireBtn.addEventListener('click', () => this.callbacks.onFireClick());
+
+    const fireBottomRow = document.createElement('div');
+    fireBottomRow.className = 'tf-fire-bottom';
+    const signalGainLabel = document.createElement('span');
+    signalGainLabel.className = 'tf-zone-caption';
+    signalGainLabel.textContent = 'SIGNAL_GAIN';
 
     this.clearBtn = document.createElement('button');
     this.clearBtn.type = 'button';
     this.clearBtn.className = 'tf-micro-key tf-clear-key';
-    this.clearBtn.textContent = 'CLR RAIL';
+    this.clearBtn.textContent = 'CLR';
+    this.clearBtn.title = 'Clear Magnetic Rail';
     this.clearBtn.addEventListener('click', () => this.callbacks.onClearClick());
 
-    fireZone.append(this.fireBtn, this.clearBtn);
+    fireBottomRow.append(signalGainLabel, this.clearBtn);
+    fireZone.append(this.fireBtn, fireBottomRow);
 
     deckBody.append(railZone, keysZone, readoutZone, fireZone);
-    chassis.append(deckHeader, deckBody);
+    chassis.append(instrumentStrip, deckBody);
     this.bottomContainer.appendChild(chassis);
   }
 
@@ -539,11 +729,20 @@ export class OpTenDeck {
   public updateOverworld(save: TenfoldSaveData, zoneLabel: string): void {
     this.topContainer.hidden = false;
     this.bottomContainer.hidden = true;
+    this.topContainer.classList.add('tf-mode-overworld');
 
     const lead = save.squad[0];
     const hp = lead ? lead.hp : 15;
     const maxHp = lead ? lead.maxHp : 15;
     const leadName = lead ? lead.name.toUpperCase() : 'TAPELASH';
+
+    const cleanZone = zoneLabel
+      .toUpperCase()
+      .replace(/\s*·\s*Z0?1\s*$/i, '')
+      .trim();
+    this.owNameplateTextEl.textContent = cleanZone.includes('POP-UP ZONE')
+      ? cleanZone
+      : `${cleanZone || 'TEN-FRAME TABLE'} · POP-UP ZONE 01`;
 
     this.activeFiguraLabelEl.textContent = `UNIT 01 · ${leadName}`;
     this.abacusTextEl.textContent = '×1';
@@ -568,6 +767,7 @@ export class OpTenDeck {
   public updateBattle(battle: BattleState, save: TenfoldSaveData): void {
     this.topContainer.hidden = false;
     this.bottomContainer.hidden = false;
+    this.topContainer.classList.remove('tf-mode-overworld');
 
     const player = battle.player;
     const enemy = battle.enemies[battle.activeEnemyIndex] ?? battle.enemies[0];
@@ -615,7 +815,7 @@ export class OpTenDeck {
 
     this.updateStampsFolio(save);
 
-    // --- Bottom Deck: Magnetic Rail Blocks ---
+    // --- Bottom Deck: Single-Row Proportional Magnetic Rail Blocks ---
     this.railBlockIds.clear();
     for (let i = 0; i < battle.rail.length; i += 1) {
       const token = battle.rail[i];
@@ -623,6 +823,16 @@ export class OpTenDeck {
         this.railBlockIds.add(token.block.id);
       }
     }
+
+    let totalSumOfHand = 0;
+    for (let i = 0; i < battle.hand.length; i += 1) {
+      totalSumOfHand += Math.max(1, Math.min(10, Math.round(battle.hand[i].value)));
+    }
+    const unitPx = Math.max(
+      9,
+      Math.min(22, Math.floor(330 / Math.max(12, totalSumOfHand)))
+    );
+    this.railGrooveEl.style.setProperty('--tf-rail-unit', `${unitPx}px`);
 
     let splitTargetValue = 0;
     let canFuseTen = battle.tenCharge >= 10;
@@ -643,18 +853,22 @@ export class OpTenDeck {
         slot.button.hidden = false;
         slot.button.dataset.blockId = block.id;
         slot.button.dataset.value = String(clampedVal);
-        slot.button.style.width = `${clampedVal * 24}px`;
+        slot.button.style.width = `${clampedVal * unitPx}px`;
         slot.button.style.backgroundColor = `var(--tf-block-${clampedVal})`;
         slot.button.disabled = !isPlayerInput || onRail;
 
         slot.button.classList.toggle('is-ten-rod', isTen);
         slot.button.classList.toggle('is-on-rail', onRail);
         slot.button.classList.toggle('is-split-selected', isSplitSelected);
-        slot.button.classList.toggle('is-dark-ink', clampedVal === 1 || clampedVal === 5 || clampedVal === 10);
+        slot.button.classList.toggle(
+          'is-dark-ink',
+          clampedVal === 1 || clampedVal === 5 || clampedVal === 10
+        );
+        slot.button.classList.toggle('is-compact', clampedVal * unitPx < 44);
 
         slot.numEl.textContent = `[${block.value}]`;
         if (isTen) {
-          slot.tagEl.textContent = '10-ROD';
+          slot.tagEl.textContent = '10R';
         } else if (block.sticker === 'doubler') {
           slot.tagEl.textContent = '×2';
         } else if (block.sticker === 'ten_magnet') {
@@ -710,7 +924,7 @@ export class OpTenDeck {
     const splitActive = isPlayerInput && battle.splitPendingBlockId !== null && splitTargetValue > 1;
     this.splitBarEl.hidden = !splitActive;
     if (splitActive) {
-      this.splitBarPromptEl.textContent = `SPLIT [${splitTargetValue}] INTO:`;
+      this.splitBarPromptEl.textContent = `SPLIT [${splitTargetValue}]:`;
       for (let d = 1; d <= 9; d += 1) {
         const btn = this.splitDigitBtns[d - 1];
         btn.hidden = d >= splitTargetValue;
@@ -761,24 +975,34 @@ export class OpTenDeck {
     this.fireBtn.classList.toggle('is-primed', canFire && (evalState.isBullseye || exactPrimed));
 
     if (battle.phase === 'balance_latch') {
-      this.handHintEl.textContent = 'BALANCE LATCH ACTIVE — TYPE MISSING DIGIT 0-9!';
+      this.handHintEl.textContent = 'BALANCE LATCH — TYPE MISSING DIGIT 0-9';
     } else if (splitActive) {
-      this.handHintEl.textContent = `PRESS DIGIT 1-${splitTargetValue - 1} TO SPLIT BLOCK`;
+      this.handHintEl.textContent = `PRESS DIGIT 1-${splitTargetValue - 1} TO SPLIT`;
     } else {
-      this.handHintEl.textContent =
-        'KEYS: [1-9] BLOCK · [+/-] OP · [S] SPLIT · [F] FUSE · [ENTER] FIRE';
+      this.handHintEl.textContent = '[1-9] BLOCK · [+/-] OP · [S] SPLIT · [F] FUSE';
     }
   }
 
-  private createKeycap(
-    label: string,
+  private createSculptedKeycap(
+    glyph: string,
+    subLabel: string,
     className: string,
     onClick: () => void
   ): HTMLButtonElement {
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = className;
-    btn.textContent = label;
+    btn.className = `${className} tf-keycap-sculpted`;
+    btn.setAttribute('aria-label', `${glyph} ${subLabel}`);
+
+    const glyphEl = document.createElement('span');
+    glyphEl.className = 'tf-key-glyph';
+    glyphEl.textContent = glyph;
+
+    const subEl = document.createElement('span');
+    subEl.className = 'tf-key-sub';
+    subEl.textContent = subLabel;
+
+    btn.append(glyphEl, subEl);
     btn.addEventListener('click', onClick);
     return btn;
   }
@@ -851,7 +1075,11 @@ export class OpTenDeck {
         capturedCount += 1;
       }
     }
-    this.stampsFolioEl.textContent = `${pad3(save.stamps)} STAMPS · FOLIO ${pad2(capturedCount)}/${TOTAL_LOCKED_ROSTER}`;
+    const stampStr = pad3(save.stamps);
+    const folioStr = `FOLIO ${pad2(capturedCount)}/${TOTAL_LOCKED_ROSTER}`;
+    this.stampsFolioEl.textContent = `${stampStr} STAMPS · ${folioStr}`;
+    this.stampOdometerFlap.setText(stampStr);
+    this.owOdometerTextEl.textContent = `STAMPS · ${folioStr}`;
   }
 
   private formatFallbackRail(battle: BattleState): string {

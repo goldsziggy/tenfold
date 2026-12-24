@@ -1,6 +1,6 @@
 {
   "status": "PASS",
-  "timestamp": "2026-12-24T00:16:07.781Z",
+  "timestamp": "2026-12-24T01:02:52.199Z",
   "viewport": {
     "width": 1280,
     "height": 800
@@ -18,8 +18,8 @@
     "targetArmor": 1,
     "captureMode": "exact_zero"
   },
-  "latchPrompt": "8 + _ = 10",
-  "latchSolvedDigit": 2,
+  "latchPrompt": "3 + _ = 10",
+  "latchSolvedDigit": 7,
   "rpcQueueTargetFacts": {
     "jsonrpc": "2.0",
     "id": 1,
@@ -36,9 +36,9 @@
   },
   "frameBudget": {
     "sampleCount": 60,
-    "avgMs": 16.67,
-    "p95Ms": 17.2,
-    "maxMs": 17.4,
+    "avgMs": 16.68,
+    "p95Ms": 17.3,
+    "maxMs": 24.4,
     "targetAvgMs": 16.7,
     "withinTargetAvg": true
   },

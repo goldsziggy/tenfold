@@ -1,7 +1,8 @@
 /**
- * Offscreen-cached static viridian cutting mat backdrop (`1280x800`).
- * Pre-bakes grid ticks, 1..12 ruler border, matte grain, brushed-aluminum ruler (top-left),
- * and drafting pencil (top-right) so runtime draw cost is a single drawImage() call.
+ * Offscreen-cached static viridian cutting mat backdrop (`1280x800`) matching `02_opten_battle.jpg`.
+ * Pre-bakes warm radial studio desk-lamp lighting, perspective double-weight drafting grid,
+ * micro-grain stipple, 1..12 ruler border, beveled brushed-aluminum architect's ruler (top-left),
+ * and hexagonal yellow-cedar graphite pencil (top-right) so runtime draw cost is 1 drawImage().
  */
 export class DioramaBackdrop {
   public static readonly WIDTH = 1280;
@@ -42,205 +43,453 @@ export class DioramaBackdrop {
     const W = DioramaBackdrop.WIDTH;
     const H = DioramaBackdrop.HEIGHT;
 
-    // 1. Warm desk surface peeking outside the cutting mat corners (subtle margin)
-    ctx.fillStyle = '#D5B88E';
+    // 1. Subtle warm beechwood studio desk margin visible along the top edge
+    const deskGrad = ctx.createLinearGradient(0, 0, W, 42);
+    deskGrad.addColorStop(0, '#E6D6BE');
+    deskGrad.addColorStop(0.5, '#D8C3A4');
+    deskGrad.addColorStop(1, '#C7AD8B');
+    ctx.fillStyle = deskGrad;
     ctx.fillRect(0, 0, W, H);
 
-    // 2. Main Self-Healing Viridian Cutting Mat (#1B4D3E)
-    const padX = 12;
-    const padY = 12;
-    const matW = W - padX * 2;
-    const matH = H - padY * 2;
-
-    const matGrad = ctx.createRadialGradient(W * 0.5, H * 0.44, 120, W * 0.5, H * 0.5, 760);
-    matGrad.addColorStop(0, '#225F4D');
-    matGrad.addColorStop(0.65, '#1B4D3E');
-    matGrad.addColorStop(1, '#143B30');
+    // 2. Self-Healing Viridian Cutting Mat (#1B4D3E) with warm studio desk-lamp lighting
+    const matTop = 28;
+    const matGrad = ctx.createRadialGradient(W * 0.5, H * 0.42, 80, W * 0.5, H * 0.48, 790);
+    matGrad.addColorStop(0, '#2A6D58');
+    matGrad.addColorStop(0.38, '#215B49');
+    matGrad.addColorStop(0.72, '#1B4D3E');
+    matGrad.addColorStop(1, '#11352B');
     ctx.fillStyle = matGrad;
-    ctx.fillRect(padX, padY, matW, matH);
+    ctx.fillRect(0, matTop, W, H - matTop);
 
-    // Crisp mat outer bevel border
-    ctx.strokeStyle = '#1B1B1B';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(padX, padY, matW, matH);
+    // Subtle warm studio overhead lamp sheen from upper-left
+    const lampGrad = ctx.createRadialGradient(W * 0.34, H * 0.22, 20, W * 0.42, H * 0.35, 580);
+    lampGrad.addColorStop(0, 'rgba(255, 248, 220, 0.11)');
+    lampGrad.addColorStop(0.55, 'rgba(255, 248, 220, 0.03)');
+    lampGrad.addColorStop(1, 'rgba(255, 248, 220, 0)');
+    ctx.fillStyle = lampGrad;
+    ctx.fillRect(0, matTop, W, H - matTop);
 
-    // 3. Subtle matte PVC / kraft paper grain stipple (deterministic, baked once)
-    ctx.fillStyle = 'rgba(250, 247, 240, 0.032)';
+    // Top mat bevel highlight & shadow lip against desk
+    ctx.fillStyle = 'rgba(250, 247, 240, 0.14)';
+    ctx.fillRect(0, matTop, W, 2);
+    ctx.fillStyle = 'rgba(10, 28, 22, 0.45)';
+    ctx.fillRect(0, matTop - 2, W, 2);
+
+    // 3. Deterministic matte PVC micro-grain stipple (baked once)
     let seed = 1337;
-    for (let i = 0; i < 900; i += 1) {
+    ctx.fillStyle = 'rgba(250, 247, 240, 0.036)';
+    for (let i = 0; i < 1400; i += 1) {
       seed = (seed * 16807) % 2147483647;
-      const gx = padX + (seed % matW);
+      const gx = seed % W;
       seed = (seed * 16807) % 2147483647;
-      const gy = padY + (seed % matH);
-      ctx.fillRect(gx, gy, 2, 2);
+      const gy = matTop + (seed % (H - matTop));
+      ctx.fillRect(gx, gy, 1.6, 1.6);
+    }
+    ctx.fillStyle = 'rgba(8, 24, 18, 0.045)';
+    for (let i = 0; i < 1100; i += 1) {
+      seed = (seed * 16807) % 2147483647;
+      const gx = seed % W;
+      seed = (seed * 16807) % 2147483647;
+      const gy = matTop + (seed % (H - matTop));
+      ctx.fillRect(gx, gy, 1.8, 1.8);
     }
 
-    // 4. Cutting mat metric/inch grid (48px major, 12px minor ticks)
-    const gridLeft = 64;
-    const gridRight = W - 64;
-    const gridTop = 52;
-    const gridBottom = H - 52;
-    const step = 48;
+    // 4. Perspective Self-Healing Cutting Mat Drafting Grid (matching 02_opten_battle.jpg)
+    const topY = 58;
+    const botY = 768;
+    const topLeftX = 162;
+    const topRightX = W - 162;
+    const botLeftX = -22;
+    const botRightX = W + 22;
 
-    // Minor 12px hairlines
-    ctx.strokeStyle = 'rgba(250, 247, 240, 0.08)';
-    ctx.lineWidth = 1;
+    const cols = 24;
+    const rows = 12;
+
+    // Perspective row interpolation (subtle foreshortening near top)
+    const rowY = (rIdx: number): number => {
+      const t = rIdx / rows;
+      const p = Math.pow(t, 1.14);
+      return topY + (botY - topY) * p;
+    };
+    const rowLeftX = (rIdx: number): number => {
+      const t = rIdx / rows;
+      const p = Math.pow(t, 1.14);
+      return topLeftX + (botLeftX - topLeftX) * p;
+    };
+    const rowRightX = (rIdx: number): number => {
+      const t = rIdx / rows;
+      const p = Math.pow(t, 1.14);
+      return topRightX + (botRightX - topRightX) * p;
+    };
+
+    // Minor half-unit subdivisions (subtle crisp hairlines)
+    ctx.strokeStyle = 'rgba(250, 247, 240, 0.075)';
+    ctx.lineWidth = 0.85;
     ctx.beginPath();
-    for (let x = gridLeft; x <= gridRight; x += 12) {
-      ctx.moveTo(x + 0.5, gridTop);
-      ctx.lineTo(x + 0.5, gridBottom);
+    for (let c = 0; c < cols; c += 1) {
+      const u = (c + 0.5) / cols;
+      const tx = topLeftX + (topRightX - topLeftX) * u;
+      const bx = botLeftX + (botRightX - botLeftX) * u;
+      ctx.moveTo(tx, topY);
+      ctx.lineTo(bx, botY);
     }
-    for (let y = gridTop; y <= gridBottom; y += 12) {
-      ctx.moveTo(gridLeft, y + 0.5);
-      ctx.lineTo(gridRight, y + 0.5);
+    for (let r = 0; r < rows; r += 1) {
+      const y = rowY(r + 0.5);
+      const lx = rowLeftX(r + 0.5);
+      const rx = rowRightX(r + 0.5);
+      ctx.moveTo(lx, y);
+      ctx.lineTo(rx, y);
     }
     ctx.stroke();
 
-    // Major 48px crisp white grid lines
-    ctx.strokeStyle = 'rgba(250, 247, 240, 0.28)';
-    ctx.lineWidth = 1.25;
+    // Standard 1cm white grid lines
+    ctx.strokeStyle = 'rgba(250, 247, 240, 0.23)';
+    ctx.lineWidth = 1.1;
     ctx.beginPath();
-    for (let x = gridLeft; x <= gridRight; x += step) {
-      ctx.moveTo(x + 0.5, gridTop);
-      ctx.lineTo(x + 0.5, gridBottom);
+    for (let c = 1; c < cols; c += 1) {
+      if (c % 5 === 0) continue;
+      const u = c / cols;
+      const tx = topLeftX + (topRightX - topLeftX) * u;
+      const bx = botLeftX + (botRightX - botLeftX) * u;
+      ctx.moveTo(tx, topY);
+      ctx.lineTo(bx, botY);
     }
-    for (let y = gridTop; y <= gridBottom; y += step) {
-      ctx.moveTo(gridLeft, y + 0.5);
-      ctx.lineTo(gridRight, y + 0.5);
+    for (let r = 1; r < rows; r += 1) {
+      if (r % 5 === 0) continue;
+      const y = rowY(r);
+      const lx = rowLeftX(r);
+      const rx = rowRightX(r);
+      ctx.moveTo(lx, y);
+      ctx.lineTo(rx, y);
     }
     ctx.stroke();
 
-    // Outer technical grid frame
-    ctx.strokeStyle = 'rgba(250, 247, 240, 0.62)';
-    ctx.lineWidth = 1.8;
-    ctx.strokeRect(gridLeft, gridTop, gridRight - gridLeft, gridBottom - gridTop);
+    // Double-weight 5cm major grid lines (signature self-healing cutting mat weight!)
+    ctx.strokeStyle = 'rgba(250, 247, 240, 0.42)';
+    ctx.lineWidth = 1.85;
+    ctx.beginPath();
+    for (let c = 5; c < cols; c += 5) {
+      const u = c / cols;
+      const tx = topLeftX + (topRightX - topLeftX) * u;
+      const bx = botLeftX + (botRightX - botLeftX) * u;
+      ctx.moveTo(tx, topY);
+      ctx.lineTo(bx, botY);
+    }
+    for (let r = 5; r < rows; r += 5) {
+      const y = rowY(r);
+      const lx = rowLeftX(r);
+      const rx = rowRightX(r);
+      ctx.moveTo(lx, y);
+      ctx.lineTo(rx, y);
+    }
+    ctx.stroke();
 
-    // Subtle 45-degree cutting guide lines at bottom-left and bottom-right
+    // Crisp perspective outer drafting frame
+    ctx.strokeStyle = 'rgba(250, 247, 240, 0.65)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(topLeftX, topY);
+    ctx.lineTo(topRightX, topY);
+    ctx.lineTo(botRightX, botY);
+    ctx.lineTo(botLeftX, botY);
+    ctx.closePath();
+    ctx.stroke();
+
+    // Subtle 45-degree and 60-degree drafting guide diagonals at lower corners
     ctx.save();
     ctx.strokeStyle = 'rgba(250, 247, 240, 0.16)';
-    ctx.lineWidth = 1;
-    ctx.setLineDash([6, 6]);
+    ctx.lineWidth = 1.1;
+    ctx.setLineDash([7, 6]);
     ctx.beginPath();
-    ctx.moveTo(gridLeft, gridBottom);
-    ctx.lineTo(gridLeft + 240, gridBottom - 240);
-    ctx.moveTo(gridRight, gridBottom);
-    ctx.lineTo(gridRight - 240, gridBottom - 240);
+    ctx.moveTo(rowLeftX(11.4), rowY(11.4));
+    ctx.lineTo(rowLeftX(7.2) + 210, rowY(7.2));
+    ctx.moveTo(rowRightX(11.4), rowY(11.4));
+    ctx.lineTo(rowRightX(7.2) - 210, rowY(7.2));
     ctx.stroke();
     ctx.restore();
 
-    // 5. Numbered Ruler Borders (1..12 vertical on left/right, 1..24 horizontal)
-    ctx.fillStyle = 'rgba(250, 247, 240, 0.72)';
+    // 5. Crisp Numbered Ruler Borders (1..12 along left & right slanted edges + fine ruler ticks)
+    ctx.fillStyle = 'rgba(250, 247, 240, 0.78)';
     ctx.font = 'bold 11px "JetBrains Mono", Consolas, monospace';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
 
-    // Vertical 1..12 ticks (bottom to top, matching drafting mat reference!)
-    const rowCount = 12;
-    for (let r = 1; r <= rowCount; r += 1) {
-      const y = gridBottom - (r - 0.5) * ((gridBottom - gridTop) / rowCount);
-      ctx.fillText(String(r), gridLeft - 18, y);
-      ctx.fillText(String(r), gridRight + 18, y);
-      // Small border tick marks
-      ctx.strokeStyle = 'rgba(250, 247, 240, 0.5)';
-      ctx.lineWidth = 1.2;
+    for (let r = 0; r < rows; r += 1) {
+      const labelNum = rows - r; // 12 at top, 1 at bottom (matches 02_opten_battle.jpg!)
+      const yMid = rowY(r + 0.5);
+      const lxMid = rowLeftX(r + 0.5);
+      const rxMid = rowRightX(r + 0.5);
+
+      ctx.fillText(String(labelNum), lxMid - 18, yMid);
+      ctx.fillText(String(labelNum), rxMid + 18, yMid);
+
+      // Major & quarter tick marks along both outer edges
+      ctx.strokeStyle = 'rgba(250, 247, 240, 0.52)';
+      ctx.lineWidth = 1.15;
       ctx.beginPath();
-      ctx.moveTo(gridLeft - 7, y);
-      ctx.lineTo(gridLeft, y);
-      ctx.moveTo(gridRight, y);
-      ctx.lineTo(gridRight + 7, y);
+      for (let sub = 0; sub < 4; sub += 1) {
+        const rf = r + sub * 0.25;
+        const sy = rowY(rf);
+        const slx = rowLeftX(rf);
+        const srx = rowRightX(rf);
+        const len = sub === 0 ? 8 : sub === 2 ? 6 : 3.5;
+        ctx.moveTo(slx - len, sy);
+        ctx.lineTo(slx, sy);
+        ctx.moveTo(srx, sy);
+        ctx.lineTo(srx + len, sy);
+      }
       ctx.stroke();
     }
 
-    // Horizontal cm ticks along top & bottom border
-    let colIdx = 1;
-    for (let x = gridLeft + step * 0.5; x < gridRight; x += step) {
-      ctx.fillText(String(colIdx), x, gridTop - 14);
-      ctx.fillText(String(colIdx), x, gridBottom + 14);
-      colIdx += 1;
+    // Subtle horizontal inch/cm indices along top border
+    ctx.fillStyle = 'rgba(250, 247, 240, 0.54)';
+    ctx.font = 'bold 9.5px "JetBrains Mono", Consolas, monospace';
+    for (let c = 2; c < cols; c += 2) {
+      const u = c / cols;
+      const tx = topLeftX + (topRightX - topLeftX) * u;
+      ctx.fillText(String(c), tx, topY - 11);
     }
 
-    // 6. Diagonal Brushed-Aluminum Architect's Ruler (Top-Left)
-    ctx.save();
-    ctx.translate(48, 178);
-    ctx.rotate(-0.56);
+    // 6. Beveled Brushed-Aluminum Architect's Ruler (Top-Left, matching 02_opten_battle.jpg)
+    this.paintAluminumRuler(ctx);
 
-    // Drop shadow
-    ctx.fillStyle = 'rgba(15, 23, 20, 0.34)';
-    ctx.fillRect(-130, 8, 360, 42);
+    // 7. Hexagonal Yellow-Cedar Graphite Pencil (Top-Right, matching 02_opten_battle.jpg)
+    this.paintDraftingPencil(ctx);
 
-    // Brushed aluminum body
-    const metalGrad = ctx.createLinearGradient(0, 0, 0, 42);
-    metalGrad.addColorStop(0, '#E7E9ED');
-    metalGrad.addColorStop(0.45, '#CFD4DC');
-    metalGrad.addColorStop(0.55, '#B7BEC8');
-    metalGrad.addColorStop(1, '#DCE0E6');
-    ctx.fillStyle = metalGrad;
-    ctx.fillRect(-130, 0, 360, 42);
-    ctx.strokeStyle = '#1B1B1B';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(-130, 0, 360, 42);
-
-    // Etched ruler tick marks
-    ctx.strokeStyle = '#1B1B1B';
-    ctx.lineWidth = 1.2;
-    ctx.beginPath();
-    for (let tx = -110; tx <= 215; tx += 8) {
-      const major = (tx + 110) % 40 === 0;
-      const tickLen = major ? 15 : 8;
-      ctx.moveTo(tx, 42);
-      ctx.lineTo(tx, 42 - tickLen);
-    }
-    ctx.stroke();
-
-    ctx.fillStyle = '#1B1B1B';
-    ctx.font = 'bold 9px monospace';
-    ctx.textAlign = 'center';
-    for (let n = 0; n <= 7; n += 1) {
-      ctx.fillText(String(n + 1), -110 + n * 40, 20);
-    }
-    ctx.restore();
-
-    // 7. Wooden Hexagonal Drafting Pencil (Top-Right)
-    ctx.save();
-    ctx.translate(1206, 178);
-    ctx.rotate(0.72);
-
-    // Drop shadow
-    ctx.fillStyle = 'rgba(15, 23, 20, 0.34)';
-    ctx.fillRect(0, 7, 155, 16);
-
-    // Sharpened cedar cone
-    ctx.beginPath();
-    ctx.moveTo(-30, 8);
-    ctx.lineTo(0, 0);
-    ctx.lineTo(0, 16);
-    ctx.closePath();
-    ctx.fillStyle = '#E3C598';
-    ctx.fill();
-    ctx.lineWidth = 1.8;
-    ctx.strokeStyle = '#1B1B1B';
-    ctx.stroke();
-
-    // Graphite tip
-    ctx.beginPath();
-    ctx.moveTo(-30, 8);
-    ctx.lineTo(-19, 5);
-    ctx.lineTo(-19, 11);
-    ctx.closePath();
-    ctx.fillStyle = '#2B2E34';
-    ctx.fill();
-
-    // Lacquered dark-charcoal/mustard barrel (hex facets)
-    ctx.fillStyle = '#3B3F46';
-    ctx.fillRect(0, 0, 150, 16);
-    ctx.fillStyle = '#535862';
-    ctx.fillRect(0, 4, 150, 7);
-    ctx.strokeStyle = '#1B1B1B';
-    ctx.lineWidth = 1.8;
-    ctx.strokeRect(0, 0, 150, 16);
-    ctx.restore();
+    // Subtle soft studio vignette around extreme corners for photograph depth
+    const vig = ctx.createRadialGradient(W * 0.5, H * 0.48, 420, W * 0.5, H * 0.5, 820);
+    vig.addColorStop(0, 'rgba(0, 0, 0, 0)');
+    vig.addColorStop(1, 'rgba(6, 18, 14, 0.28)');
+    ctx.fillStyle = vig;
+    ctx.fillRect(0, matTop, W, H - matTop);
 
     ctx.textAlign = 'left';
     ctx.textBaseline = 'alphabetic';
+  }
+
+  private paintAluminumRuler(ctx: CanvasRenderingContext2D): void {
+    ctx.save();
+    ctx.translate(42, 206);
+    ctx.rotate(-0.56);
+
+    const rx = -150;
+    const rw = 365;
+    const rh = 44;
+
+    // Soft layered cast shadow onto cutting mat
+    ctx.fillStyle = 'rgba(7, 24, 18, 0.22)';
+    ctx.fillRect(rx + 4, 12, rw + 4, rh + 2);
+    ctx.fillStyle = 'rgba(7, 24, 18, 0.36)';
+    ctx.fillRect(rx + 2, 6, rw + 2, rh);
+
+    // Main brushed-aluminum flat ridge (top half)
+    const topMetal = ctx.createLinearGradient(0, 0, 0, 24);
+    topMetal.addColorStop(0, '#EFF1F5');
+    topMetal.addColorStop(0.5, '#D2D7E0');
+    topMetal.addColorStop(1, '#B4BCC8');
+    ctx.fillStyle = topMetal;
+    ctx.fillRect(rx, 0, rw, 24);
+
+    // Sloped measuring bevel (bottom half catches studio lamp light!)
+    const bevelMetal = ctx.createLinearGradient(0, 24, 0, rh);
+    bevelMetal.addColorStop(0, '#F8FAFC');
+    bevelMetal.addColorStop(0.35, '#DFE4EC');
+    bevelMetal.addColorStop(1, '#AEB6C2');
+    ctx.fillStyle = bevelMetal;
+    ctx.fillRect(rx, 24, rw, rh - 24);
+
+    // Brushed aluminum horizontal micro-streaks
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.26)';
+    ctx.lineWidth = 0.8;
+    ctx.beginPath();
+    for (let sy = 3; sy < rh - 2; sy += 4) {
+      ctx.moveTo(rx + 2, sy);
+      ctx.lineTo(rx + rw - 2, sy);
+    }
+    ctx.stroke();
+
+    // Crisp bevel crease line
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.78)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(rx, 24.5);
+    ctx.lineTo(rx + rw, 24.5);
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(65, 74, 88, 0.45)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(rx, 23.2);
+    ctx.lineTo(rx + rw, 23.2);
+    ctx.stroke();
+
+    // Precision etched mm / 0.5cm / 1cm ruler graduations
+    ctx.strokeStyle = '#1E242B';
+    ctx.beginPath();
+    for (let i = 0; i <= 68; i += 1) {
+      const tx = rx + 18 + i * 5;
+      if (tx > rx + rw - 10) break;
+      const isCm = i % 10 === 0;
+      const isHalf = i % 5 === 0;
+      const tickLen = isCm ? 15 : isHalf ? 10 : 6;
+      ctx.lineWidth = isCm ? 1.4 : 0.9;
+      ctx.moveTo(tx, rh);
+      ctx.lineTo(tx, rh - tickLen);
+    }
+    ctx.stroke();
+
+    // Crisp etched scale numerals
+    ctx.fillStyle = '#1E242B';
+    ctx.font = 'bold 9.5px "JetBrains Mono", monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    for (let cm = 0; cm <= 6; cm += 1) {
+      const tx = rx + 18 + cm * 50;
+      ctx.fillText(String(14 + cm), tx, 14);
+    }
+
+    // Crisp dark architectural ink outline
+    ctx.strokeStyle = '#1B1B1B';
+    ctx.lineWidth = 1.8;
+    ctx.strokeRect(rx, 0, rw, rh);
+
+    ctx.restore();
+  }
+
+  private paintDraftingPencil(ctx: CanvasRenderingContext2D): void {
+    ctx.save();
+    ctx.translate(1196, 198);
+    ctx.rotate(0.72);
+
+    const barrelLen = 112;
+    const barrelH = 16;
+
+    // Soft cast shadow onto the viridian cutting mat
+    ctx.save();
+    ctx.translate(4, 9);
+    ctx.fillStyle = 'rgba(7, 24, 18, 0.34)';
+    ctx.beginPath();
+    ctx.moveTo(-34, barrelH * 0.5);
+    ctx.lineTo(0, 0);
+    ctx.lineTo(barrelLen + 34, 0);
+    ctx.lineTo(barrelLen + 34, barrelH);
+    ctx.lineTo(0, barrelH);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    // Sharpened raw-cedar wood cone
+    const coneGrad = ctx.createLinearGradient(0, 0, 0, barrelH);
+    coneGrad.addColorStop(0, '#F0D7B0');
+    coneGrad.addColorStop(0.55, '#DFBC8B');
+    coneGrad.addColorStop(1, '#BA9160');
+    ctx.beginPath();
+    ctx.moveTo(-34, barrelH * 0.5);
+    ctx.lineTo(2, 0);
+    ctx.lineTo(2, barrelH);
+    ctx.closePath();
+    ctx.fillStyle = coneGrad;
+    ctx.fill();
+    ctx.lineWidth = 1.6;
+    ctx.strokeStyle = '#1B1B1B';
+    ctx.stroke();
+
+    // Sharp dark graphite lead cone + specular glint
+    ctx.beginPath();
+    ctx.moveTo(-34, barrelH * 0.5);
+    ctx.lineTo(-20, 4.6);
+    ctx.lineTo(-20, barrelH - 4.6);
+    ctx.closePath();
+    ctx.fillStyle = '#24272D';
+    ctx.fill();
+    ctx.strokeStyle = '#1B1B1B';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(-31, barrelH * 0.5 - 0.8);
+    ctx.lineTo(-21, 5.8);
+    ctx.stroke();
+
+    // Hexagonal yellow-cedar lacquered barrel (3 distinct lit/mid/shaded facets!)
+    // Top bright facet
+    ctx.fillStyle = '#F5D05B';
+    ctx.fillRect(0, 0, barrelLen, 5);
+    // Middle primary ochre facet
+    ctx.fillStyle = '#E5A93C';
+    ctx.fillRect(0, 5, barrelLen, 6);
+    // Bottom shaded facet
+    ctx.fillStyle = '#B87F24';
+    ctx.fillRect(0, 11, barrelLen, 5);
+
+    // Subtle facet divider grooves & scalloped lacquer edge
+    ctx.strokeStyle = 'rgba(62, 39, 12, 0.45)';
+    ctx.lineWidth = 0.9;
+    ctx.beginPath();
+    ctx.moveTo(0, 5);
+    ctx.lineTo(barrelLen, 5);
+    ctx.moveTo(0, 11);
+    ctx.lineTo(barrelLen, 11);
+    ctx.stroke();
+
+    // Gold stamped pencil grading text
+    ctx.fillStyle = 'rgba(66, 42, 12, 0.55)';
+    ctx.font = 'bold 6.5px monospace';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('TENFOLD · 2B', 20, 8.2);
+
+    ctx.strokeStyle = '#1B1B1B';
+    ctx.lineWidth = 1.7;
+    ctx.strokeRect(0, 0, barrelLen, barrelH);
+
+    // Crimped brass metal ferrule
+    const ferruleX = barrelLen;
+    const ferruleW = 19;
+    const ferruleGrad = ctx.createLinearGradient(0, 0, 0, barrelH);
+    ferruleGrad.addColorStop(0, '#F3DF9E');
+    ferruleGrad.addColorStop(0.45, '#CFA64C');
+    ferruleGrad.addColorStop(1, '#8D6A23');
+    ctx.fillStyle = ferruleGrad;
+    ctx.fillRect(ferruleX, 0, ferruleW, barrelH);
+    ctx.strokeStyle = '#1B1B1B';
+    ctx.lineWidth = 1.6;
+    ctx.strokeRect(ferruleX, 0, ferruleW, barrelH);
+
+    // Ferrule crimp bands
+    ctx.strokeStyle = 'rgba(27, 27, 27, 0.55)';
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.moveTo(ferruleX + 5, 1);
+    ctx.lineTo(ferruleX + 5, barrelH - 1);
+    ctx.moveTo(ferruleX + 10, 1);
+    ctx.lineTo(ferruleX + 10, barrelH - 1);
+    ctx.moveTo(ferruleX + 14, 1);
+    ctx.lineTo(ferruleX + 14, barrelH - 1);
+    ctx.stroke();
+
+    // Soft pink rubber eraser tip
+    const eraserX = ferruleX + ferruleW;
+    const eraserW = 16;
+    const eraserGrad = ctx.createLinearGradient(0, 0, 0, barrelH);
+    eraserGrad.addColorStop(0, '#F4B6B8');
+    eraserGrad.addColorStop(0.55, '#E48C92');
+    eraserGrad.addColorStop(1, '#BA666D');
+    ctx.fillStyle = eraserGrad;
+    ctx.beginPath();
+    ctx.moveTo(eraserX, 0.5);
+    ctx.lineTo(eraserX + eraserW - 4, 0.5);
+    ctx.quadraticCurveTo(eraserX + eraserW, 0.5, eraserX + eraserW, 4.5);
+    ctx.lineTo(eraserX + eraserW, barrelH - 4.5);
+    ctx.quadraticCurveTo(eraserX + eraserW, barrelH - 0.5, eraserX + eraserW - 4, barrelH - 0.5);
+    ctx.lineTo(eraserX, barrelH - 0.5);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#1B1B1B';
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+
+    ctx.restore();
   }
 }

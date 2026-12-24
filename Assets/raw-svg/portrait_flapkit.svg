@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="260" viewBox="0 0 440 260">
+  <defs>
+    
+    <pattern id="riso-hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(42)">
+      <line x1="0" y1="0" x2="0" y2="7" stroke="#1B1B1B" stroke-opacity="0.09" stroke-width="1.3"/>
+    </pattern>
+    <pattern id="riso-dots" width="8" height="8" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="0.9" fill="#1B1B1B" fill-opacity="0.09"/>
+      <circle cx="6" cy="6" r="0.9" fill="#1B1B1B" fill-opacity="0.07"/>
+    </pattern>
+    <pattern id="wood-grain" width="18" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(-14)">
+      <path d="M 0 3 Q 9 1.5, 18 3 M 0 8.5 Q 9 10, 18 8.5" fill="none" stroke="#754C29" stroke-opacity="0.18" stroke-width="1.1"/>
+    </pattern>
+    <pattern id="paper-fold-grain" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(25)">
+      <line x1="0" y1="0" x2="0" y2="10" stroke="#1B1B1B" stroke-opacity="0.055" stroke-width="1"/>
+    </pattern>
+    <linearGradient id="grad-gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F6CF65"/>
+      <stop offset="55%" stop-color="#E5A93C"/>
+      <stop offset="100%" stop-color="#B57B1B"/>
+    </linearGradient>
+    <linearGradient id="grad-tape" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FCE07A"/>
+      <stop offset="60%" stop-color="#F0BF42"/>
+      <stop offset="100%" stop-color="#D49A24"/>
+    </linearGradient>
+    <linearGradient id="grad-brass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#EBC978"/>
+      <stop offset="50%" stop-color="#D4A44C"/>
+      <stop offset="100%" stop-color="#7A561E"/>
+    </linearGradient>
+    <linearGradient id="grad-bakelite" x1="0" y1="0" x2="0.8" y2="1">
+      <stop offset="0%" stop-color="#FFFDF6"/>
+      <stop offset="55%" stop-color="#FAF5E6"/>
+      <stop offset="100%" stop-color="#EFE7D4"/>
+    </linearGradient>
+    <linearGradient id="grad-beech" x1="0" y1="0" x2="0.6" y2="1">
+      <stop offset="0%" stop-color="#F0D9B5"/>
+      <stop offset="55%" stop-color="#E3C598"/>
+      <stop offset="100%" stop-color="#C89F72"/>
+    </linearGradient>
+    <linearGradient id="grad-scarlet" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0%" stop-color="#E85D3F"/>
+      <stop offset="55%" stop-color="#D14124"/>
+      <stop offset="100%" stop-color="#9A2B15"/>
+    </linearGradient>
+    <linearGradient id="grad-steel" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#EEF1F4"/>
+      <stop offset="55%" stop-color="#D4D9DF"/>
+      <stop offset="100%" stop-color="#8F98A3"/>
+    </linearGradient>
+  
+    <pattern id="bp-grid-minor" width="16" height="16" patternUnits="userSpaceOnUse">
+      <path d="M 16 0 L 0 0 0 16" fill="none" stroke="#B7CDD8" stroke-opacity="0.58" stroke-width="0.9"/>
+    </pattern>
+    <pattern id="bp-grid-major" width="64" height="64" patternUnits="userSpaceOnUse">
+      <path d="M 64 0 L 0 0 0 64" fill="none" stroke="#97B5C4" stroke-opacity="0.55" stroke-width="1.2"/>
+    </pattern>
+  </defs>
+
+  <!-- Archival #FAF7F0 cyan-gray quad-grid drafting card (matching 04_figura_folio.jpg!) -->
+  <rect x="0" y="0" width="440" height="260" fill="#FAF7F0"/>
+  <rect x="8" y="8" width="424" height="244" rx="6" fill="url(#bp-grid-minor)"/>
+  <rect x="8" y="8" width="424" height="244" rx="6" fill="url(#bp-grid-major)"/>
+  <!-- Subtle archival card inner hairline border & corner registration crosshairs -->
+  <rect x="8" y="8" width="424" height="244" rx="6" fill="none" stroke="#CFC7B6" stroke-width="1.4"/>
+  <path d="M 16 24 L 16 16 L 24 16 M 416 16 L 424 16 L 424 24 M 16 236 L 16 244 L 24 244 M 416 244 L 424 244 L 424 236"
+        fill="none" stroke="#8FA8B5" stroke-width="1.3"/>
+
+  <!-- Subtle grounded contact drop-shadow under assembled Figura -->
+  <ellipse cx="224" cy="228" rx="78" ry="12" fill="#9FB0B8" fill-opacity="0.45"/>
+  <ellipse cx="224" cy="228" rx="53.0" ry="7.0" fill="#1B1B1B" fill-opacity="0.14"/>
+
+  <!-- Fully Assembled Heroic Figura -->
+  
+    <g transform="translate(224, 146) scale(0.94)" stroke-linejoin="round" stroke-linecap="round">
+      
+      <g transform="translate(-226.0, -102.0)">
+        
+        <!-- Sweeping bushy 2-fold origami fox tail with cream tip -->
+        <polygon points="174,138 118,60 30,86 74,162 156,160" fill="#D14124" stroke="#1B1B1B" stroke-width="2.6"/>
+        <polygon points="174,138 118,60 104,124" fill="#E85D3F" stroke="#1B1B1B" stroke-width="2.2"/>
+        <!-- Crisp cream folded tail tip -->
+        <polygon points="118,60 30,86 76,120 104,124" fill="#FAF7F0" stroke="#1B1B1B" stroke-width="2.4"/>
+        <!-- Shadow underside facet -->
+        <polygon points="74,162 104,124 174,138 156,160" fill="#9A2B15" stroke="#1B1B1B" stroke-width="2.2"/>
+        <!-- Two dashed origami fold creases -->
+        <line x1="76" y1="120" x2="168" y2="138" stroke="#1B1B1B" stroke-width="1.8" stroke-dasharray="5,3"/>
+        <line x1="118" y1="60" x2="74" y2="162" stroke="#1B1B1B" stroke-width="1.5" stroke-dasharray="4,3"/>
+      
+      </g>
+      <g transform="translate(-112.0, -112.0)">
+        
+        <!-- Multi-faceted scarlet & archival-cream folded cardstock fox body -->
+        <polygon points="52,148 96,78 158,92 148,180 68,186" fill="#D14124" stroke="#1B1B1B" stroke-width="2.6"/>
+        <!-- Lit shoulder paper fold -->
+        <polygon points="96,78 158,92 118,144 74,116" fill="#E85D3F" stroke="#1B1B1B" stroke-width="2.2"/>
+        <!-- Inner cream cardstock chest bib -->
+        <polygon points="118,144 158,92 154,158 128,182" fill="#FAF7F0" stroke="#1B1B1B" stroke-width="2.2"/>
+        <!-- Deep fold shadow underbelly -->
+        <polygon points="52,148 118,144 128,182 68,186" fill="#9A2B15" stroke="#1B1B1B" stroke-width="2.2"/>
+        <!-- Risograph paper texture over shadow -->
+        <polygon points="52,148 118,144 68,186" fill="url(#riso-hatch)"/>
+        <!-- Folded hind leg + dark paper fox sock -->
+        <polygon points="64,174 96,170 88,200 62,200" fill="#D14124" stroke="#1B1B1B" stroke-width="2.5"/>
+        <polygon points="62,200 88,200 98,212 58,212" fill="#1B1B1B" stroke="#1B1B1B" stroke-width="2.2"/>
+        <line x1="78" y1="172" x2="74" y2="200" stroke="#1B1B1B" stroke-width="1.6" stroke-dasharray="4,3"/>
+        <!-- Crisp origami fold valley crease lines (2 clean folds, symmetrical!) -->
+        <line x1="74" y1="116" x2="148" y2="152" stroke="#1B1B1B" stroke-width="1.7" stroke-dasharray="5,3"/>
+        <line x1="96" y1="78" x2="128" y2="182" stroke="#FFFDF6" stroke-opacity="0.4" stroke-width="1.4"/>
+      
+      </g>
+      <g transform="translate(-34.0, 6.0)">
+        
+        <!-- Folded front fox foreleg & dark paper paw -->
+        <polygon points="44,28 70,32 76,78 50,78" fill="#E85D3F" stroke="#1B1B1B" stroke-width="2.5"/>
+        <polygon points="50,78 76,78 88,94 48,94" fill="#1B1B1B" stroke="#1B1B1B" stroke-width="2.2"/>
+        <line x1="56" y1="32" x2="62" y2="78" stroke="#1B1B1B" stroke-width="1.5" stroke-dasharray="4,3"/>
+      
+      </g>
+      <g transform="translate(-24.0, -152.0)">
+        
+        <!-- Sharp folded origami fox ears -->
+        <polygon points="48,116 74,34 106,92" fill="#D14124" stroke="#1B1B1B" stroke-width="2.6"/>
+        <polygon points="62,56 76,94 94,90" fill="#FAF7F0" stroke="#1B1B1B" stroke-width="2"/>
+        <polygon points="94,90 124,28 144,98" fill="#E85D3F" stroke="#1B1B1B" stroke-width="2.6"/>
+        <polygon points="114,50 122,90 134,90" fill="#FAF7F0" stroke="#1B1B1B" stroke-width="2"/>
+        <!-- Multi-faceted origami fox head & diamond snout -->
+        <polygon points="46,118 106,88 184,126 112,162 56,146" fill="#D14124" stroke="#1B1B1B" stroke-width="2.6"/>
+        <polygon points="46,118 106,88 124,122 56,146" fill="#E85D3F" stroke="#1B1B1B" stroke-width="2"/>
+        <!-- Cream folded lower cheek facet -->
+        <polygon points="104,122 184,126 112,162 84,148" fill="#FAF7F0" stroke="#1B1B1B" stroke-width="2.2"/>
+        <polygon points="104,122 184,126 112,162" fill="url(#paper-fold-grain)"/>
+        <!-- Sharp black origami nose tip -->
+        <polygon points="164,116 184,126 168,136 160,126" fill="#1B1B1B"/>
+        <!-- Alert folded fox eye -->
+        <polygon points="116,108 134,113 122,124 112,118" fill="#1B1B1B"/>
+        <circle cx="122" cy="114" r="2.3" fill="#FFFDF6"/>
+        <!-- Cheek crease dash -->
+        <line x1="60" y1="134" x2="144" y2="112" stroke="#1B1B1B" stroke-width="1.5" stroke-dasharray="4,3"/>
+      
+      </g>
+      <g transform="translate(-2.0, -22.0)">
+        
+    <circle cx="24" cy="24" r="6.2" fill="url(#grad-brass)" stroke="#1B1B1B" stroke-width="1.8"/>
+    <circle cx="24" cy="24" r="4.4" fill="none" stroke="#EBC978" stroke-width="0.9" stroke-opacity="0.85"/>
+    <path d="M 20.6 21.4 A 4.4 4.4 0 0 1 26.8 20.8" fill="none" stroke="#FFFDF6" stroke-width="1.3" stroke-linecap="round"/>
+    <circle cx="24" cy="24" r="2.3" fill="#7A561E" stroke="#1B1B1B" stroke-width="1"/>
+    <circle cx="24.2" cy="24.2" r="1.1" fill="#3D290D"/>
+  
+      </g>
+    </g>
+  
+
+  <!-- Authentic Blueprint Drafting Annotations -->
+  <g stroke-linecap="round" stroke-linejoin="round">
+    
+      <line x1="298" y1="62" x2="334" y2="42" stroke="#1B1B1B" stroke-width="1.2" stroke-dasharray="3,2"/>
+      <circle cx="298" cy="62" r="2.5" fill="#D14124"/>
+      <text x="338" y="42" dy="0.35em" font-family="Courier New, Consolas, monospace" font-weight="700" font-size="9.5" fill="#1B1B1B" text-anchor="start" letter-spacing="0.4">2-FOLD EARS</text>
+      <line x1="126" y1="124" x2="72" y2="96" stroke="#1B1B1B" stroke-width="1.2"/>
+      <circle cx="126" cy="124" r="2.5" fill="#D14124"/>
+      <text x="20" y="86" dy="0.35em" font-family="Courier New, Consolas, monospace" font-weight="700" font-size="9.5" fill="#1B1B1B" text-anchor="start" letter-spacing="0.4">VALLEY CREASE</text>
+      <text x="316" y="232" dy="0.35em" font-family="Courier New, Consolas, monospace" font-weight="700" font-size="9.5" fill="#D14124" text-anchor="start" letter-spacing="0.4">ORIGAMI FOX · 1/2</text>
+    
+  </g>
+</svg>

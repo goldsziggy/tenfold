@@ -6,76 +6,210 @@
     <clipPath id="clip-wing"><rect x="0" y="0" width="224" height="232"/></clipPath>
     <clipPath id="clip-limb"><rect x="0" y="0" width="176" height="232"/></clipPath>
     <clipPath id="clip-eyelet"><rect x="0" y="0" width="48" height="48"/></clipPath>
-    <pattern id="riso-hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-      <line x1="0" y1="0" x2="0" y2="8" stroke="#1B1B1B" stroke-opacity="0.11" stroke-width="1.5"/>
+    
+    <pattern id="riso-hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(42)">
+      <line x1="0" y1="0" x2="0" y2="7" stroke="#1B1B1B" stroke-opacity="0.09" stroke-width="1.3"/>
     </pattern>
+    <pattern id="riso-dots" width="8" height="8" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="0.9" fill="#1B1B1B" fill-opacity="0.09"/>
+      <circle cx="6" cy="6" r="0.9" fill="#1B1B1B" fill-opacity="0.07"/>
+    </pattern>
+    <pattern id="wood-grain" width="18" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(-14)">
+      <path d="M 0 3 Q 9 1.5, 18 3 M 0 8.5 Q 9 10, 18 8.5" fill="none" stroke="#754C29" stroke-opacity="0.18" stroke-width="1.1"/>
+    </pattern>
+    <pattern id="paper-fold-grain" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(25)">
+      <line x1="0" y1="0" x2="0" y2="10" stroke="#1B1B1B" stroke-opacity="0.055" stroke-width="1"/>
+    </pattern>
+    <linearGradient id="grad-gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F6CF65"/>
+      <stop offset="55%" stop-color="#E5A93C"/>
+      <stop offset="100%" stop-color="#B57B1B"/>
+    </linearGradient>
+    <linearGradient id="grad-tape" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FCE07A"/>
+      <stop offset="60%" stop-color="#F0BF42"/>
+      <stop offset="100%" stop-color="#D49A24"/>
+    </linearGradient>
+    <linearGradient id="grad-brass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#EBC978"/>
+      <stop offset="50%" stop-color="#D4A44C"/>
+      <stop offset="100%" stop-color="#7A561E"/>
+    </linearGradient>
+    <linearGradient id="grad-bakelite" x1="0" y1="0" x2="0.8" y2="1">
+      <stop offset="0%" stop-color="#FFFDF6"/>
+      <stop offset="55%" stop-color="#FAF5E6"/>
+      <stop offset="100%" stop-color="#EFE7D4"/>
+    </linearGradient>
+    <linearGradient id="grad-beech" x1="0" y1="0" x2="0.6" y2="1">
+      <stop offset="0%" stop-color="#F0D9B5"/>
+      <stop offset="55%" stop-color="#E3C598"/>
+      <stop offset="100%" stop-color="#C89F72"/>
+    </linearGradient>
+    <linearGradient id="grad-scarlet" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0%" stop-color="#E85D3F"/>
+      <stop offset="55%" stop-color="#D14124"/>
+      <stop offset="100%" stop-color="#9A2B15"/>
+    </linearGradient>
+    <linearGradient id="grad-steel" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#EEF1F4"/>
+      <stop offset="55%" stop-color="#D4D9DF"/>
+      <stop offset="100%" stop-color="#8F98A3"/>
+    </linearGradient>
+  
   </defs>
   <g id="base_torso" transform="translate(16, 16)" clip-path="url(#clip-torso)" stroke-linejoin="round" stroke-linecap="round">
     
-        <!-- 5-Unit Cuisenaire Mint Rod Caterpillar (5 countable numbered cubes!) -->
+        <!-- 5-Unit Isometric Stained-Mint Cuisenaire Rod Caterpillar (all 5 blocks clearly visible!) -->
         
-            <polygon points="24,122 34,112 68,112 58,122" fill="#6CC08A" stroke="#1B1B1B" stroke-width="2.6"/>
-            <rect x="24" y="122" width="34" height="52" rx="4" fill="#2D936C" stroke="#1B1B1B" stroke-width="3"/>
-            <text x="41" y="148" dy="0.35em" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="18" fill="#FFFDF6" text-anchor="middle" >1</text>
+            
+    <!-- Top isometric face -->
+    <polygon points="18,122 26,114 57,114 49,122" fill="#6CC08A" stroke="#1B1B1B" stroke-width="2.3" stroke-linejoin="round"/>
+    <!-- Right isometric side face -->
+    <polygon points="49,122 57,114 57,166 49,174" fill="#1D6B4D" stroke="#1B1B1B" stroke-width="2.3" stroke-linejoin="round"/>
+    <!-- Front face -->
+    <rect x="18" y="122" width="31" height="52" fill="#2D936C" stroke="#1B1B1B" stroke-width="2.3" stroke-linejoin="round"/>
+    <rect x="18" y="122" width="31" height="52" fill="url(#wood-grain)"/>
+    <rect x="21.5" y="125.5" width="24" height="45" rx="2" fill="none" stroke="#FFFDF6" stroke-opacity="0.35" stroke-width="1.2"/>
+    <line x1="20" y1="124" x2="47" y2="124" stroke="#FFFDF6" stroke-opacity="0.35" stroke-width="1.3"/>
+  
+            
+    <circle cx="34.2" cy="148.8" r="4.6" fill="#FFFDF6" fill-opacity="0.8"/>
+    <circle cx="33.5" cy="148" r="4.6" fill="#FFFDF6" stroke="#1B1B1B" stroke-width="0.9"/>
+    <circle cx="32.2" cy="146.7" r="1.1" fill="#4A4742" fill-opacity="0.55"/>
+  
           
-            <polygon points="60,116 70,106 104,106 94,116" fill="#6CC08A" stroke="#1B1B1B" stroke-width="2.6"/>
-            <rect x="60" y="116" width="34" height="52" rx="4" fill="#6CC08A" stroke="#1B1B1B" stroke-width="3"/>
-            <text x="77" y="142" dy="0.35em" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="18" fill="#FFFDF6" text-anchor="middle" >2</text>
+            
+    <!-- Top isometric face -->
+    <polygon points="51,116 59,108 90,108 82,116" fill="#6CC08A" stroke="#1B1B1B" stroke-width="2.3" stroke-linejoin="round"/>
+    <!-- Right isometric side face -->
+    <polygon points="82,116 90,108 90,160 82,168" fill="#1D6B4D" stroke="#1B1B1B" stroke-width="2.3" stroke-linejoin="round"/>
+    <!-- Front face -->
+    <rect x="51" y="116" width="31" height="52" fill="#36A378" stroke="#1B1B1B" stroke-width="2.3" stroke-linejoin="round"/>
+    <rect x="51" y="116" width="31" height="52" fill="url(#wood-grain)"/>
+    <rect x="54.5" y="119.5" width="24" height="45" rx="2" fill="none" stroke="#FFFDF6" stroke-opacity="0.35" stroke-width="1.2"/>
+    <line x1="53" y1="118" x2="80" y2="118" stroke="#FFFDF6" stroke-opacity="0.35" stroke-width="1.3"/>
+  
+            
+    <circle cx="67.2" cy="142.8" r="4.6" fill="#FFFDF6" fill-opacity="0.8"/>
+    <circle cx="66.5" cy="142" r="4.6" fill="#FFFDF6" stroke="#1B1B1B" stroke-width="0.9"/>
+    <circle cx="65.2" cy="140.7" r="1.1" fill="#4A4742" fill-opacity="0.55"/>
+  
           
-            <polygon points="96,122 106,112 140,112 130,122" fill="#6CC08A" stroke="#1B1B1B" stroke-width="2.6"/>
-            <rect x="96" y="122" width="34" height="52" rx="4" fill="#2D936C" stroke="#1B1B1B" stroke-width="3"/>
-            <text x="113" y="148" dy="0.35em" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="18" fill="#FFFDF6" text-anchor="middle" >3</text>
+            
+    <!-- Top isometric face -->
+    <polygon points="84,122 92,114 123,114 115,122" fill="#6CC08A" stroke="#1B1B1B" stroke-width="2.3" stroke-linejoin="round"/>
+    <!-- Right isometric side face -->
+    <polygon points="115,122 123,114 123,166 115,174" fill="#1D6B4D" stroke="#1B1B1B" stroke-width="2.3" stroke-linejoin="round"/>
+    <!-- Front face -->
+    <rect x="84" y="122" width="31" height="52" fill="#2D936C" stroke="#1B1B1B" stroke-width="2.3" stroke-linejoin="round"/>
+    <rect x="84" y="122" width="31" height="52" fill="url(#wood-grain)"/>
+    <rect x="87.5" y="125.5" width="24" height="45" rx="2" fill="none" stroke="#FFFDF6" stroke-opacity="0.35" stroke-width="1.2"/>
+    <line x1="86" y1="124" x2="113" y2="124" stroke="#FFFDF6" stroke-opacity="0.35" stroke-width="1.3"/>
+  
+            
+    <circle cx="100.2" cy="148.8" r="4.6" fill="#FFFDF6" fill-opacity="0.8"/>
+    <circle cx="99.5" cy="148" r="4.6" fill="#FFFDF6" stroke="#1B1B1B" stroke-width="0.9"/>
+    <circle cx="98.2" cy="146.7" r="1.1" fill="#4A4742" fill-opacity="0.55"/>
+  
           
-            <polygon points="132,116 142,106 176,106 166,116" fill="#6CC08A" stroke="#1B1B1B" stroke-width="2.6"/>
-            <rect x="132" y="116" width="34" height="52" rx="4" fill="#6CC08A" stroke="#1B1B1B" stroke-width="3"/>
-            <text x="149" y="142" dy="0.35em" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="18" fill="#FFFDF6" text-anchor="middle" >4</text>
+            
+    <!-- Top isometric face -->
+    <polygon points="117,116 125,108 156,108 148,116" fill="#6CC08A" stroke="#1B1B1B" stroke-width="2.3" stroke-linejoin="round"/>
+    <!-- Right isometric side face -->
+    <polygon points="148,116 156,108 156,160 148,168" fill="#1D6B4D" stroke="#1B1B1B" stroke-width="2.3" stroke-linejoin="round"/>
+    <!-- Front face -->
+    <rect x="117" y="116" width="31" height="52" fill="#36A378" stroke="#1B1B1B" stroke-width="2.3" stroke-linejoin="round"/>
+    <rect x="117" y="116" width="31" height="52" fill="url(#wood-grain)"/>
+    <rect x="120.5" y="119.5" width="24" height="45" rx="2" fill="none" stroke="#FFFDF6" stroke-opacity="0.35" stroke-width="1.2"/>
+    <line x1="119" y1="118" x2="146" y2="118" stroke="#FFFDF6" stroke-opacity="0.35" stroke-width="1.3"/>
+  
+            
+    <circle cx="133.2" cy="142.8" r="4.6" fill="#FFFDF6" fill-opacity="0.8"/>
+    <circle cx="132.5" cy="142" r="4.6" fill="#FFFDF6" stroke="#1B1B1B" stroke-width="0.9"/>
+    <circle cx="131.2" cy="140.7" r="1.1" fill="#4A4742" fill-opacity="0.55"/>
+  
           
-            <polygon points="168,122 178,112 212,112 202,122" fill="#6CC08A" stroke="#1B1B1B" stroke-width="2.6"/>
-            <rect x="168" y="122" width="34" height="52" rx="4" fill="#2D936C" stroke="#1B1B1B" stroke-width="3"/>
-            <text x="185" y="148" dy="0.35em" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="18" fill="#FFFDF6" text-anchor="middle" >5</text>
+            
+    <!-- Top isometric face -->
+    <polygon points="150,122 158,114 189,114 181,122" fill="#6CC08A" stroke="#1B1B1B" stroke-width="2.3" stroke-linejoin="round"/>
+    <!-- Right isometric side face -->
+    <polygon points="181,122 189,114 189,166 181,174" fill="#1D6B4D" stroke="#1B1B1B" stroke-width="2.3" stroke-linejoin="round"/>
+    <!-- Front face -->
+    <rect x="150" y="122" width="31" height="52" fill="#2D936C" stroke="#1B1B1B" stroke-width="2.3" stroke-linejoin="round"/>
+    <rect x="150" y="122" width="31" height="52" fill="url(#wood-grain)"/>
+    <rect x="153.5" y="125.5" width="24" height="45" rx="2" fill="none" stroke="#FFFDF6" stroke-opacity="0.35" stroke-width="1.2"/>
+    <line x1="152" y1="124" x2="179" y2="124" stroke="#FFFDF6" stroke-opacity="0.35" stroke-width="1.3"/>
+  
+            
+    <circle cx="166.2" cy="148.8" r="4.6" fill="#FFFDF6" fill-opacity="0.8"/>
+    <circle cx="165.5" cy="148" r="4.6" fill="#FFFDF6" stroke="#1B1B1B" stroke-width="0.9"/>
+    <circle cx="164.2" cy="146.7" r="1.1" fill="#4A4742" fill-opacity="0.55"/>
+  
           
-        <!-- Little wooden peg caterpillar feet -->
-        <circle cx="46" cy="186" r="10" fill="#E3C598" stroke="#1B1B1B" stroke-width="2.8"/>
-        <circle cx="88" cy="186" r="10" fill="#E3C598" stroke="#1B1B1B" stroke-width="2.8"/>
-        <circle cx="166" cy="186" r="10" fill="#E3C598" stroke="#1B1B1B" stroke-width="2.8"/>
+        <!-- Turned beechwood caterpillar peg feet -->
+        <circle cx="44" cy="186" r="10" fill="url(#grad-beech)" stroke="#1B1B1B" stroke-width="2.4"/>
+        <circle cx="84" cy="186" r="10" fill="url(#grad-beech)" stroke="#1B1B1B" stroke-width="2.4"/>
+        <circle cx="164" cy="186" r="10" fill="url(#grad-beech)" stroke="#1B1B1B" stroke-width="2.4"/>
       
   </g>
   <g id="head_dial" transform="translate(264, 16)" clip-path="url(#clip-head)" stroke-linejoin="round" stroke-linecap="round">
     
-        <!-- Joyful Caterpillar Front Cap & Antennae -->
-        <rect x="30" y="92" width="66" height="66" rx="14" fill="#2D936C" stroke="#1B1B1B" stroke-width="3.2"/>
-        <line x1="56" y1="92" x2="46" y2="56" stroke="#1B1B1B" stroke-width="3"/>
-        <line x1="78" y1="92" x2="94" y2="56" stroke="#1B1B1B" stroke-width="3"/>
-        <circle cx="46" cy="54" r="7" fill="#E5A93C" stroke="#1B1B1B" stroke-width="2.4"/>
-        <circle cx="94" cy="54" r="7" fill="#E5A93C" stroke="#1B1B1B" stroke-width="2.4"/>
-        <!-- Smiling face -->
-        <circle cx="56" cy="120" r="6" fill="#1B1B1B"/>
-        <circle cx="80" cy="120" r="6" fill="#1B1B1B"/>
-        <circle cx="58" cy="118" r="2" fill="#FFFDF6"/>
-        <circle cx="82" cy="118" r="2" fill="#FFFDF6"/>
-        <path d="M 56 138 Q 68 148 80 138" fill="none" stroke="#1B1B1B" stroke-width="2.8"/>
+        <!-- Joyful 3D Mint Wood Caterpillar Head Cap & Brass Antennae -->
+        <line x1="54" y1="92" x2="44" y2="54" stroke="#1B1B1B" stroke-width="2.8"/>
+        <line x1="78" y1="92" x2="94" y2="54" stroke="#1B1B1B" stroke-width="2.8"/>
+        <circle cx="44" cy="52" r="7" fill="url(#grad-gold)" stroke="#1B1B1B" stroke-width="2.2"/>
+        <circle cx="94" cy="52" r="7" fill="url(#grad-gold)" stroke="#1B1B1B" stroke-width="2.2"/>
+        
+    <!-- 3D extruded bakelite depth slab -->
+    <rect x="34" y="97" width="66" height="66" rx="13" fill="#1D6B4D" stroke="#1B1B1B" stroke-width="2.5"/>
+    <!-- Side bevel bridge corners -->
+    <polygon points="90.1,94 96.1,99 99,157.8 93,152.8" fill="#1D6B4D"/>
+    <!-- Main front ivory bakelite face -->
+    <rect x="28" y="92" width="66" height="66" rx="13" fill="#2D936C" stroke="#1B1B1B" stroke-width="2.5"/>
+    <!-- Subtle inner molded bevel rim -->
+    <rect x="32" y="96" width="58" height="58" rx="10" fill="none" stroke="#C6B99B" stroke-opacity="0.55" stroke-width="1.3"/>
+    <!-- Top-left polished bakelite specular highlight -->
+    <path d="M 41 95.2 L 81 95.2" fill="none" stroke="#FFFDF6" stroke-width="2" stroke-linecap="round" stroke-opacity="0.9"/>
+  
+        <circle cx="52" cy="120" r="6" fill="#1B1B1B"/>
+        <circle cx="76" cy="120" r="6" fill="#1B1B1B"/>
+        <circle cx="54" cy="118" r="2.2" fill="#FFFDF6"/>
+        <circle cx="78" cy="118" r="2.2" fill="#FFFDF6"/>
+        
+    <circle cx="42" cy="134" r="3" fill="#D4A44C" stroke="#1B1B1B" stroke-width="1.3"/>
+    <circle cx="41.2" cy="133.2" r="1.0" fill="#FFFDF6"/>
+  
+        
+    <circle cx="84" cy="134" r="3" fill="#D4A44C" stroke="#1B1B1B" stroke-width="1.3"/>
+    <circle cx="83.2" cy="133.2" r="1.0" fill="#FFFDF6"/>
+  
+        <path d="M 52 138 Q 64 148 76 138" fill="none" stroke="#1B1B1B" stroke-width="2.6"/>
       
   </g>
   <g id="wing_flap" transform="translate(16, 264)" clip-path="url(#clip-wing)" stroke-linejoin="round" stroke-linecap="round">
     
-        <!-- Tail badge showing +5 = 10 partner hint -->
-        <polygon points="168,124 114,96 106,144 162,148" fill="#E5A93C" stroke="#1B1B1B" stroke-width="2.8"/>
-        <text x="136" y="124" dy="0.35em" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="18" fill="#1B1B1B" text-anchor="middle" >5</text>
+        <!-- Golden wooden magnetic tail-peg cap -->
+        <polygon points="168,124 118,98 112,142 164,146" fill="url(#grad-gold)" stroke="#1B1B1B" stroke-width="2.5"/>
+        <polygon points="168,124 118,98 112,142 164,146" fill="url(#wood-grain)"/>
+        
+    <circle cx="136" cy="122" r="4" fill="#D4A44C" stroke="#1B1B1B" stroke-width="1.3"/>
+    <circle cx="134.9" cy="120.9" r="1.4" fill="#FFFDF6"/>
+  
       
   </g>
   <g id="fore_limb" transform="translate(264, 264)" clip-path="url(#clip-limb)" stroke-linejoin="round" stroke-linecap="round">
     
-        <!-- Front animated wooden caterpillar foot -->
-        <rect x="38" y="16" width="28" height="36" rx="12" fill="#E5A93C" stroke="#1B1B1B" stroke-width="3"/>
+        <!-- Animated wooden front caterpillar foot -->
+        <rect x="36" y="14" width="26" height="34" rx="11" fill="url(#grad-gold)" stroke="#1B1B1B" stroke-width="2.5"/>
       
   </g>
   <g id="brass_eyelet" transform="translate(452, 264)" clip-path="url(#clip-eyelet)" stroke-linejoin="round" stroke-linecap="round">
     
-    <circle cx="24" cy="24" r="14" fill="#E5A93C" stroke="#1B1B1B" stroke-width="2.6"/>
-    <circle cx="24" cy="24" r="10.2" fill="#F6CF75" stroke="#B87C1E" stroke-width="1.5"/>
-    <path d="M 16 18 A 10 10 0 0 1 30 16" fill="none" stroke="#FFFDF6" stroke-width="2" stroke-linecap="round"/>
-    <circle cx="24" cy="24" r="5.2" fill="#1B1B1B"/>
-    <circle cx="24" cy="24" r="2.2" fill="#FAF7F0"/>
+    <circle cx="24" cy="24" r="6.2" fill="url(#grad-brass)" stroke="#1B1B1B" stroke-width="1.8"/>
+    <circle cx="24" cy="24" r="4.4" fill="none" stroke="#EBC978" stroke-width="0.9" stroke-opacity="0.85"/>
+    <path d="M 20.6 21.4 A 4.4 4.4 0 0 1 26.8 20.8" fill="none" stroke="#FFFDF6" stroke-width="1.3" stroke-linecap="round"/>
+    <circle cx="24" cy="24" r="2.3" fill="#7A561E" stroke="#1B1B1B" stroke-width="1"/>
+    <circle cx="24.2" cy="24.2" r="1.1" fill="#3D290D"/>
   
   </g>
 </svg>

@@ -1,11 +1,189 @@
 /* ============================================================================
- * TENFOLD — OP-TEN Hardware Synthesizer Deck, Split-Flap Telemetry,
- * Balance-Latch Counter Overlay & Mode Overlays
+ * TENFOLD — OP-TEN Hardware Synthesizer Deck, Mode-Aware Top Telemetry Pods,
+ * Balance-Latch Counter Overlay & Overworld Hardware Strip
+ * Braun / Teenage Engineering Tactile Industrial Design.
  * Strict i915 60fps discipline: crisp opaque/alpha surfaces, zero CSS blur filters.
  * ============================================================================ */
 
 [hidden] {
   display: none !important;
+}
+
+/* ----------------------------------------------------------------------------
+ * 0. SHARED MOLDED HARDWARE FASTENERS, KNOBS, LEDS & FADERS
+ * ---------------------------------------------------------------------------- */
+.tf-screw {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #E4E6EA 0%, #A9ADB5 58%, #6D717A 100%);
+  border: 1px solid #4A4D55;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 1px 0 rgba(255, 255, 255, 0.6);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.tf-screw::after {
+  content: "";
+  position: absolute;
+  left: 1px;
+  right: 1px;
+  top: 50%;
+  height: 1px;
+  background: #3C3F47;
+  transform: translateY(-50%) rotate(-35deg);
+}
+
+.tf-screw-tl {
+  top: 5px;
+  left: 5px;
+}
+
+.tf-screw-tr {
+  top: 5px;
+  right: 5px;
+}
+
+.tf-screw-bl {
+  bottom: 5px;
+  left: 5px;
+}
+
+.tf-screw-br {
+  bottom: 5px;
+  right: 5px;
+}
+
+.tf-micro-led {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  border: 1px solid #2A2D34;
+  background: #6E727A;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+.tf-micro-led.is-green {
+  background: #38C172;
+  box-shadow: 0 0 0 1.5px rgba(56, 193, 114, 0.28), inset 0 1px 0 #B5F5CE;
+}
+
+.tf-micro-led.is-orange {
+  background: var(--tf-signal-orange);
+  box-shadow: 0 0 0 1.5px rgba(255, 90, 31, 0.28), inset 0 1px 0 #FFD0BC;
+}
+
+/* Knurled Putty-Grey Rotary Encoder Knob */
+.tf-synth-knob {
+  position: relative;
+  display: inline-block;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 38% 32%, #FFFFFF 0%, #E7E8EC 48%, #BFC3CB 100%);
+  border: 1.5px solid #2B2E34;
+  box-shadow:
+    0 2px 0 rgba(27, 27, 27, 0.35),
+    inset 0 0 0 2px rgba(130, 134, 144, 0.22),
+    inset 0 1px 0 #FFFFFF;
+  flex-shrink: 0;
+}
+
+.tf-synth-knob::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 50%;
+  width: 2px;
+  height: 7px;
+  border-radius: 1px;
+  background: #2B2E34;
+  transform: translateX(-50%);
+}
+
+.tf-synth-knob.tf-knob-mini {
+  width: 17px;
+  height: 17px;
+}
+
+.tf-synth-knob.tf-knob-mini::after {
+  height: 5px;
+  top: 1.5px;
+}
+
+/* Linear Recessed Fader with Printed Tick Marks */
+.tf-synth-fader {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 82px;
+  flex-shrink: 0;
+}
+
+.tf-fader-ticks {
+  display: block;
+  height: 4px;
+  background-image: repeating-linear-gradient(
+    to right,
+    #6B6E76 0px,
+    #6B6E76 1px,
+    transparent 1px,
+    transparent 5px
+  );
+  opacity: 0.72;
+}
+
+.tf-fader-track {
+  position: relative;
+  display: block;
+  height: 6px;
+  border-radius: 99px;
+  background: #23262C;
+  border: 1px solid #14161A;
+  box-shadow: inset 0 2px 2px rgba(0, 0, 0, 0.65), 0 1px 0 #FFFFFF;
+}
+
+.tf-fader-thumb {
+  position: absolute;
+  top: 50%;
+  width: 9px;
+  height: 14px;
+  transform: translate(-50%, -50%);
+  border-radius: 2px;
+  background: linear-gradient(180deg, #F7F8FA 0%, #D4D7DF 60%, #A9AEB8 100%);
+  border: 1.5px solid #1B1B1B;
+  box-shadow: 0 1px 0 rgba(27, 27, 27, 0.4), inset 0 1px 0 #FFFFFF;
+}
+
+.tf-fader-thumb::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: 50%;
+  width: 1px;
+  background: #3A3D45;
+  transform: translateX(-50%);
+}
+
+/* Dark Anodized Recessed Split-Flap Bezel */
+.tf-flap-bezel {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #1E2127 0%, #2D3139 100%);
+  border: 1.5px solid #14161A;
+  box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.55), 0 1px 0 #FFFFFF;
+}
+
+.tf-flap-bezel-eq {
+  display: flex;
+  width: 100%;
+  padding: 3px;
+  border-radius: 7px;
 }
 
 /* ----------------------------------------------------------------------------
@@ -15,10 +193,10 @@
   display: inline-flex;
   align-items: center;
   gap: 2px;
-  padding: 3px 4px;
-  background: #141619;
-  border: 1.5px solid var(--tf-ink-carbon);
-  border-radius: 5px;
+  padding: 2px 3px;
+  background: #131518;
+  border: 1px solid #0B0D0F;
+  border-radius: 4px;
   box-shadow: inset 0 2px 0 rgba(0, 0, 0, 0.55);
   font-family: var(--tf-font-mono);
   line-height: 1;
@@ -31,13 +209,13 @@
   justify-content: center;
   width: 14px;
   height: 22px;
-  background: linear-gradient(180deg, #272B31 0%, #1F2227 48%, #16181C 52%, #1D2025 100%);
+  background: linear-gradient(180deg, #2A2E35 0%, #20242A 48%, #15171B 52%, #1E2127 100%);
   color: #FAF7F0;
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 800;
   letter-spacing: 0;
   border-radius: 2px;
-  border: 1px solid #0E1012;
+  border: 1px solid #0D0F12;
   overflow: hidden;
   transform-origin: center center;
 }
@@ -49,7 +227,7 @@
   right: 0;
   top: 50%;
   height: 1px;
-  background: rgba(0, 0, 0, 0.65);
+  background: rgba(0, 0, 0, 0.72);
   pointer-events: none;
 }
 
@@ -58,9 +236,24 @@
 }
 
 .tf-flap-sm .tf-flap-cell {
-  width: 12px;
+  width: 11.5px;
   height: 19px;
   font-size: 11px;
+}
+
+.tf-flap-odo {
+  padding: 2px 3px;
+  gap: 2px;
+  background: #17191E;
+  border: 1.5px solid #1B1B1B;
+  border-radius: 4px;
+}
+
+.tf-flap-odo .tf-flap-cell {
+  width: 16px;
+  height: 22px;
+  font-size: 13px;
+  font-weight: 900;
 }
 
 .tf-flap-eq {
@@ -71,8 +264,8 @@
 
 .tf-flap-eq .tf-flap-cell {
   width: 11px;
-  height: 21px;
-  font-size: 11px;
+  height: 22px;
+  font-size: 11.5px;
 }
 
 @keyframes tf-flap-turn-a {
@@ -111,40 +304,233 @@
   right: 10px;
   z-index: 20;
   display: grid;
-  grid-template-columns: minmax(270px, 1fr) auto minmax(300px, 1.08fr);
+  grid-template-columns: minmax(292px, 1fr) auto minmax(328px, 1.08fr);
   align-items: start;
   gap: 10px;
   pointer-events: none;
 }
 
 .tf-pod {
+  position: relative;
   pointer-events: auto;
-  background: var(--tf-console-putty);
-  border: var(--tf-border-ink);
+  background: linear-gradient(180deg, #F6F7F9 0%, #E7E8EC 100%);
+  border: 2px solid var(--tf-ink-carbon);
   border-radius: 10px;
-  box-shadow: var(--tf-shadow-hard), inset 0 1px 0 #FFFFFF;
-  padding: 7px 10px;
+  box-shadow:
+    0 4px 0 rgba(27, 27, 27, 0.28),
+    inset 0 1.5px 0 #FFFFFF,
+    inset 0 -1.5px 0 rgba(0, 0, 0, 0.08);
+  padding: 8px 14px 7px;
   display: flex;
   flex-direction: column;
   gap: 5px;
 }
 
+/* Overworld-only elements hidden by default (battle mode) */
+.tf-ow-nameplate,
+.tf-ow-odometer {
+  display: none;
+}
+
+.tf-pod-battle-body {
+  display: flex;
+  align-items: stretch;
+  gap: 9px;
+}
+
+.tf-pod-main-col {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+/* Miniature Right-Cheek Hardware Clusters on Battle Top Pods */
+.tf-pod-cheek {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding-left: 8px;
+  border-left: 1px solid #C4C7CE;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.tf-pod-cheek-right {
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+}
+
+.tf-cheek-leds {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.tf-cheek-toggle {
+  position: relative;
+  width: 11px;
+  height: 18px;
+  border-radius: 99px;
+  background: #2B2E34;
+  border: 1.5px solid #1B1B1B;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.55);
+}
+
+.tf-cheek-toggle::after {
+  content: "";
+  position: absolute;
+  left: 1px;
+  right: 1px;
+  top: 2px;
+  height: 7px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #FFFFFF 0%, #B8BCC4 100%);
+  border: 1px solid #2B2E34;
+}
+
+.tf-cheek-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.tf-cheek-bar {
+  width: 10px;
+  height: 5px;
+  border-radius: 1.5px;
+  background: #D0D3DA;
+  border: 1px solid #3A3D45;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+.tf-cheek-bar.is-orange {
+  background: var(--tf-signal-orange);
+  border-color: #1B1B1B;
+}
+
+.tf-cheek-dials {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+/* ----------------------------------------------------------------------------
+ * 2B. MODE-AWARE SLEEK OVERWORLD TOP BAR (.tf-hud-top.tf-mode-overworld)
+ * Matches 03_decimal_boulevard.jpg — zero diorama obstruction!
+ * ---------------------------------------------------------------------------- */
+.tf-hud-top.tf-mode-overworld {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  top: 10px;
+  left: 12px;
+  right: 12px;
+}
+
+.tf-hud-top.tf-mode-overworld .tf-pod-battle-body,
+.tf-hud-top.tf-mode-overworld .tf-mode-pill {
+  display: none;
+}
+
+.tf-hud-top.tf-mode-overworld .tf-pod-player {
+  padding: 8px 20px 8px 18px;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #F6F5F0 0%, #E7E4DC 100%);
+  box-shadow:
+    0 3px 0 rgba(27, 27, 27, 0.25),
+    inset 0 1.5px 0 #FFFFFF,
+    inset 0 0 0 2px rgba(255, 255, 255, 0.35);
+}
+
+/* Signal Orange Right End-Cap Tab on Overworld Zone Nameplate */
+.tf-hud-top.tf-mode-overworld .tf-pod-player::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: -7px;
+  width: 7px;
+  height: 18px;
+  transform: translateY(-50%);
+  background: linear-gradient(180deg, #FF743F 0%, var(--tf-signal-orange) 60%, #D94210 100%);
+  border: 1.5px solid var(--tf-ink-carbon);
+  border-left: none;
+  border-radius: 0 4px 4px 0;
+  box-shadow: 0 2px 0 rgba(27, 27, 27, 0.25);
+}
+
+.tf-hud-top.tf-mode-overworld .tf-ow-nameplate {
+  display: flex;
+  align-items: center;
+  padding: 0 6px;
+}
+
+.tf-ow-nameplate-text {
+  font-family: var(--tf-font-sans);
+  font-size: 13.5px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  color: var(--tf-ink-carbon);
+  white-space: nowrap;
+}
+
+.tf-hud-top.tf-mode-overworld .tf-pod-center {
+  padding: 5px 9px;
+  border-radius: 8px;
+  flex-direction: row;
+  align-items: center;
+  background: linear-gradient(180deg, #F5F4EF 0%, #E6E3DB 100%);
+}
+
+.tf-hud-top.tf-mode-overworld .tf-pod-target {
+  padding: 5px 18px;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #F6F5F0 0%, #E7E4DC 100%);
+  box-shadow:
+    0 3px 0 rgba(27, 27, 27, 0.25),
+    inset 0 1.5px 0 #FFFFFF,
+    inset 0 0 0 2px rgba(255, 255, 255, 0.35);
+}
+
+.tf-hud-top.tf-mode-overworld .tf-ow-odometer {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 4px;
+}
+
+.tf-ow-odometer-text {
+  font-family: var(--tf-font-sans);
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  color: var(--tf-ink-carbon);
+  white-space: nowrap;
+}
+
+/* ----------------------------------------------------------------------------
+ * 2C. BATTLE POD INTERNAL TELEMETRY STYLES
+ * ---------------------------------------------------------------------------- */
 .tf-pod-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 6px;
-  border-bottom: 1px solid var(--tf-console-seam);
+  border-bottom: 1px solid #C6C8CE;
   padding-bottom: 4px;
 }
 
 .tf-pod-header-right {
-  gap: 8px;
+  gap: 7px;
 }
 
 .tf-pod-title {
-  font-size: 11px;
-  font-weight: 800;
+  font-size: 10.5px;
+  font-weight: 900;
   letter-spacing: 0.08em;
   color: var(--tf-ink-carbon);
   white-space: nowrap;
@@ -156,11 +542,11 @@
   gap: 4px;
   padding: 2px 6px;
   border-radius: 99px;
-  background: #E5E3DC;
-  border: 1px solid var(--tf-console-seam);
+  background: #DFE1E6;
+  border: 1px solid #B6B9C1;
   font-family: var(--tf-font-mono);
   font-size: 10px;
-  font-weight: 700;
+  font-weight: 800;
 }
 
 .tf-abacus-led.is-boosted {
@@ -183,12 +569,12 @@
 
 .tf-hp-fraction {
   font-family: var(--tf-font-mono);
-  font-size: 10px;
-  font-weight: 700;
+  font-size: 9.5px;
+  font-weight: 800;
   color: #4A4D54;
 }
 
-/* Countable 10-Pip Rows with 5-Pip Subitizing Mid-Gap */
+/* Countable 10-Pip Rows with Recessed Sockets & 5-Pip Subitizing Break */
 .tf-pip-grid {
   display: flex;
   flex-direction: column;
@@ -198,32 +584,35 @@
 .tf-pip-row {
   display: inline-flex;
   align-items: center;
-  gap: 2px;
+  gap: 2.5px;
 }
 
 .tf-pip {
   width: 11px;
   height: 11px;
-  border-radius: 2px;
+  border-radius: 2.5px;
   border: 1.5px solid var(--tf-ink-carbon);
-  background: #DFDDD6;
+  background: #D7D8DC;
+  box-shadow: inset 0 1.5px 1.5px rgba(0, 0, 0, 0.22);
   display: inline-block;
 }
 
 .tf-pip-row > .tf-pip:nth-child(5) {
-  margin-right: 4px;
+  margin-right: 5px;
 }
 
 .tf-pip-hp.is-filled {
-  background: #2D936C;
+  background: linear-gradient(180deg, #3BB084 0%, #26825F 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
 }
 
 .tf-pip-hp.is-filled.is-low {
-  background: var(--tf-scarlet-fold);
+  background: linear-gradient(180deg, #E55A3E 0%, var(--tf-scarlet-fold) 100%);
 }
 
 .tf-pip-stab.is-filled {
-  background: var(--tf-signal-orange);
+  background: linear-gradient(180deg, #FF7845 0%, var(--tf-signal-orange) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
 }
 
 .tf-armor-row {
@@ -233,23 +622,24 @@
 .tf-armor-tag {
   font-family: var(--tf-font-mono);
   font-size: 9px;
-  font-weight: 800;
+  font-weight: 900;
   color: var(--tf-cobalt-arc);
   margin-right: 4px;
 }
 
 .tf-armor-row > .tf-pip:nth-of-type(6) {
-  margin-right: 4px;
+  margin-right: 5px;
 }
 
 .tf-pip-armor.is-filled {
-  background: var(--tf-cobalt-arc);
+  background: linear-gradient(180deg, #4B83F2 0%, var(--tf-cobalt-arc) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
 }
 
 /* Center Status & Switches Pod */
 .tf-pod-center {
   align-items: center;
-  padding: 6px 9px;
+  padding: 6px 10px;
   gap: 5px;
 }
 
@@ -258,10 +648,11 @@
   font-size: 10px;
   font-weight: 800;
   letter-spacing: 0.08em;
-  padding: 2px 8px;
+  padding: 2px 9px;
   border-radius: 99px;
-  background: var(--tf-ink-carbon);
+  background: #1B1E23;
   color: var(--tf-binder-ivory);
+  border: 1px solid #0B0D10;
   white-space: nowrap;
 }
 
@@ -277,9 +668,10 @@
   align-items: center;
   gap: 5px;
   padding: 3px 7px 3px 5px;
-  background: #E7E5DE;
+  background: linear-gradient(180deg, #EFECE5 0%, #E1DED6 100%);
   border: 1.5px solid var(--tf-ink-carbon);
   border-radius: 99px;
+  box-shadow: inset 0 1px 0 #FFFFFF;
   font-family: var(--tf-font-mono);
   font-size: 10px;
   font-weight: 800;
@@ -291,8 +683,9 @@
   width: 24px;
   height: 12px;
   border-radius: 99px;
-  background: #A9A69E;
+  background: #9EA0A6;
   border: 1px solid var(--tf-ink-carbon);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35);
   display: inline-block;
 }
 
@@ -309,7 +702,7 @@
 }
 
 .tf-hw-switch.is-on {
-  background: #D8F3E5;
+  background: linear-gradient(180deg, #E2F7EC 0%, #CBEEDB 100%);
   border-color: #1B4D3E;
 }
 
@@ -327,11 +720,11 @@
   align-items: center;
   gap: 4px;
   padding: 3px 7px;
-  background: #FAF7F0;
+  background: linear-gradient(180deg, #FCFBF8 0%, #ECE9E2 100%);
   color: var(--tf-ink-carbon);
   border: 1.5px solid var(--tf-ink-carbon);
   border-radius: 5px;
-  box-shadow: 0 2px 0 var(--tf-ink-carbon);
+  box-shadow: 0 2px 0 var(--tf-ink-carbon), inset 0 1px 0 #FFFFFF;
   font-family: var(--tf-font-mono);
   font-size: 10px;
   font-weight: 800;
@@ -351,16 +744,16 @@
 }
 
 .tf-patch-key.is-available {
-  background: #E2F8EE;
+  background: linear-gradient(180deg, #EAFBF2 0%, #D3F3E2 100%);
   border-color: #1B4D3E;
 }
 
 .tf-folio-key {
-  background: #FFF3D1;
+  background: linear-gradient(180deg, #FFF7DF 0%, #F7E5B2 100%);
 }
 
 .tf-retreat-key {
-  background: #FDE5DE;
+  background: linear-gradient(180deg, #FEECE7 0%, #F9D5CA 100%);
 }
 
 .tf-mute-key.is-muted .tf-led-audio {
@@ -370,8 +763,8 @@
 /* Right Target Pod Details */
 .tf-target-sub {
   font-family: var(--tf-font-mono);
-  font-size: 10px;
-  font-weight: 700;
+  font-size: 9.5px;
+  font-weight: 800;
   color: #373A40;
   white-space: nowrap;
   overflow: hidden;
@@ -397,11 +790,11 @@
 
 .tf-stamps-folio {
   font-family: var(--tf-font-mono);
-  font-size: 10px;
+  font-size: 9.5px;
   font-weight: 800;
   letter-spacing: 0.05em;
   color: #4A4D54;
-  border-top: 1px solid var(--tf-console-seam);
+  border-top: 1px solid #C6C8CE;
   padding-top: 3px;
 }
 
@@ -438,110 +831,260 @@
 
 /* ----------------------------------------------------------------------------
  * 3. BOTTOM OP-TEN SYNTHESIZER DECK (#hud-bottom)
+ * Matches 02_opten_battle.jpg: OP-1 top instrument strip + 4 machined zones
  * ---------------------------------------------------------------------------- */
 .tf-hud-bottom {
   position: absolute;
   left: 10px;
   right: 10px;
-  bottom: 10px;
+  bottom: 8px;
   z-index: 20;
 }
 
 .tf-opten-chassis {
-  background: var(--tf-console-putty);
-  border: var(--tf-border-ink);
-  border-radius: var(--tf-radius-chassis);
-  box-shadow: var(--tf-shadow-hard), inset 0 1px 0 #FFFFFF;
-  padding: 7px 10px 9px;
+  position: relative;
+  background: linear-gradient(180deg, #F6F7F9 0%, #E7E8EC 62%, #DCDEE4 100%);
+  border: 2px solid var(--tf-ink-carbon);
+  border-radius: 13px;
+  box-shadow:
+    0 5px 0 rgba(27, 27, 27, 0.36),
+    inset 0 2px 0 #FFFFFF,
+    inset 0 -2px 0 rgba(0, 0, 0, 0.1);
+  padding: 6px 14px 7px;
   display: flex;
   flex-direction: column;
   gap: 6px;
 }
 
-.tf-opten-header {
+/* OP-1 Top Instrument Strip */
+.tf-opten-instrument-strip {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 12px;
+  padding: 2px 10px 6px;
+  border-bottom: 1.5px solid #C2C5CC;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+.tf-inst-cluster {
+  display: flex;
+  align-items: center;
   gap: 10px;
-  border-bottom: 1px solid var(--tf-console-seam);
-  padding-bottom: 4px;
-  font-family: var(--tf-font-mono);
+}
+
+.tf-inst-knobs {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.tf-inst-toggles {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 2px;
+}
+
+.tf-synth-pin {
+  position: relative;
+  display: inline-block;
+  width: 6px;
+  height: 15px;
+  border-radius: 99px;
+  background: #2B2E34;
+  border: 1px solid #14161A;
+}
+
+.tf-synth-pin::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 1px;
+  height: 6px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #FFFFFF 0%, #B4B8C0 100%);
+}
+
+.tf-synth-pin.is-alt::after {
+  top: auto;
+  bottom: 1px;
+}
+
+.tf-inst-center {
+  gap: 10px;
+}
+
+.tf-inst-leds {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 6px;
+  border-radius: 4px;
+  background: #DCDFE5;
+  border: 1px solid #B7BBC4;
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.14);
 }
 
 .tf-opten-brand {
+  font-family: var(--tf-font-mono);
   font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  color: #252830;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+.tf-opten-matrix {
+  font-family: var(--tf-font-mono);
+  font-size: 9.5px;
   font-weight: 800;
-  letter-spacing: 0.12em;
-  color: var(--tf-ink-carbon);
+  letter-spacing: 0.1em;
+  color: #484C56;
+  white-space: nowrap;
 }
 
-.tf-opten-specs {
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  color: #6B6E75;
-}
-
-.tf-opten-hint {
-  font-size: 10px;
-  font-weight: 700;
-  color: #3A3D45;
-}
-
+/* Main 4-Zone Instrument Body */
 .tf-opten-body {
   display: grid;
-  grid-template-columns: minmax(380px, 1.35fr) 232px minmax(310px, 1fr) 106px;
-  gap: 10px;
+  grid-template-columns: minmax(384px, 1.38fr) 222px minmax(318px, 1fr) 128px;
+  gap: 0;
   align-items: stretch;
 }
 
-/* Recessed #2B2E34 Magnetic Rail Groove */
+.tf-rail-zone,
+.tf-keys-zone,
+.tf-readout-zone {
+  padding-right: 10px;
+  border-right: 1px solid #C2C5CC;
+  box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.65);
+}
+
+.tf-keys-zone,
+.tf-readout-zone,
+.tf-fire-zone {
+  padding-left: 10px;
+}
+
+.tf-zone-caption-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 3px;
+}
+
+.tf-zone-caption {
+  font-family: var(--tf-font-mono);
+  font-size: 8.5px;
+  font-weight: 900;
+  letter-spacing: 0.11em;
+  color: #545862;
+  white-space: nowrap;
+}
+
+.tf-zone-caption-center {
+  text-align: center;
+  margin-top: 3px;
+}
+
+.tf-opten-hint {
+  font-family: var(--tf-font-mono);
+  font-size: 8.5px;
+  font-weight: 700;
+  color: #5B5F69;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Zone 1: Single-Row Recessed #2B2E34 Brushed-Charcoal Magnetic Rail Groove */
 .tf-rail-zone {
   display: flex;
   flex-direction: column;
+  justify-content: space-between;
 }
 
 .tf-magnetic-rail {
+  --tf-rail-unit: 20px;
+  position: relative;
   flex: 1;
-  min-height: 92px;
-  background: var(--tf-rail-groove);
+  min-height: 68px;
+  background:
+    linear-gradient(180deg, #21242A 0%, #2B2E34 45%, #23262C 100%);
   border: 2px solid var(--tf-ink-carbon);
   border-radius: 8px;
-  box-shadow: inset 0 3px 0 rgba(0, 0, 0, 0.45), inset 0 -1px 0 rgba(255, 255, 255, 0.08);
-  padding: 7px 8px;
+  box-shadow:
+    inset 0 3px 5px rgba(0, 0, 0, 0.58),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.1),
+    0 1px 0 #FFFFFF;
+  padding: 6px 9px;
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
-  align-content: center;
-  gap: 6px;
-  overflow-x: auto;
+  justify-content: flex-start;
+  gap: 5px;
+  overflow: hidden;
 }
 
-/* Proportional Integer Snap-Block (width = value * 24px) */
+/* Horizontal recessed magnetic track slot behind the blocks */
+.tf-magnetic-rail::before {
+  content: "";
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  top: 50%;
+  height: 10px;
+  transform: translateY(-50%);
+  border-radius: 99px;
+  background: linear-gradient(180deg, #14161A 0%, #1F2228 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.7);
+  pointer-events: none;
+}
+
+/* Molded Physical Proportional Integer Snap-Block */
 .tf-snap-block {
   position: relative;
-  height: 36px;
-  min-width: 24px;
+  z-index: 1;
+  height: 46px;
+  min-width: 18px;
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 0 5px;
+  justify-content: center;
+  gap: 3px;
+  padding: 0 4px;
   border: 2px solid var(--tf-ink-carbon);
-  border-radius: 5px;
-  box-shadow: 0 3px 0 #111317, inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  border-radius: 6px;
+  box-shadow:
+    0 4px 0 #101216,
+    inset 0 2px 0 rgba(255, 255, 255, 0.5),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.22);
   color: #FAF7F0;
   font-family: var(--tf-font-mono);
-  font-weight: 800;
-  font-size: 12px;
-  background-image: repeating-linear-gradient(
-    to right,
-    transparent 0px,
-    transparent 23px,
-    rgba(27, 27, 27, 0.24) 23px,
-    rgba(27, 27, 27, 0.24) 24px
-  );
-  transition: transform 80ms ease;
+  font-weight: 900;
+  font-size: 13px;
+  background-image:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 45%, rgba(0, 0, 0, 0.14) 100%),
+    repeating-linear-gradient(
+      to right,
+      transparent 0px,
+      transparent calc(var(--tf-rail-unit) - 1px),
+      rgba(27, 27, 27, 0.24) calc(var(--tf-rail-unit) - 1px),
+      rgba(27, 27, 27, 0.24) var(--tf-rail-unit)
+    );
+  transition: transform 80ms ease, box-shadow 80ms ease;
+}
+
+.tf-snap-block.is-compact {
+  padding: 0 2px;
+  font-size: 11px;
+}
+
+.tf-snap-block.is-compact .tf-block-tag {
+  display: none;
 }
 
 .tf-snap-block.is-dark-ink {
@@ -550,23 +1093,32 @@
 
 .tf-snap-block:hover:not(:disabled) {
   transform: translateY(-2px);
+  box-shadow:
+    0 6px 0 #101216,
+    inset 0 2px 0 rgba(255, 255, 255, 0.62),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.22);
 }
 
 .tf-snap-block:active:not(:disabled) {
-  transform: translateY(1px);
-  box-shadow: 0 1px 0 #111317;
+  transform: translateY(2px);
+  box-shadow:
+    0 2px 0 #101216,
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
 }
 
 .tf-snap-block.is-on-rail {
-  opacity: 0.32;
-  transform: translateY(1px);
-  box-shadow: none;
+  opacity: 0.3;
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #101216;
   cursor: default;
 }
 
 .tf-snap-block.is-ten-rod {
   border-color: #FFF3B0;
-  box-shadow: 0 3px 0 #111317, 0 0 0 2px var(--tf-mustard-ten);
+  box-shadow:
+    0 4px 0 #101216,
+    0 0 0 2px var(--tf-mustard-ten),
+    inset 0 2px 0 rgba(255, 255, 255, 0.6);
 }
 
 .tf-snap-block.is-split-selected {
@@ -576,40 +1128,44 @@
 }
 
 .tf-block-num {
-  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.2);
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.25);
 }
 
 .tf-snap-block.is-dark-ink .tf-block-num {
-  text-shadow: none;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45);
 }
 
 .tf-block-tag {
-  font-size: 9px;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  opacity: 0.92;
+  font-size: 8.5px;
+  font-weight: 900;
+  letter-spacing: 0.03em;
+  opacity: 0.9;
 }
 
-/* Sculpted PBT Mechanical Keycaps */
+/* Zone 2: Sculpted Concave Square PBT Mechanical Keycaps */
 .tf-keys-zone {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 5px;
+  gap: 4px;
 }
 
 .tf-keycap-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 5px;
 }
 
 .tf-keycap {
-  background: #F7F5EF;
+  background:
+    radial-gradient(ellipse at 50% 42%, #FAF9F5 0%, #EFECE4 72%, #E3DFD5 100%);
   color: var(--tf-ink-carbon);
   border: 2px solid var(--tf-ink-carbon);
-  border-radius: var(--tf-radius-key);
-  box-shadow: 0 3px 0 var(--tf-ink-carbon), inset 0 1px 0 #FFFFFF;
+  border-radius: 7px;
+  box-shadow:
+    0 3px 0 var(--tf-ink-carbon),
+    inset 0 2px 2px rgba(255, 255, 255, 0.9),
+    inset 0 -2px 3px rgba(0, 0, 0, 0.1);
   padding: 5px 6px;
   font-family: var(--tf-font-mono);
   font-size: 11px;
@@ -619,32 +1175,62 @@
   transition: transform 70ms ease, box-shadow 70ms ease;
 }
 
+.tf-keycap-sculpted {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  min-height: 36px;
+  padding: 3px 2px;
+}
+
+.tf-key-glyph {
+  font-size: 14px;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.tf-key-sub {
+  font-size: 8px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  color: #3D414A;
+  line-height: 1;
+}
+
 .tf-keycap:hover:not(:disabled) {
-  background: #FFFFFF;
+  background: radial-gradient(ellipse at 50% 42%, #FFFFFF 0%, #F4F2EC 78%, #E7E4DC 100%);
 }
 
 .tf-keycap:active:not(:disabled) {
   transform: translateY(2px);
-  box-shadow: 0 1px 0 var(--tf-ink-carbon);
+  box-shadow:
+    0 1px 0 var(--tf-ink-carbon),
+    inset 0 1px 2px rgba(0, 0, 0, 0.14);
 }
 
 .tf-keycap:disabled {
-  opacity: 0.42;
+  opacity: 0.44;
   cursor: not-allowed;
   box-shadow: 0 1px 0 rgba(27, 27, 27, 0.4);
 }
 
 .tf-key-op {
-  background: #E8EEFA;
+  background: radial-gradient(ellipse at 50% 42%, #F8FAFE 0%, #E7EDF8 75%, #D8E1F2 100%);
 }
 
 .tf-key-tool.is-active {
-  background: var(--tf-cobalt-arc);
+  background: linear-gradient(180deg, #3B76F2 0%, var(--tf-cobalt-arc) 100%);
   color: #FAF7F0;
 }
 
+.tf-key-tool.is-active .tf-key-sub {
+  color: #E0EAFF;
+}
+
 .tf-key-fuse.is-ready {
-  background: var(--tf-mustard-ten);
+  background: linear-gradient(180deg, #F5C45B 0%, var(--tf-mustard-ten) 100%);
   color: var(--tf-ink-carbon);
 }
 
@@ -654,7 +1240,7 @@
 }
 
 .tf-key-undo {
-  background: #EFECE5;
+  background: radial-gradient(ellipse at 50% 42%, #F6F4EE 0%, #E8E4DB 78%, #DCD7CC 100%);
 }
 
 /* Compact Pre-Allocated Split-Choice Bar */
@@ -662,8 +1248,8 @@
   display: flex;
   align-items: center;
   gap: 4px;
-  padding: 4px 6px;
-  background: #2B2E34;
+  padding: 3px 5px;
+  background: #23262C;
   color: #FAF7F0;
   border: 1.5px solid var(--tf-ink-carbon);
   border-radius: 6px;
@@ -671,7 +1257,7 @@
 
 .tf-split-prompt {
   font-family: var(--tf-font-mono);
-  font-size: 9px;
+  font-size: 8.5px;
   font-weight: 800;
   white-space: nowrap;
 }
@@ -679,21 +1265,21 @@
 .tf-split-digits {
   display: flex;
   align-items: center;
-  gap: 3px;
+  gap: 2.5px;
   flex-wrap: wrap;
 }
 
 .tf-split-digit-key {
-  width: 20px;
-  height: 20px;
+  width: 19px;
+  height: 19px;
   padding: 0;
   border: 1.5px solid var(--tf-ink-carbon);
   border-radius: 4px;
   background: #FAF7F0;
   color: var(--tf-ink-carbon);
   font-family: var(--tf-font-mono);
-  font-size: 11px;
-  font-weight: 800;
+  font-size: 10.5px;
+  font-weight: 900;
   box-shadow: 0 2px 0 #0E1012;
 }
 
@@ -701,16 +1287,12 @@
   background: var(--tf-mustard-ten);
 }
 
-/* Center-Right Split-Flap Readout & Status LEDs */
+/* Zone 3: Center-Right Recessed Split-Flap Readout & Status LEDs */
 .tf-readout-zone {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 5px;
-  padding: 6px 8px;
-  background: #E7E5DE;
-  border: 1px solid var(--tf-console-seam);
-  border-radius: 8px;
+  gap: 4px;
 }
 
 .tf-led-strip {
@@ -718,6 +1300,11 @@
   align-items: center;
   justify-content: space-between;
   gap: 6px;
+  padding: 3px 7px;
+  background: #DCDFE6;
+  border: 1px solid #C1C4CC;
+  border-radius: 5px;
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.12);
 }
 
 .tf-led-chip {
@@ -725,20 +1312,21 @@
   align-items: center;
   gap: 4px;
   font-family: var(--tf-font-mono);
-  font-size: 9px;
-  font-weight: 800;
+  font-size: 8.5px;
+  font-weight: 900;
   letter-spacing: 0.05em;
-  color: #363940;
+  color: #32353D;
 }
 
 .tf-eval-note {
   font-family: var(--tf-font-mono);
-  font-size: 10px;
+  font-size: 9.5px;
   font-weight: 800;
   color: #373A40;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  padding: 0 2px;
 }
 
 .tf-eval-note.is-bullseye {
@@ -753,11 +1341,12 @@
   color: var(--tf-scarlet-fold);
 }
 
-/* Far-Right Signal Orange [ENTER · FIRE] Trigger Keycap */
+/* Zone 4: Far-Right Chunky Beveled Signal Orange [ENTER · FIRE] Keycap */
 .tf-fire-zone {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  justify-content: space-between;
+  gap: 4px;
 }
 
 .tf-key-fire {
@@ -766,36 +1355,55 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
-  background: var(--tf-signal-orange);
-  color: #FFFFFF;
-  border-color: var(--tf-ink-carbon);
-  box-shadow: 0 4px 0 var(--tf-ink-carbon), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  padding: 8px 6px;
+  background: linear-gradient(180deg, #FF743F 0%, var(--tf-signal-orange) 56%, #DF4410 100%);
+  color: #1B1B1B;
+  border: 2px solid var(--tf-ink-carbon);
+  border-radius: 8px;
+  box-shadow:
+    0 5px 0 var(--tf-ink-carbon),
+    inset 0 2px 0 rgba(255, 255, 255, 0.42),
+    inset 0 -3px 0 rgba(120, 28, 0, 0.25);
 }
 
 .tf-key-fire:hover:not(:disabled) {
-  background: #FF6E38;
+  background: linear-gradient(180deg, #FF8352 0%, #FF672E 58%, #E64A16 100%);
+}
+
+.tf-key-fire:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 var(--tf-ink-carbon), inset 0 1px 0 rgba(255, 255, 255, 0.3);
 }
 
 .tf-key-fire.is-primed {
-  box-shadow: 0 4px 0 var(--tf-ink-carbon), 0 0 0 2px var(--tf-mustard-ten);
-}
-
-.tf-fire-sub {
-  font-size: 9px;
-  letter-spacing: 0.08em;
-  opacity: 0.92;
+  box-shadow:
+    0 5px 0 var(--tf-ink-carbon),
+    0 0 0 2.5px var(--tf-mustard-ten),
+    inset 0 2px 0 rgba(255, 255, 255, 0.55);
 }
 
 .tf-fire-main {
-  font-size: 16px;
+  font-family: var(--tf-font-mono);
+  font-size: 11px;
   font-weight: 900;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.04em;
+  color: #FFFFFF;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.28);
+  white-space: nowrap;
+}
+
+.tf-fire-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  margin-top: 2px;
 }
 
 .tf-clear-key {
+  padding: 2px 6px;
+  font-size: 8.5px;
   justify-content: center;
-  font-size: 9px;
 }
 
 /* ----------------------------------------------------------------------------
@@ -805,7 +1413,7 @@
   position: absolute;
   inset: 0;
   z-index: 40;
-  background: rgba(20, 24, 28, 0.72);
+  background: rgba(18, 22, 26, 0.74);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -813,12 +1421,16 @@
 }
 
 .tf-latch-card {
-  width: min(500px, 100%);
-  background: var(--tf-console-putty);
-  border: var(--tf-border-ink);
-  border-radius: 12px;
-  box-shadow: 6px 6px 0 rgba(27, 27, 27, 0.45), inset 0 1px 0 #FFFFFF;
-  padding: 14px 16px;
+  position: relative;
+  width: min(510px, 100%);
+  background: linear-gradient(180deg, #F6F7F9 0%, #E5E7EC 100%);
+  border: 2px solid var(--tf-ink-carbon);
+  border-radius: 14px;
+  box-shadow:
+    0 8px 0 rgba(27, 27, 27, 0.45),
+    inset 0 2px 0 #FFFFFF,
+    inset 0 -2px 0 rgba(0, 0, 0, 0.08);
+  padding: 16px 20px 18px;
   display: flex;
   flex-direction: column;
   gap: 11px;
@@ -828,8 +1440,16 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-bottom: 1.5px solid var(--tf-console-seam);
-  padding-bottom: 6px;
+  border-bottom: 1.5px solid #C2C5CC;
+  padding-bottom: 7px;
+  padding-left: 6px;
+  padding-right: 6px;
+}
+
+.tf-latch-title-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
 }
 
 .tf-latch-title {
@@ -843,12 +1463,21 @@
 .tf-latch-dmg-badge {
   font-family: var(--tf-font-mono);
   font-size: 11px;
-  font-weight: 800;
-  padding: 2px 7px;
-  border-radius: 4px;
-  background: var(--tf-scarlet-fold);
+  font-weight: 900;
+  padding: 2px 8px;
+  border-radius: 5px;
+  background: linear-gradient(180deg, #E25437 0%, var(--tf-scarlet-fold) 100%);
   color: #FAF7F0;
   border: 1.5px solid var(--tf-ink-carbon);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+.tf-latch-prompt-bezel {
+  padding: 3px;
+  border-radius: 9px;
+  background: linear-gradient(180deg, #1E2127 0%, #30343D 100%);
+  border: 1.5px solid #14161A;
+  box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.6), 0 1px 0 #FFFFFF;
 }
 
 .tf-latch-prompt {
@@ -856,11 +1485,11 @@
   font-size: 18px;
   font-weight: 900;
   text-align: center;
-  padding: 8px 10px;
-  background: #1B1E23;
+  padding: 9px 10px;
+  background: linear-gradient(180deg, #21242B 0%, #15171C 100%);
   color: #FAF7F0;
-  border: 2px solid var(--tf-ink-carbon);
-  border-radius: 7px;
+  border: 1px solid #0B0D10;
+  border-radius: 6px;
   letter-spacing: 0.05em;
 }
 
@@ -868,11 +1497,14 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
-  padding: 10px;
+  gap: 7px;
+  padding: 11px 10px;
   background: var(--tf-binder-ivory);
-  border: 1.5px solid var(--tf-console-seam);
+  background-image: radial-gradient(#CFCAC0 1px, transparent 1px);
+  background-size: 12px 12px;
+  border: 1.5px solid #B8B5AC;
   border-radius: 8px;
+  box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.08);
 }
 
 .tf-latch-pip-row {
@@ -882,30 +1514,39 @@
 }
 
 .tf-latch-pip {
-  width: 26px;
-  height: 26px;
+  width: 27px;
+  height: 27px;
   border-radius: 5px;
   border: 2px solid var(--tf-ink-carbon);
-  background: #E8E5DC;
+  background: #E7E3DA;
+  box-shadow: inset 0 2px 2px rgba(0, 0, 0, 0.16);
   display: inline-block;
 }
 
 .tf-latch-pip-row > .tf-latch-pip:nth-child(5) {
-  margin-right: 10px;
+  margin-right: 11px;
 }
 
 .tf-latch-pip.is-filled-red {
-  background: var(--tf-scarlet-fold);
+  background: linear-gradient(180deg, #E85E42 0%, var(--tf-scarlet-fold) 65%, #A93016 100%);
+  box-shadow:
+    0 2px 0 rgba(27, 27, 27, 0.35),
+    inset 0 2px 0 rgba(255, 255, 255, 0.42),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.22);
 }
 
 .tf-latch-pip.is-ghost-orange {
-  background: #FFF1E8;
+  background: #FFF3E8;
   border: 2px dashed var(--tf-signal-orange);
+  box-shadow: inset 0 0 0 2px rgba(255, 90, 31, 0.14);
 }
 
 .tf-latch-pip.is-latched {
-  background: var(--tf-cobalt-arc);
+  background: linear-gradient(180deg, #4B83F2 0%, var(--tf-cobalt-arc) 70%, #1D4ED8 100%);
   border: 2px solid var(--tf-ink-carbon);
+  box-shadow:
+    0 2px 0 rgba(27, 27, 27, 0.35),
+    inset 0 2px 0 rgba(255, 255, 255, 0.45);
 }
 
 .tf-latch-timer-zone {
@@ -917,35 +1558,41 @@
 .tf-latch-timer-wrap {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 9px;
 }
 
 .tf-latch-timer-track {
+  position: relative;
   flex: 1;
-  height: 12px;
-  background: #2B2E34;
+  height: 14px;
+  padding: 2px;
+  background: linear-gradient(180deg, #1E2127 0%, #2C3038 100%);
   border: 1.5px solid var(--tf-ink-carbon);
   border-radius: 99px;
+  box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.6), 0 1px 0 #FFFFFF;
   overflow: hidden;
 }
 
 .tf-latch-timer-fill {
   height: 100%;
   width: 100%;
-  background: var(--tf-mustard-ten);
+  border-radius: 99px;
+  background: linear-gradient(180deg, #F6C55A 0%, var(--tf-mustard-ten) 65%, #C98A1F 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
   transition: width 60ms linear;
 }
 
 .tf-latch-timer-fill.is-urgent {
-  background: var(--tf-scarlet-fold);
+  background: linear-gradient(180deg, #F06246 0%, var(--tf-scarlet-fold) 70%, #A93016 100%);
 }
 
 .tf-latch-timer-sec {
   font-family: var(--tf-font-mono);
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 900;
   min-width: 42px;
   text-align: right;
+  color: #252830;
 }
 
 .tf-latch-cozy-badge {
@@ -984,44 +1631,92 @@
 .tf-latch-keypad {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
-  gap: 6px;
+  gap: 7px;
 }
 
 .tf-latch-key {
-  padding: 9px 0;
+  padding: 10px 0;
   font-size: 15px;
+  font-weight: 900;
+  border-radius: 8px;
+  box-shadow:
+    0 4px 0 var(--tf-ink-carbon),
+    inset 0 2px 3px rgba(255, 255, 255, 0.92),
+    inset 0 -3px 3px rgba(0, 0, 0, 0.1);
 }
 
 .tf-latch-key.is-selected {
-  background: var(--tf-mustard-ten);
+  background: linear-gradient(180deg, #F5C45B 0%, var(--tf-mustard-ten) 100%);
 }
 
 .tf-latch-key.is-correct {
-  background: var(--tf-cobalt-arc);
+  background: linear-gradient(180deg, #4B83F2 0%, var(--tf-cobalt-arc) 100%);
   color: #FAF7F0;
 }
 
 /* ----------------------------------------------------------------------------
- * 5. OVERWORLD BAR, STATION MODAL, DRAFTS BLUEPRINT & TITLE OVERLAY
+ * 5. OVERWORLD BAR (#overworld-bar — sculpted white PBT keycap strip),
+ *    STATION MODAL, DRAFTS BLUEPRINT & TITLE OVERLAY
  * ---------------------------------------------------------------------------- */
 .tf-overworld-bar {
   position: absolute;
   left: 50%;
-  bottom: 12px;
+  bottom: 10px;
   transform: translateX(-50%);
   z-index: 22;
-  background: var(--tf-console-putty);
-  border: var(--tf-border-ink);
+  background: linear-gradient(180deg, #F6F5F0 0%, #E5E2DA 100%);
+  border: 2px solid var(--tf-ink-carbon);
   border-radius: 10px;
-  box-shadow: var(--tf-shadow-hard), inset 0 1px 0 #FFFFFF;
-  padding: 7px 12px;
+  box-shadow:
+    0 4px 0 rgba(27, 27, 27, 0.28),
+    inset 0 1.5px 0 #FFFFFF,
+    inset 0 -1.5px 0 rgba(0, 0, 0, 0.08);
+  padding: 6px 10px;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 7px;
   font-family: var(--tf-font-mono);
-  font-size: 11px;
-  font-weight: 800;
+  font-size: 10.5px;
+  font-weight: 900;
   max-width: calc(100% - 24px);
+}
+
+.tf-overworld-bar > span {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 9px;
+  background: radial-gradient(ellipse at 50% 42%, #FFFFFF 0%, #F1EFE9 78%, #E5E1D8 100%);
+  border: 1.5px solid var(--tf-ink-carbon);
+  border-radius: 6px;
+  box-shadow:
+    0 2px 0 var(--tf-ink-carbon),
+    inset 0 1px 0 #FFFFFF;
+  color: #1E2128 !important;
+  letter-spacing: 0.04em;
+}
+
+.tf-overworld-bar .tf-micro-key {
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 9.5px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  box-shadow:
+    0 2.5px 0 var(--tf-ink-carbon),
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.7),
+    inset 0 -2px 2px rgba(0, 0, 0, 0.08);
+}
+
+.tf-overworld-bar .tf-micro-key:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow:
+    0 3.5px 0 var(--tf-ink-carbon),
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.85);
+}
+
+.tf-overworld-bar .tf-micro-key:active:not(:disabled) {
+  transform: translateY(1.5px);
+  box-shadow: 0 1px 0 var(--tf-ink-carbon);
 }
 
 .tf-station-overlay,
@@ -1048,10 +1743,10 @@
   width: min(760px, 100%);
   max-height: calc(100% - 16px);
   overflow-y: auto;
-  background: var(--tf-console-putty);
-  border: var(--tf-border-ink);
+  background: linear-gradient(180deg, #F6F7F9 0%, #E7E8EC 100%);
+  border: 2px solid var(--tf-ink-carbon);
   border-radius: 12px;
-  box-shadow: 6px 6px 0 rgba(27, 27, 27, 0.42), inset 0 1px 0 #FFFFFF;
+  box-shadow: 6px 6px 0 rgba(27, 27, 27, 0.42), inset 0 1.5px 0 #FFFFFF;
   padding: 16px 20px;
   display: flex;
   flex-direction: column;

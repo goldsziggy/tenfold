@@ -6,60 +6,130 @@
     <clipPath id="clip-wing"><rect x="0" y="0" width="224" height="232"/></clipPath>
     <clipPath id="clip-limb"><rect x="0" y="0" width="176" height="232"/></clipPath>
     <clipPath id="clip-eyelet"><rect x="0" y="0" width="48" height="48"/></clipPath>
-    <pattern id="riso-hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-      <line x1="0" y1="0" x2="0" y2="8" stroke="#1B1B1B" stroke-opacity="0.11" stroke-width="1.5"/>
+    
+    <pattern id="riso-hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(42)">
+      <line x1="0" y1="0" x2="0" y2="7" stroke="#1B1B1B" stroke-opacity="0.09" stroke-width="1.3"/>
     </pattern>
+    <pattern id="riso-dots" width="8" height="8" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="0.9" fill="#1B1B1B" fill-opacity="0.09"/>
+      <circle cx="6" cy="6" r="0.9" fill="#1B1B1B" fill-opacity="0.07"/>
+    </pattern>
+    <pattern id="wood-grain" width="18" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(-14)">
+      <path d="M 0 3 Q 9 1.5, 18 3 M 0 8.5 Q 9 10, 18 8.5" fill="none" stroke="#754C29" stroke-opacity="0.18" stroke-width="1.1"/>
+    </pattern>
+    <pattern id="paper-fold-grain" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(25)">
+      <line x1="0" y1="0" x2="0" y2="10" stroke="#1B1B1B" stroke-opacity="0.055" stroke-width="1"/>
+    </pattern>
+    <linearGradient id="grad-gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F6CF65"/>
+      <stop offset="55%" stop-color="#E5A93C"/>
+      <stop offset="100%" stop-color="#B57B1B"/>
+    </linearGradient>
+    <linearGradient id="grad-tape" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FCE07A"/>
+      <stop offset="60%" stop-color="#F0BF42"/>
+      <stop offset="100%" stop-color="#D49A24"/>
+    </linearGradient>
+    <linearGradient id="grad-brass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#EBC978"/>
+      <stop offset="50%" stop-color="#D4A44C"/>
+      <stop offset="100%" stop-color="#7A561E"/>
+    </linearGradient>
+    <linearGradient id="grad-bakelite" x1="0" y1="0" x2="0.8" y2="1">
+      <stop offset="0%" stop-color="#FFFDF6"/>
+      <stop offset="55%" stop-color="#FAF5E6"/>
+      <stop offset="100%" stop-color="#EFE7D4"/>
+    </linearGradient>
+    <linearGradient id="grad-beech" x1="0" y1="0" x2="0.6" y2="1">
+      <stop offset="0%" stop-color="#F0D9B5"/>
+      <stop offset="55%" stop-color="#E3C598"/>
+      <stop offset="100%" stop-color="#C89F72"/>
+    </linearGradient>
+    <linearGradient id="grad-scarlet" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0%" stop-color="#E85D3F"/>
+      <stop offset="55%" stop-color="#D14124"/>
+      <stop offset="100%" stop-color="#9A2B15"/>
+    </linearGradient>
+    <linearGradient id="grad-steel" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#EEF1F4"/>
+      <stop offset="55%" stop-color="#D4D9DF"/>
+      <stop offset="100%" stop-color="#8F98A3"/>
+    </linearGradient>
+  
   </defs>
   <g id="base_torso" transform="translate(16, 16)" clip-path="url(#clip-torso)" stroke-linejoin="round" stroke-linecap="round">
     
-        <!-- Isometric Single Beechwood [1] Base-10 Unit Cube -->
-        <!-- Top beveled face -->
-        <polygon points="56,98 82,76 168,76 142,98" fill="#F6CF75" stroke="#1B1B1B" stroke-width="3"/>
-        <!-- Right isometric side face -->
-        <polygon points="142,98 168,76 168,162 142,184" fill="#C89F72" stroke="#1B1B1B" stroke-width="3"/>
-        <!-- Front main unit face -->
-        <rect x="56" y="98" width="86" height="86" rx="5" fill="#E3C598" stroke="#1B1B1B" stroke-width="3.2"/>
-        <rect x="64" y="106" width="70" height="70" rx="3" fill="#F3E5AB" stroke="#9F7448" stroke-width="2"/>
-        <!-- Laser-etched giant [1] -->
-        <text x="99" y="144" dy="0.35em" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="42" fill="#1B1B1B" text-anchor="middle" >1</text>
-        <!-- Back little wooden peg foot -->
-        <rect x="68" y="184" width="24" height="28" rx="8" fill="#9F7448" stroke="#1B1B1B" stroke-width="2.8"/>
+        <!-- Tactile Isometric 3D Stained-Beechwood [1] Base-10 Unit Cube -->
+        
+    <!-- Top isometric face -->
+    <polygon points="56,98 80,78 166,78 142,98" fill="#F9DC8A" stroke="#1B1B1B" stroke-width="2.6" stroke-linejoin="round"/>
+    <!-- Right isometric side face -->
+    <polygon points="142,98 166,78 166,164 142,184" fill="#C89F72" stroke="#1B1B1B" stroke-width="2.6" stroke-linejoin="round"/>
+    <!-- Front face -->
+    <rect x="56" y="98" width="86" height="86" fill="url(#grad-beech)" stroke="#1B1B1B" stroke-width="2.6" stroke-linejoin="round"/>
+    <rect x="56" y="98" width="86" height="86" fill="url(#wood-grain)"/>
+    <rect x="59.5" y="101.5" width="79" height="79" rx="2" fill="none" stroke="#FFFDF6" stroke-opacity="0.35" stroke-width="1.2"/>
+    <line x1="58" y1="100" x2="140" y2="100" stroke="#FFFDF6" stroke-opacity="0.35" stroke-width="1.3"/>
+  
+        <!-- Carved recessed center panel with single brass unit stud (symmetrical!) -->
+        <rect x="66" y="108" width="66" height="66" rx="5" fill="#F4E6B8" stroke="#946B40" stroke-width="2"/>
+        <rect x="66" y="108" width="66" height="66" rx="5" fill="url(#wood-grain)"/>
+        <!-- Giant crisp geometric single-unit column bar (reads as "1" facing BOTH left and right!) -->
+        <rect x="92" y="118" width="14" height="46" rx="3" fill="#1B1B1B"/>
+        <rect x="95" y="121" width="4" height="40" rx="1.5" fill="#3E3B36"/>
+        <!-- Turned wooden back peg foot grounded at y=212 -->
+        <rect x="68" y="184" width="24" height="28" rx="8" fill="#946B40" stroke="#1B1B1B" stroke-width="2.5"/>
       
   </g>
   <g id="head_dial" transform="translate(264, 16)" clip-path="url(#clip-head)" stroke-linejoin="round" stroke-linecap="round">
     
-        <!-- Expressive Unit-Mite Eyes & Brass Antenna Crest -->
-        <line x1="112" y1="128" x2="112" y2="74" stroke="#1B1B1B" stroke-width="3.5"/>
-        <circle cx="112" cy="66" r="14" fill="#FF5A1F" stroke="#1B1B1B" stroke-width="2.8"/>
-        <text x="112" y="66" dy="0.35em" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="12" fill="#FFFDF6" text-anchor="middle" >+1</text>
-        <!-- Cute visor-eyes riding top of cube -->
-        <rect x="74" y="114" width="76" height="36" rx="14" fill="#FFFDF6" stroke="#1B1B1B" stroke-width="3"/>
-        <circle cx="96" cy="132" r="6.5" fill="#1B1B1B"/>
-        <circle cx="128" cy="132" r="6.5" fill="#1B1B1B"/>
-        <circle cx="98" cy="130" r="2.2" fill="#FFFDF6"/>
-        <circle cx="130" cy="130" r="2.2" fill="#FFFDF6"/>
+        <!-- Coiled brass antenna & glossy signal-orange magnetic sphere -->
+        <line x1="112" y1="126" x2="112" y2="74" stroke="#1B1B1B" stroke-width="3.2"/>
+        <circle cx="112" cy="64" r="14" fill="#FF5A1F" stroke="#1B1B1B" stroke-width="2.5"/>
+        <circle cx="107" cy="59" r="4" fill="#FF8657"/>
+        <!-- Sleek Bauhaus visor-eyes perched atop cube -->
+        
+    <!-- 3D extruded bakelite depth slab -->
+    <rect x="77" y="116" width="80" height="36" rx="13" fill="#DDD2B8" stroke="#1B1B1B" stroke-width="2.5"/>
+    <!-- Side bevel bridge corners -->
+    <polygon points="148.1,114 153.1,118 156,146.8 151,142.8" fill="#DDD2B8"/>
+    <!-- Main front ivory bakelite face -->
+    <rect x="72" y="112" width="80" height="36" rx="13" fill="url(#grad-bakelite)" stroke="#1B1B1B" stroke-width="2.5"/>
+    <!-- Subtle inner molded bevel rim -->
+    <rect x="75" y="115" width="74" height="30" rx="10" fill="none" stroke="#C6B99B" stroke-opacity="0.55" stroke-width="1.3"/>
+    <!-- Top-left polished bakelite specular highlight -->
+    <path d="M 85 115.2 L 139 115.2" fill="none" stroke="#FFFDF6" stroke-width="2" stroke-linecap="round" stroke-opacity="0.9"/>
+  
+        <circle cx="95" cy="130" r="6.2" fill="#1B1B1B"/>
+        <circle cx="129" cy="130" r="6.2" fill="#1B1B1B"/>
+        <circle cx="97" cy="128" r="2.2" fill="#FFFDF6"/>
+        <circle cx="131" cy="128" r="2.2" fill="#FFFDF6"/>
       
   </g>
   <g id="wing_flap" transform="translate(16, 264)" clip-path="url(#clip-wing)" stroke-linejoin="round" stroke-linecap="round">
     
-        <!-- Tiny paper "UNIT" badge flap -->
-        <polygon points="164,118 112,86 102,138 158,144" fill="#E5A93C" stroke="#1B1B1B" stroke-width="2.8"/>
-        <text x="132" y="118" dy="0.35em" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="14" fill="#1B1B1B" text-anchor="middle" >1x</text>
+        <!-- Cute wooden magnetic dowel fin -->
+        <polygon points="164,120 114,92 108,140 160,144" fill="url(#grad-gold)" stroke="#1B1B1B" stroke-width="2.5"/>
+        <polygon points="164,120 114,92 108,140 160,144" fill="url(#wood-grain)"/>
+        
+    <circle cx="132" cy="120" r="4" fill="#D4A44C" stroke="#1B1B1B" stroke-width="1.3"/>
+    <circle cx="130.9" cy="118.9" r="1.4" fill="#FFFDF6"/>
+  
       
   </g>
   <g id="fore_limb" transform="translate(264, 264)" clip-path="url(#clip-limb)" stroke-linejoin="round" stroke-linecap="round">
     
-        <!-- Bouncy front wooden foot -->
-        <rect x="34" y="20" width="28" height="44" rx="10" fill="#E5A93C" stroke="#1B1B1B" stroke-width="3"/>
+        <!-- Bouncy carved beechwood front peg foot -->
+        <rect x="34" y="18" width="26" height="46" rx="10" fill="url(#grad-gold)" stroke="#1B1B1B" stroke-width="2.5"/>
       
   </g>
   <g id="brass_eyelet" transform="translate(452, 264)" clip-path="url(#clip-eyelet)" stroke-linejoin="round" stroke-linecap="round">
     
-    <circle cx="24" cy="24" r="14" fill="#E5A93C" stroke="#1B1B1B" stroke-width="2.6"/>
-    <circle cx="24" cy="24" r="10.2" fill="#F6CF75" stroke="#B87C1E" stroke-width="1.5"/>
-    <path d="M 16 18 A 10 10 0 0 1 30 16" fill="none" stroke="#FFFDF6" stroke-width="2" stroke-linecap="round"/>
-    <circle cx="24" cy="24" r="5.2" fill="#1B1B1B"/>
-    <circle cx="24" cy="24" r="2.2" fill="#FAF7F0"/>
+    <circle cx="24" cy="24" r="6.2" fill="url(#grad-brass)" stroke="#1B1B1B" stroke-width="1.8"/>
+    <circle cx="24" cy="24" r="4.4" fill="none" stroke="#EBC978" stroke-width="0.9" stroke-opacity="0.85"/>
+    <path d="M 20.6 21.4 A 4.4 4.4 0 0 1 26.8 20.8" fill="none" stroke="#FFFDF6" stroke-width="1.3" stroke-linecap="round"/>
+    <circle cx="24" cy="24" r="2.3" fill="#7A561E" stroke="#1B1B1B" stroke-width="1"/>
+    <circle cx="24.2" cy="24.2" r="1.1" fill="#3D290D"/>
   
   </g>
 </svg>

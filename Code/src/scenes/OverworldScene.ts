@@ -13,7 +13,6 @@ const STAGE_H = 800;
 const INK = '#1B1B1B';
 const IVORY = '#FAF7F0';
 const KRAFT_LIGHT = '#D8B384';
-const KRAFT_MID = '#C89F72';
 const KRAFT_DARK = '#A57B50';
 const BEECH = '#E3C598';
 const COBALT = '#2563EB';
@@ -322,280 +321,910 @@ export class OverworldScene {
   }
 
   private paintSpreadDirect(ctx: CanvasRenderingContext2D): void {
-    // 1. Sunlit Oak Drafting Desk
+    ctx.save();
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+
+    // 1. Sunlit Warm Oak / Beechwood Drafting Tabletop (#D5B387)
     const deskGrad = ctx.createLinearGradient(0, 0, STAGE_W, STAGE_H);
-    deskGrad.addColorStop(0, '#DFC197');
-    deskGrad.addColorStop(0.5, '#C8A170');
-    deskGrad.addColorStop(1, '#AE8353');
+    deskGrad.addColorStop(0, '#E6CAA0');
+    deskGrad.addColorStop(0.45, '#D5B387');
+    deskGrad.addColorStop(0.82, '#C29B6B');
+    deskGrad.addColorStop(1, '#AE8556');
     ctx.fillStyle = deskGrad;
     ctx.fillRect(0, 0, STAGE_W, STAGE_H);
 
-    // Horizontal warm wood grain planks
-    ctx.strokeStyle = 'rgba(92, 60, 28, 0.14)';
-    ctx.lineWidth = 1.5;
-    for (let y = 40; y < STAGE_H; y += 54) {
+    // Subtle horizontal oak planks + organic wavy wood grain fibers (baked once!)
+    for (let py = 36; py < STAGE_H; py += 58) {
+      // Alternating subtle plank warmth
+      ctx.fillStyle = (py / 58) % 2 === 0 ? 'rgba(255, 245, 224, 0.06)' : 'rgba(92, 58, 24, 0.05)';
+      ctx.fillRect(0, py, STAGE_W, 58);
+
+      // Plank seam groove
+      ctx.strokeStyle = 'rgba(86, 54, 24, 0.17)';
+      ctx.lineWidth = 1.4;
       ctx.beginPath();
-      ctx.moveTo(0, y);
-      ctx.lineTo(STAGE_W, y);
+      ctx.moveTo(0, py);
+      ctx.lineTo(STAGE_W, py);
       ctx.stroke();
+
+      // Subtle wavy oak grain lines inside each plank
+      ctx.strokeStyle = 'rgba(110, 72, 34, 0.08)';
+      ctx.lineWidth = 1;
+      for (let g = 0; g < 3; g += 1) {
+        const gy = py + 14 + g * 16;
+        ctx.beginPath();
+        ctx.moveTo(0, gy);
+        ctx.bezierCurveTo(
+          320,
+          gy + ((g + py) % 2 === 0 ? 4 : -4),
+          760,
+          gy + ((g + py) % 2 === 0 ? -3 : 3),
+          STAGE_W,
+          gy + 1
+        );
+        ctx.stroke();
+      }
     }
 
-    // Soft warm studio sunlight beams from top-left window
+    // Warm sunlit diagonal window beams streaming from upper-left (matches 03_decimal_boulevard.jpg!)
     ctx.save();
-    ctx.fillStyle = 'rgba(255, 250, 235, 0.14)';
+    const sunGrad = ctx.createLinearGradient(0, 0, 560, 440);
+    sunGrad.addColorStop(0, 'rgba(255, 251, 236, 0.30)');
+    sunGrad.addColorStop(0.55, 'rgba(255, 248, 224, 0.11)');
+    sunGrad.addColorStop(1, 'rgba(255, 248, 224, 0)');
+    ctx.fillStyle = sunGrad;
     ctx.beginPath();
     ctx.moveTo(0, 0);
-    ctx.lineTo(440, 0);
-    ctx.lineTo(220, 320);
-    ctx.lineTo(0, 260);
+    ctx.lineTo(540, 0);
+    ctx.lineTo(310, 440);
+    ctx.lineTo(0, 320);
+    ctx.closePath();
+    ctx.fill();
+
+    // Soft window mullion sun-stripe highlight
+    ctx.fillStyle = 'rgba(255, 250, 232, 0.12)';
+    ctx.beginPath();
+    ctx.moveTo(110, 0);
+    ctx.lineTo(240, 0);
+    ctx.lineTo(80, 260);
+    ctx.lineTo(0, 200);
     ctx.closePath();
     ctx.fill();
     ctx.restore();
 
-    // Desk accessories: Bottom green cutting mat peek, set-square on left, pencil on right
+    // Desk accessories: Bottom viridian cutting mat + brass vernier calipers + set-square + pencil
     this.paintDeskProps(ctx);
 
-    // 2. Open Hardcover Storybook Shadow & Blue Cloth Binding
-    ctx.save();
-    drawRoundedRect(ctx, 74, 134, 1140, 584, 10);
-    ctx.fillStyle = 'rgba(32, 22, 12, 0.34)';
+    // 2. Open Hardcover Pop-Up Storybook Spread Shadow & Slate-Cobalt Cloth Cover
+    // Wide ambient table shadow
+    drawRoundedRect(ctx, 74, 140, 1148, 578, 12);
+    ctx.fillStyle = 'rgba(34, 22, 10, 0.22)';
+    ctx.fill();
+    // Tight grounded book contact shadow
+    drawRoundedRect(ctx, 70, 134, 1146, 576, 10);
+    ctx.fillStyle = 'rgba(28, 18, 8, 0.34)';
     ctx.fill();
 
-    // Hardcover cobalt-slate cloth cover
-    drawRoundedRect(ctx, 68, 124, 1144, 584, 8);
-    ctx.fillStyle = '#335C7A';
+    // Deep slate-cobalt cloth hardcover binding peeking around perimeter
+    const coverGrad = ctx.createLinearGradient(62, 124, 1218, 706);
+    coverGrad.addColorStop(0, '#36607E');
+    coverGrad.addColorStop(0.5, '#2A506B');
+    coverGrad.addColorStop(1, '#1E3C52');
+    drawRoundedRect(ctx, 64, 124, 1152, 578, 9);
+    ctx.fillStyle = coverGrad;
     ctx.fill();
-    ctx.lineWidth = 2.4;
+    ctx.lineWidth = 2.2;
     ctx.strokeStyle = INK;
     ctx.stroke();
 
-    // Stacked page thickness edges (bottom left & bottom right)
-    ctx.fillStyle = '#DFD5C0';
-    ctx.fillRect(84, 672, 548, 22);
-    ctx.fillRect(648, 672, 548, 22);
-    ctx.strokeStyle = '#8F826C';
-    ctx.lineWidth = 1;
-    for (let py = 676; py <= 690; py += 4) {
-      ctx.beginPath();
-      ctx.moveTo(86, py);
-      ctx.lineTo(632, py);
-      ctx.moveTo(648, py);
-      ctx.lineTo(1194, py);
-      ctx.stroke();
-    }
+    // Spine hinge recess tab at bottom center of cloth binding
+    ctx.fillStyle = '#1B364A';
+    drawRoundedRect(ctx, 618, 684, 44, 22, 5);
+    ctx.fill();
     ctx.strokeStyle = INK;
-    ctx.lineWidth = 2;
-    ctx.strokeRect(84, 672, 548, 22);
-    ctx.strokeRect(648, 672, 548, 22);
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
 
-    // 3. Left Storybook Page (Unitville Plaza Ivory Courtyard)
-    ctx.fillStyle = '#F5EFE2';
-    ctx.fillRect(84, 138, 556, 534);
+    // Visible stacked cream paper page-edge striations along LEFT, RIGHT, and BOTTOM!
+    this.paintBookPageEdges(ctx);
 
-    // Subtle cobblestone / architectural dot-grid courtyard floor
-    ctx.fillStyle = 'rgba(138, 118, 92, 0.24)';
-    for (let gx = 104; gx < 610; gx += 22) {
-      for (let gy = 160; gy < 656; gy += 22) {
-        ctx.fillRect(gx, gy, 2.5, 2.5);
+    // 3. Left Storybook Page (Unitville Plaza Warm Ivory Courtyard + Cobblestone Promenade)
+    const leftPageGrad = ctx.createLinearGradient(86, 140, 640, 668);
+    leftPageGrad.addColorStop(0, '#F7F1E4');
+    leftPageGrad.addColorStop(0.75, '#EFE6D4');
+    leftPageGrad.addColorStop(1, '#E2D6BF');
+    ctx.fillStyle = leftPageGrad;
+    ctx.fillRect(86, 140, 554, 528);
+
+    // Subtle sage paper-grass lawn borders along top-left & front-right plaza rim
+    ctx.fillStyle = '#C2CF8E';
+    ctx.beginPath();
+    ctx.moveTo(86, 140);
+    ctx.lineTo(590, 140);
+    ctx.quadraticCurveTo(560, 200, 490, 224);
+    ctx.lineTo(240, 250);
+    ctx.quadraticCurveTo(130, 320, 120, 440);
+    ctx.lineTo(86, 440);
+    ctx.closePath();
+    ctx.fill();
+
+    // Subtle sage lawn island by the river edge (matches 03_decimal_boulevard.jpg!)
+    ctx.beginPath();
+    ctx.moveTo(492, 480);
+    ctx.quadraticCurveTo(558, 466, 594, 526);
+    ctx.quadraticCurveTo(604, 622, 552, 668);
+    ctx.lineTo(440, 668);
+    ctx.quadraticCurveTo(476, 590, 492, 480);
+    ctx.closePath();
+    ctx.fillStyle = '#B8C984';
+    ctx.fill();
+
+    // Subtle archival dot-grid overlay across plaza page
+    ctx.fillStyle = 'rgba(128, 108, 82, 0.22)';
+    for (let gx = 104; gx < 596; gx += 22) {
+      for (let gy = 158; gy < 654; gy += 22) {
+        ctx.fillRect(gx, gy, 2.2, 2.2);
       }
     }
 
-    // Warm stone plaza promenade arcs
-    ctx.strokeStyle = 'rgba(165, 132, 92, 0.32)';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.ellipse(340, 480, 175, 110, 0, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.ellipse(340, 480, 95, 58, 0, 0, Math.PI * 2);
-    ctx.stroke();
+    // Warm stone-cobble circular plaza paving (baked once!)
+    this.paintCobblestonePlaza(ctx);
 
-    // 4. Right Storybook Page Base (Warm Kraft Desert / Wild Diorama)
-    ctx.fillStyle = '#EAD8BE';
-    ctx.fillRect(640, 138, 556, 534);
+    // 4. Right Storybook Page Base (Warm Sunlit Kraft / Terracotta Desert Diorama)
+    const rightPageGrad = ctx.createLinearGradient(640, 140, 1194, 668);
+    rightPageGrad.addColorStop(0, '#E3D1B6');
+    rightPageGrad.addColorStop(0.5, '#EAD8BE');
+    rightPageGrad.addColorStop(1, '#DEC49F');
+    ctx.fillStyle = rightPageGrad;
+    ctx.fillRect(640, 140, 554, 528);
 
-    // 5. Three Layered Corrugated-Cardboard Wild Diorama Plateaus on Right Page
+    // Subtle kraft paper speckle on right page
+    let seed = 9091;
+    for (let i = 0; i < 650; i += 1) {
+      seed = (seed * 16807) % 2147483647;
+      const sx = 648 + (seed % 540);
+      seed = (seed * 16807) % 2147483647;
+      const sy = 146 + (seed % 516);
+      ctx.fillStyle = i % 2 === 0 ? 'rgba(255, 248, 232, 0.14)' : 'rgba(110, 74, 38, 0.08)';
+      ctx.fillRect(sx, sy, 2, 1.5);
+    }
+
+    // 5. Three Multi-Tiered Sculpted Corrugated-Cardboard Wild Plateaus on Right Page
     this.paintWildPlateaus(ctx);
 
-    // 6. Center Spine Cut-Paper Stepped River
+    // 6. Center Spine — 6 Overlapping Sinuous Cut-Paper River Wave Strata with Cast Shadows!
     this.paintCutPaperRiver(ctx);
 
-    // Book inner border & center spine stitch crease
+    // Crisp inner page border frame
     ctx.strokeStyle = INK;
-    ctx.lineWidth = 2.2;
-    ctx.strokeRect(84, 138, 1112, 534);
+    ctx.lineWidth = 2;
+    ctx.strokeRect(86, 140, 1108, 528);
 
-    // Spine valley shading
-    const spineGrad = ctx.createLinearGradient(618, 0, 662, 0);
-    spineGrad.addColorStop(0, 'rgba(27, 27, 27, 0)');
-    spineGrad.addColorStop(0.5, 'rgba(27, 27, 27, 0.22)');
-    spineGrad.addColorStop(1, 'rgba(27, 27, 27, 0)');
+    // Realistic central spine curve valley shadow & highlight
+    const spineGrad = ctx.createLinearGradient(610, 0, 670, 0);
+    spineGrad.addColorStop(0, 'rgba(27, 22, 16, 0)');
+    spineGrad.addColorStop(0.42, 'rgba(27, 22, 16, 0.18)');
+    spineGrad.addColorStop(0.5, 'rgba(22, 18, 12, 0.34)');
+    spineGrad.addColorStop(0.54, 'rgba(255, 250, 238, 0.18)');
+    spineGrad.addColorStop(0.68, 'rgba(27, 22, 16, 0.08)');
+    spineGrad.addColorStop(1, 'rgba(27, 22, 16, 0)');
     ctx.fillStyle = spineGrad;
-    ctx.fillRect(618, 138, 44, 534);
+    ctx.fillRect(610, 140, 60, 528);
 
-    // Decorative Plaza Picket Fences & Pop-Up Trees (static perimeter framing)
+    // Decorative Plaza Picket Fences, Cast-Iron Streetlamps, Park Benches & Origami Trees
     this.paintPlazaFencesAndTrees(ctx);
 
     ctx.restore();
   }
 
-  private paintDeskProps(ctx: CanvasRenderingContext2D): void {
-    // Bottom viridian cutting mat peeking out beneath the storybook
-    ctx.fillStyle = '#1B4D3E';
-    ctx.fillRect(210, 728, 860, 72);
-    ctx.strokeStyle = 'rgba(250, 247, 240, 0.28)';
-    ctx.lineWidth = 1;
+  private paintBookPageEdges(ctx: CanvasRenderingContext2D): void {
+    // Left stacked cream page edges (14px thick)
+    ctx.fillStyle = '#E6DEC9';
+    ctx.fillRect(72, 146, 14, 522);
+    ctx.strokeStyle = '#9D8F76';
+    ctx.lineWidth = 0.9;
     ctx.beginPath();
-    for (let x = 230; x < 1060; x += 28) {
-      ctx.moveTo(x, 728);
-      ctx.lineTo(x, 800);
-    }
-    for (let y = 746; y < 800; y += 24) {
-      ctx.moveTo(210, y);
-      ctx.lineTo(1070, y);
+    for (let px = 75; px < 85; px += 3) {
+      ctx.moveTo(px, 148);
+      ctx.lineTo(px, 666);
     }
     ctx.stroke();
     ctx.strokeStyle = INK;
-    ctx.lineWidth = 2;
-    ctx.strokeRect(210, 728, 860, 72);
+    ctx.lineWidth = 1.6;
+    ctx.strokeRect(72, 146, 14, 522);
 
-    // Wooden triangular drafting set-square on left desk edge
-    ctx.save();
-    ctx.translate(22, 540);
-    ctx.rotate(-0.24);
+    // Right stacked cream page edges (14px thick)
+    ctx.fillStyle = '#DCD3BC';
+    ctx.fillRect(1194, 146, 14, 522);
+    ctx.strokeStyle = '#92846C';
+    ctx.lineWidth = 0.9;
     ctx.beginPath();
-    ctx.moveTo(-40, 90);
-    ctx.lineTo(52, 90);
-    ctx.lineTo(-40, -56);
-    ctx.closePath();
-    ctx.fillStyle = BEECH;
-    ctx.fill();
-    ctx.lineWidth = 2;
+    for (let px = 1197; px < 1207; px += 3) {
+      ctx.moveTo(px, 148);
+      ctx.lineTo(px, 666);
+    }
+    ctx.stroke();
     ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.6;
+    ctx.strokeRect(1194, 146, 14, 522);
+
+    // Bottom stacked cream page edges curving gently into the central spine!
+    // Left half
+    ctx.beginPath();
+    ctx.moveTo(72, 668);
+    ctx.lineTo(638, 668);
+    ctx.lineTo(638, 692);
+    ctx.quadraticCurveTo(618, 686, 588, 692);
+    ctx.lineTo(78, 692);
+    ctx.closePath();
+    ctx.fillStyle = '#E5DCC7';
+    ctx.fill();
+
+    // Right half
+    ctx.beginPath();
+    ctx.moveTo(642, 668);
+    ctx.lineTo(1208, 668);
+    ctx.lineTo(1202, 692);
+    ctx.lineTo(692, 692);
+    ctx.quadraticCurveTo(662, 686, 642, 692);
+    ctx.closePath();
+    ctx.fillStyle = '#DFD5BE';
+    ctx.fill();
+
+    // Fine horizontal stacked paper-leaf striations
+    ctx.strokeStyle = '#998B72';
+    ctx.lineWidth = 0.95;
+    ctx.beginPath();
+    for (let py = 672; py <= 688; py += 3.5) {
+      ctx.moveTo(76, py);
+      ctx.lineTo(635, py);
+      ctx.moveTo(645, py);
+      ctx.lineTo(1204, py);
+    }
+    ctx.stroke();
+
+    // Crisp outline on bottom page blocks
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.8;
+    ctx.strokeRect(76, 668, 562, 24);
+    ctx.strokeRect(642, 668, 562, 24);
+  }
+
+  private paintCobblestonePlaza(ctx: CanvasRenderingContext2D): void {
+    ctx.save();
+    // Clip to left page
+    ctx.beginPath();
+    ctx.rect(88, 142, 548, 524);
+    ctx.clip();
+
+    const cx = 336;
+    const cy = 486;
+
+    // Warm paved plaza base ellipse
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, 224, 152, 0, 0, Math.PI * 2);
+    ctx.fillStyle = '#E6D7BE';
+    ctx.fill();
+
+    // Concentric stone-cobble rings (hand-laid warm sand/taupe pavers!)
+    const stonePalette = ['#E9DCC4', '#DFCCA9', '#D6BE97', '#ECDFC8', '#CEB389'] as const;
+    const rings = [
+      { rx: 196, ry: 132, count: 44, sw: 18, sh: 10 },
+      { rx: 162, ry: 108, count: 38, sw: 17, sh: 9.5 },
+      { rx: 128, ry: 85, count: 30, sw: 16, sh: 9 },
+      { rx: 94, ry: 62, count: 22, sw: 15, sh: 8.5 },
+      { rx: 60, ry: 40, count: 14, sw: 14, sh: 8 },
+    ] as const;
+
+    for (let r = 0; r < rings.length; r += 1) {
+      const ring = rings[r];
+      for (let i = 0; i < ring.count; i += 1) {
+        const ang = (i / ring.count) * Math.PI * 2 + r * 0.23;
+        const px = cx + Math.cos(ang) * ring.rx;
+        const py = cy + Math.sin(ang) * ring.ry;
+        ctx.save();
+        ctx.translate(px, py);
+        ctx.rotate(Math.atan2(Math.cos(ang) * ring.ry, -Math.sin(ang) * ring.rx));
+        drawRoundedRect(ctx, -ring.sw * 0.5, -ring.sh * 0.5, ring.sw, ring.sh, 3);
+        ctx.fillStyle = stonePalette[(i * 3 + r) % stonePalette.length];
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(128, 102, 72, 0.34)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    // Center compass medallion ring
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, 28, 18, 0, 0, Math.PI * 2);
+    ctx.fillStyle = '#DFC9A4';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(110, 84, 54, 0.42)';
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  private paintDeskProps(ctx: CanvasRenderingContext2D): void {
+    // 1. Strip of Viridian Self-Healing Cutting Mat along bottom desk edge
+    const matX = 200;
+    const matY = 724;
+    const matW = 900;
+    const matH = 76;
+
+    ctx.fillStyle = 'rgba(28, 18, 8, 0.28)';
+    ctx.fillRect(matX + 3, matY + 3, matW, matH);
+
+    const matGrad = ctx.createLinearGradient(matX, matY, matX, STAGE_H);
+    matGrad.addColorStop(0, '#225F4D');
+    matGrad.addColorStop(1, '#174436');
+    ctx.fillStyle = matGrad;
+    ctx.fillRect(matX, matY, matW, matH);
+
+    ctx.strokeStyle = 'rgba(250, 247, 240, 0.25)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let x = matX + 20; x < matX + matW; x += 26) {
+      ctx.moveTo(x, matY + 8);
+      ctx.lineTo(x, STAGE_H);
+    }
+    for (let y = matY + 14; y < STAGE_H; y += 22) {
+      ctx.moveTo(matX + 12, y);
+      ctx.lineTo(matX + matW - 12, y);
+    }
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(250, 247, 240, 0.52)';
+    ctx.lineWidth = 1.4;
+    ctx.strokeRect(matX + 12, matY + 8, matW - 24, matH - 8);
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(matX, matY, matW, matH);
+
+    // 2. Realistic Brass Vernier Calipers resting across the bottom cutting mat (matches 03_decimal_boulevard.jpg!)
+    ctx.save();
+    ctx.translate(820, 766);
+    ctx.rotate(-0.18);
+
+    // Cast shadow
+    ctx.fillStyle = 'rgba(8, 22, 16, 0.34)';
+    ctx.fillRect(-26, -3, 186, 15);
+    ctx.fillRect(-16, -24, 18, 52);
+    ctx.fillRect(28, -22, 22, 48);
+
+    const brassGrad = ctx.createLinearGradient(0, -10, 0, 12);
+    brassGrad.addColorStop(0, '#F1D98A');
+    brassGrad.addColorStop(0.5, '#C89E44');
+    brassGrad.addColorStop(1, '#8D6A23');
+
+    // Main graduated scale bar
+    ctx.fillStyle = brassGrad;
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.6;
+    ctx.fillRect(-24, -6, 180, 13);
+    ctx.strokeRect(-24, -6, 180, 13);
+
+    // Fixed left caliper jaw
+    ctx.beginPath();
+    ctx.moveTo(-24, -6);
+    ctx.lineTo(-18, -28);
+    ctx.lineTo(-8, -28);
+    ctx.lineTo(-4, -6);
+    ctx.lineTo(-4, 24);
+    ctx.lineTo(-15, 24);
+    ctx.lineTo(-24, 12);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Sliding vernier carriage & jaw
+    ctx.beginPath();
+    ctx.moveTo(22, -9);
+    ctx.lineTo(54, -9);
+    ctx.lineTo(54, 10);
+    ctx.lineTo(36, 10);
+    ctx.lineTo(30, 24);
+    ctx.lineTo(20, 24);
+    ctx.lineTo(22, 10);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Upper vernier beak
+    ctx.beginPath();
+    ctx.moveTo(22, -9);
+    ctx.lineTo(26, -26);
+    ctx.lineTo(34, -26);
+    ctx.lineTo(36, -9);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Engraved millimeter ticks on scale bar
+    ctx.strokeStyle = '#3B280D';
+    ctx.lineWidth = 0.9;
+    ctx.beginPath();
+    for (let tx = 58; tx <= 148; tx += 6) {
+      ctx.moveTo(tx, -6);
+      ctx.lineTo(tx, tx % 18 === 0 ? 1 : -1);
+    }
     ctx.stroke();
     ctx.restore();
 
-    // Brass drafting pencil on bottom-right desk
+    // 3. Wooden Triangular Drafting Set-Square peeking in from left desk edge
     ctx.save();
-    ctx.translate(1030, 766);
-    ctx.rotate(-0.32);
-    ctx.fillStyle = BEECH;
-    ctx.fillRect(0, -6, 170, 12);
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = 1.8;
-    ctx.strokeRect(0, -6, 170, 12);
+    ctx.translate(16, 534);
+    ctx.rotate(-0.22);
+    ctx.fillStyle = 'rgba(38, 24, 10, 0.24)';
     ctx.beginPath();
-    ctx.moveTo(-22, 0);
+    ctx.moveTo(-36, 98);
+    ctx.lineTo(60, 98);
+    ctx.lineTo(-36, -54);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(-40, 92);
+    ctx.lineTo(54, 92);
+    ctx.lineTo(-40, -60);
+    ctx.closePath();
+    ctx.fillStyle = '#E8CE9F';
+    ctx.fill();
+    ctx.lineWidth = 1.8;
+    ctx.strokeStyle = INK;
+    ctx.stroke();
+
+    // Cutout inner triangle
+    ctx.beginPath();
+    ctx.moveTo(-24, 72);
+    ctx.lineTo(18, 72);
+    ctx.lineTo(-24, 2);
+    ctx.closePath();
+    ctx.fillStyle = '#C9A272';
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+
+    // 4. Wooden Ruler & Sharpened Drafting Pencil on bottom-right desk
+    ctx.save();
+    ctx.translate(1018, 760);
+    ctx.rotate(0.28);
+    ctx.fillStyle = 'rgba(22, 14, 6, 0.28)';
+    ctx.fillRect(0, 2, 165, 13);
+
+    // Raw cedar cone + graphite point
+    ctx.beginPath();
+    ctx.moveTo(-28, 0);
     ctx.lineTo(0, -6);
     ctx.lineTo(0, 6);
     ctx.closePath();
-    ctx.fillStyle = '#E8D5B5';
+    ctx.fillStyle = '#ECD2A6';
     ctx.fill();
+    ctx.lineWidth = 1.6;
+    ctx.strokeStyle = INK;
     ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(-28, 0);
+    ctx.lineTo(-17, -2.5);
+    ctx.lineTo(-17, 2.5);
+    ctx.closePath();
+    ctx.fillStyle = '#2B2E34';
+    ctx.fill();
+
+    // Natural beechwood barrel
+    ctx.fillStyle = '#E0B97C';
+    ctx.fillRect(0, -6, 150, 12);
+    ctx.fillStyle = '#C69755';
+    ctx.fillRect(0, 2, 150, 4);
+    ctx.strokeRect(0, -6, 150, 12);
+    ctx.restore();
+
+    // Tiny laser-cut balsa scraps on far bottom-right table
+    ctx.save();
+    ctx.translate(1162, 748);
+    ctx.fillStyle = '#E6CA9C';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.4;
+    ctx.fillRect(0, 0, 18, 12);
+    ctx.strokeRect(0, 0, 18, 12);
+    ctx.rotate(0.45);
+    ctx.fillRect(24, -8, 14, 14);
+    ctx.strokeRect(24, -8, 14, 14);
     ctx.restore();
   }
 
   private paintCutPaperRiver(ctx: CanvasRenderingContext2D): void {
+    // 6 overlapping sinuous cut-paper wave strata — each layer casts a crisp drop-shadow onto the one below!
     const layers = [
-      { spread: 64, color: '#BAE6FD' },
-      { spread: 48, color: '#38BDF8' },
-      { spread: 32, color: '#2563EB' },
-      { spread: 16, color: '#1E40AF' },
+      { spread: 72, shift: 0, color: '#EFF6FF', stroke: '#93C5FD' },
+      { spread: 58, shift: -3, color: '#BFDBFE', stroke: 'rgba(255,255,255,0.75)' },
+      { spread: 46, shift: 3, color: '#60A5FA', stroke: 'rgba(255,255,255,0.68)' },
+      { spread: 34, shift: -2, color: '#3B82F6', stroke: 'rgba(255,255,255,0.58)' },
+      { spread: 23, shift: 2, color: '#2563EB', stroke: 'rgba(255,255,255,0.48)' },
+      { spread: 12, shift: -1, color: '#1D4ED8', stroke: 'rgba(255,255,255,0.38)' },
     ] as const;
 
-    for (let i = 0; i < layers.length; i += 1) {
-      const { spread, color } = layers[i];
+    const traceRiverBand = (spread: number, shift: number): void => {
+      const cx = 640 + shift;
       ctx.beginPath();
-      ctx.moveTo(640 - spread - 10, 140);
-      ctx.bezierCurveTo(605 - spread, 270, 675 - spread, 420, 622 - spread, 540);
-      ctx.bezierCurveTo(596 - spread, 610, 646 - spread, 650, 640 - spread, 672);
-      ctx.lineTo(640 + spread, 672);
-      ctx.bezierCurveTo(646 + spread, 650, 596 + spread, 610, 622 + spread, 540);
-      ctx.bezierCurveTo(675 + spread, 420, 605 + spread, 270, 640 + spread + 10, 140);
+      ctx.moveTo(cx - spread - 12, 140);
+      ctx.bezierCurveTo(cx - 42 - spread, 252, cx + 44 - spread, 396, cx - 26 - spread, 526);
+      ctx.bezierCurveTo(cx - 52 - spread, 596, cx + 10 - spread, 646, cx - 4 - spread, 668);
+      ctx.lineTo(cx + 4 + spread, 668);
+      ctx.bezierCurveTo(cx + 12 + spread, 646, cx - 46 + spread, 596, cx - 22 + spread, 526);
+      ctx.bezierCurveTo(cx + 48 + spread, 396, cx - 38 + spread, 252, cx + spread + 12, 140);
       ctx.closePath();
+    };
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(548, 140, 184, 528);
+    ctx.clip();
+
+    for (let i = 0; i < layers.length; i += 1) {
+      const { spread, shift, color, stroke } = layers[i];
+
+      // Crisp offset drop-shadow cast by this cut-paper wave onto the stratum beneath!
+      ctx.save();
+      ctx.translate(i === 0 ? 0 : 4, 3);
+      traceRiverBand(spread + (i === 0 ? 2 : 0), shift);
+      ctx.fillStyle = i === 0 ? 'rgba(30, 58, 138, 0.24)' : 'rgba(15, 23, 42, 0.22)';
+      ctx.fill();
+      ctx.restore();
+
+      // Main cut-paper wave band
+      traceRiverBand(spread, shift);
       ctx.fillStyle = color;
       ctx.fill();
-      ctx.lineWidth = 1.6;
-      ctx.strokeStyle = i === 0 ? INK : 'rgba(250, 247, 240, 0.55)';
+      ctx.lineWidth = i === 0 ? 1.8 : 1.4;
+      ctx.strokeStyle = i === 0 ? INK : stroke;
       ctx.stroke();
     }
+
+    // Crisp foam-white paper wave crest slivers along the river flow
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(618, 224);
+    ctx.quadraticCurveTo(632, 260, 622, 294);
+    ctx.moveTo(654, 344);
+    ctx.quadraticCurveTo(664, 384, 646, 424);
+    ctx.moveTo(612, 496);
+    ctx.quadraticCurveTo(604, 540, 624, 582);
+    ctx.stroke();
+
+    ctx.restore();
   }
 
   private paintWildPlateaus(ctx: CanvasRenderingContext2D): void {
-    // Sub-Zone 3 (North Alpha Cliffs — high stacked corrugated mesa)
-    this.paintPlateauMesa(ctx, 738, 172, 434, 158, '#DFB384', '#B86A42');
+    // 1. Sub-Zone 3 (North Alpha Cliffs — high sculpted terracotta & kraft corrugated canyon mesa)
+    this.paintSculptedMesa(
+      ctx,
+      [
+        [726, 178],
+        [988, 168],
+        [1162, 182],
+        [1174, 292],
+        [1066, 314],
+        [814, 312],
+        [722, 272],
+      ],
+      '#E3BB8C',
+      '#B86741',
+      '#8D492A',
+      28
+    );
 
-    // Sub-Zone 2 (Middle Terrace Plateau)
-    this.paintPlateauMesa(ctx, 728, 336, 444, 154, '#D9AF80', '#B37E4D');
-
-    // Sub-Zone 1 (South Entry Plateau)
-    this.paintPlateauMesa(ctx, 718, 496, 454, 156, '#E4C295', '#C28A55');
-
-    // Pop-Up Origami Pine Trees & Folded Paper Cacti across plateaus
-    this.paintPaperTree(ctx, 766, 232, 0.85);
-    this.paintPaperTree(ctx, 1110, 294, 0.92);
-    this.paintPaperTree(ctx, 748, 412, 0.72);
-    this.paintOrigamiCactus(ctx, 902, 468, 0.85);
-    this.paintOrigamiCactus(ctx, 1126, 560, 1.0);
-    this.paintOrigamiCactus(ctx, 948, 630, 0.8);
-    this.paintOrigamiCactus(ctx, 764, 628, 0.72);
-  }
-
-  private paintPlateauMesa(
-    ctx: CanvasRenderingContext2D,
-    x: number,
-    y: number,
-    w: number,
-    h: number,
-    topColor: string,
-    sideColor: string
-  ): void {
-    const lipH = 18;
-    // Drop shadow
-    drawRoundedRect(ctx, x + 5, y + lipH + 4, w, h, 12);
-    ctx.fillStyle = 'rgba(42, 28, 14, 0.22)';
+    // Tall back red-terracotta folded cardboard cliff crag behind Trigonix (matches 03_decimal_boulevard.jpg!)
+    ctx.save();
+    // Cast shadow onto top mesa
+    ctx.beginPath();
+    ctx.moveTo(978, 246);
+    ctx.lineTo(1162, 254);
+    ctx.lineTo(1148, 274);
+    ctx.lineTo(956, 264);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(64, 30, 16, 0.24)';
     ctx.fill();
 
-    // Corrugated cliff skirt
-    drawRoundedRect(ctx, x, y + lipH, w, h, 12);
-    ctx.fillStyle = sideColor;
+    // Left sunlit crag face
+    ctx.beginPath();
+    ctx.moveTo(988, 244);
+    ctx.lineTo(1038, 162);
+    ctx.lineTo(1110, 158);
+    ctx.lineTo(1082, 248);
+    ctx.closePath();
+    ctx.fillStyle = '#D9865E';
     ctx.fill();
-    ctx.lineWidth = 2;
+    ctx.lineWidth = 1.8;
     ctx.strokeStyle = INK;
     ctx.stroke();
 
-    // Visible fluting notches along front skirt
-    ctx.strokeStyle = 'rgba(27, 27, 27, 0.28)';
-    ctx.lineWidth = 1.4;
+    // Right shaded terracotta crag face
     ctx.beginPath();
-    for (let fx = x + 16; fx < x + w - 16; fx += 12) {
-      ctx.moveTo(fx, y + h + 4);
-      ctx.lineTo(fx, y + h + lipH - 2);
+    ctx.moveTo(1110, 158);
+    ctx.lineTo(1156, 174);
+    ctx.lineTo(1152, 250);
+    ctx.lineTo(1082, 248);
+    ctx.closePath();
+    ctx.fillStyle = '#A85636';
+    ctx.fill();
+    ctx.stroke();
+
+    // Top flat cardboard plateau cap
+    ctx.beginPath();
+    ctx.moveTo(1038, 162);
+    ctx.lineTo(1078, 148);
+    ctx.lineTo(1148, 154);
+    ctx.lineTo(1156, 174);
+    ctx.lineTo(1110, 158);
+    ctx.closePath();
+    ctx.fillStyle = '#E8A882';
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+
+    // 2. Sub-Zone 2 (Middle Terrace Plateau — warm kraft sandstone ledge)
+    this.paintSculptedMesa(
+      ctx,
+      [
+        [716, 336],
+        [960, 328],
+        [1166, 344],
+        [1176, 464],
+        [1048, 480],
+        [758, 474],
+        [710, 428],
+      ],
+      '#DCBA8B',
+      '#B57B48',
+      '#8A5930',
+      24
+    );
+
+    // 3. Sub-Zone 1 (South Entry Plateau — wide foreground terraced kraft & terracotta mesa)
+    this.paintSculptedMesa(
+      ctx,
+      [
+        [702, 502],
+        [940, 492],
+        [1168, 504],
+        [1178, 632],
+        [1044, 650],
+        [754, 646],
+        [698, 594],
+      ],
+      '#E5C596',
+      '#C77E4D',
+      '#985B34',
+      20
+    );
+
+    // Pop-Up Faceted Origami Pine Trees, Folded Origami Cacti & Barrel Cacti across plateaus
+    this.paintPaperTree(ctx, 762, 246, 0.84);
+    this.paintPaperTree(ctx, 1118, 304, 0.90);
+    this.paintPaperTree(ctx, 744, 412, 0.72);
+    this.paintOrigamiCactus(ctx, 898, 466, 0.84);
+    this.paintOrigamiCactus(ctx, 1126, 566, 1.02);
+    this.paintBarrelCactus(ctx, 1086, 616, 0.92);
+    this.paintBarrelCactus(ctx, 944, 630, 0.84);
+    this.paintBarrelCactus(ctx, 766, 626, 0.76);
+  }
+
+  private paintSculptedMesa(
+    ctx: CanvasRenderingContext2D,
+    pts: ReadonlyArray<readonly [number, number]>,
+    topColor: string,
+    sideColor: string,
+    darkSideColor: string,
+    cliffH: number
+  ): void {
+    ctx.save();
+
+    // 1. 45-degree cast shadow onto lower tier / page
+    ctx.beginPath();
+    for (let i = 0; i < pts.length; i += 1) {
+      const px = pts[i][0] + 10;
+      const py = pts[i][1] + cliffH + 7;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(46, 26, 12, 0.24)';
+    ctx.fill();
+
+    // 2. Layered corrugated cutaway cardboard skirt (bottom stratum)
+    ctx.beginPath();
+    for (let i = 0; i < pts.length; i += 1) {
+      const px = pts[i][0];
+      const py = pts[i][1] + cliffH;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.fillStyle = darkSideColor;
+    ctx.fill();
+    ctx.lineWidth = 1.9;
+    ctx.strokeStyle = INK;
+    ctx.stroke();
+
+    // Mid stacked corrugated layer offset
+    ctx.beginPath();
+    for (let i = 0; i < pts.length; i += 1) {
+      const px = pts[i][0];
+      const py = pts[i][1] + cliffH * 0.52;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.fillStyle = sideColor;
+    ctx.fill();
+    ctx.lineWidth = 1.6;
+    ctx.strokeStyle = INK;
+    ctx.stroke();
+
+    // Visible sinusoidal corrugated fluting lines along front cliff edge!
+    // Front edge runs roughly along pts[3] -> pts[4] -> pts[5] -> pts[6]
+    ctx.strokeStyle = 'rgba(38, 22, 10, 0.34)';
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    for (let s = 3; s <= 5; s += 1) {
+      const p0 = pts[s];
+      const p1 = pts[s + 1];
+      const dist = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]);
+      const steps = Math.max(4, Math.floor(dist / 10));
+      for (let k = 1; k < steps; k += 1) {
+        const t = k / steps;
+        const fx = p0[0] + (p1[0] - p0[0]) * t;
+        const fy = p0[1] + (p1[1] - p0[1]) * t;
+        ctx.moveTo(fx, fy + 3);
+        ctx.lineTo(fx, fy + cliffH - 2);
+      }
     }
     ctx.stroke();
 
-    // Top walkable cardboard plateau surface
-    drawRoundedRect(ctx, x, y, w, h, 12);
+    // 3. Top walkable cardboard plateau plane
+    ctx.beginPath();
+    for (let i = 0; i < pts.length; i += 1) {
+      const px = pts[i][0];
+      const py = pts[i][1];
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
     ctx.fillStyle = topColor;
     ctx.fill();
-    ctx.lineWidth = 2;
+    ctx.lineWidth = 1.9;
     ctx.strokeStyle = INK;
     ctx.stroke();
+
+    // Subtle sunlit bevel highlight along upper-left rim
+    ctx.strokeStyle = 'rgba(255, 248, 232, 0.42)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(pts[0][0] + 4, pts[0][1] + 2);
+    ctx.lineTo(pts[1][0], pts[1][1] + 2);
+    ctx.lineTo(pts[2][0] - 4, pts[2][1] + 2);
+    ctx.stroke();
+
+    ctx.restore();
   }
 
   private paintPlazaFencesAndTrees(ctx: CanvasRenderingContext2D): void {
-    // Left perimeter pop-up paper trees
-    this.paintPaperTree(ctx, 126, 568, 0.96);
-    this.paintPaperTree(ctx, 152, 434, 0.86);
-    this.paintPaperTree(ctx, 526, 304, 0.82);
+    // Left perimeter pop-up faceted origami trees
+    this.paintPaperTree(ctx, 122, 566, 0.96);
+    this.paintPaperTree(ctx, 146, 424, 0.84);
+    this.paintPaperTree(ctx, 528, 304, 0.80);
 
-    // Wooden picket fence along front plaza edge
-    this.paintPicketFence(ctx, 116, 624, 96);
-    this.paintPicketFence(ctx, 368, 634, 150);
+    // Miniature wooden picket fences framing front plaza edge
+    this.paintPicketFence(ctx, 114, 628, 96);
+    this.paintPicketFence(ctx, 362, 636, 152);
 
-    // Park benches
-    this.paintCardboardBench(ctx, 148, 608);
-    this.paintCardboardBench(ctx, 412, 620);
+    // 3D Cardboard Park Benches
+    this.paintCardboardBench(ctx, 152, 608);
+    this.paintCardboardBench(ctx, 408, 622);
+
+    // Cast-Iron Streetlamps (matches 03_decimal_boulevard.jpg!)
+    this.paintStreetlamp(ctx, 272, 412);
+    this.paintStreetlamp(ctx, 396, 540);
+  }
+
+  private paintStreetlamp(ctx: CanvasRenderingContext2D, x: number, y: number): void {
+    ctx.save();
+    ctx.translate(x, y);
+
+    // 45-degree cast ground shadow
+    ctx.strokeStyle = 'rgba(27, 22, 16, 0.22)';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(22, 10);
+    ctx.stroke();
+
+    // Cast-iron plinth base
+    ctx.fillStyle = '#2F3338';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.4;
+    ctx.fillRect(-5, -7, 10, 7);
+    ctx.strokeRect(-5, -7, 10, 7);
+
+    // Fluted lamp pole
+    ctx.fillRect(-2, -46, 4, 40);
+    ctx.strokeRect(-2, -46, 4, 40);
+
+    // Warm lantern glow halo
+    ctx.beginPath();
+    ctx.arc(0, -52, 11, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255, 232, 150, 0.28)';
+    ctx.fill();
+
+    // Lantern glass housing
+    ctx.beginPath();
+    ctx.moveTo(-5, -46);
+    ctx.lineTo(-7, -56);
+    ctx.lineTo(7, -56);
+    ctx.lineTo(5, -46);
+    ctx.closePath();
+    ctx.fillStyle = '#FFF7D6';
+    ctx.fill();
+    ctx.stroke();
+
+    // Lantern peaked iron cap
+    ctx.beginPath();
+    ctx.moveTo(-8, -56);
+    ctx.lineTo(0, -63);
+    ctx.lineTo(8, -56);
+    ctx.closePath();
+    ctx.fillStyle = '#262A2F';
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  private paintBarrelCactus(
+    ctx: CanvasRenderingContext2D,
+    x: number,
+    y: number,
+    scale: number
+  ): void {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(scale, scale);
+
+    ctx.beginPath();
+    ctx.ellipse(3, 2, 15, 5, 0, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(38, 24, 10, 0.22)';
+    ctx.fill();
+
+    // Faceted origami barrel cactus petals
+    const ribs = [
+      [-13, -12, -5, -22, 0, 0, '#5B8F4C'],
+      [-5, -22, 5, -22, 0, 0, '#7AAE62'],
+      [5, -22, 13, -12, 0, 0, '#46743A'],
+    ] as const;
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.5;
+    for (let i = 0; i < ribs.length; i += 1) {
+      ctx.beginPath();
+      ctx.moveTo(ribs[i][4], ribs[i][5]);
+      ctx.lineTo(ribs[i][0], ribs[i][1]);
+      ctx.lineTo(ribs[i][2], ribs[i][3]);
+      ctx.closePath();
+      ctx.fillStyle = ribs[i][6];
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    // Tiny golden origami blossom cap
+    ctx.beginPath();
+    ctx.arc(0, -21, 3.2, 0, Math.PI * 2);
+    ctx.fillStyle = MUSTARD;
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
   }
 
   private paintPicketFence(
@@ -648,30 +1277,51 @@ export class OverworldScene {
     ctx.translate(x, y);
     ctx.scale(scale, scale);
 
-    ctx.fillStyle = '#7A5032';
+    // 45-degree cast ground shadow
+    ctx.beginPath();
+    ctx.ellipse(9, 2, 22, 6.5, 0, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(38, 24, 10, 0.22)';
+    ctx.fill();
+
+    // 2-tone folded cardstock trunk
+    ctx.fillStyle = '#8F5E39';
+    ctx.fillRect(-6, -24, 6, 24);
+    ctx.fillStyle = '#684326';
+    ctx.fillRect(0, -24, 6, 24);
     ctx.strokeStyle = INK;
-    ctx.lineWidth = 2;
-    ctx.fillRect(-6, -24, 12, 24);
+    ctx.lineWidth = 1.8;
     ctx.strokeRect(-6, -24, 12, 24);
 
+    // Faceted low-poly origami crown
     ctx.beginPath();
-    ctx.moveTo(0, -76);
+    ctx.moveTo(0, -78);
     ctx.lineTo(-28, -42);
     ctx.lineTo(-14, -18);
     ctx.lineTo(14, -18);
     ctx.lineTo(28, -42);
     ctx.closePath();
-    ctx.fillStyle = '#78A65A';
+    ctx.fillStyle = '#7AA65B';
     ctx.fill();
     ctx.stroke();
 
+    // Sunlit top-left crease facet
     ctx.beginPath();
-    ctx.moveTo(0, -76);
+    ctx.moveTo(0, -78);
+    ctx.lineTo(-28, -42);
+    ctx.lineTo(-2, -34);
+    ctx.closePath();
+    ctx.fillStyle = '#A6CA7D';
+    ctx.fill();
+    ctx.stroke();
+
+    // Shaded right facet
+    ctx.beginPath();
+    ctx.moveTo(0, -78);
     ctx.lineTo(28, -42);
     ctx.lineTo(14, -18);
-    ctx.lineTo(0, -34);
+    ctx.lineTo(-2, -34);
     ctx.closePath();
-    ctx.fillStyle = '#4F7A3E';
+    ctx.fillStyle = '#4E7A3E';
     ctx.fill();
     ctx.stroke();
     ctx.restore();
@@ -686,27 +1336,54 @@ export class OverworldScene {
     ctx.save();
     ctx.translate(x, y);
     ctx.scale(scale, scale);
-    ctx.fillStyle = '#4D8B55';
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = 1.8;
 
-    // Main column
-    drawRoundedRect(ctx, -8, -46, 16, 46, 6);
+    // Ground cast shadow
+    ctx.beginPath();
+    ctx.ellipse(6, 2, 16, 5, 0, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(38, 24, 10, 0.22)';
+    ctx.fill();
+
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.7;
+
+    // Left folded arm
+    drawRoundedRect(ctx, -22, -34, 14, 9, 4);
+    ctx.fillStyle = '#538F57';
     ctx.fill();
     ctx.stroke();
-    // Left arm
-    drawRoundedRect(ctx, -22, -34, 14, 10, 4);
+    drawRoundedRect(ctx, -22, -45, 9, 19, 4);
+    ctx.fillStyle = '#6EA868';
     ctx.fill();
     ctx.stroke();
-    drawRoundedRect(ctx, -22, -44, 9, 18, 4);
+
+    // Right folded arm
+    drawRoundedRect(ctx, 8, -28, 14, 9, 4);
+    ctx.fillStyle = '#3E7244';
     ctx.fill();
     ctx.stroke();
-    // Right arm
-    drawRoundedRect(ctx, 8, -28, 14, 10, 4);
+    drawRoundedRect(ctx, 13, -39, 9, 19, 4);
+    ctx.fillStyle = '#4B8250';
     ctx.fill();
     ctx.stroke();
-    drawRoundedRect(ctx, 13, -38, 9, 18, 4);
+
+    // Main fluted column (lit left half + shaded right half)
+    drawRoundedRect(ctx, -8, -48, 16, 48, 6);
+    ctx.fillStyle = '#6EA868';
     ctx.fill();
+    ctx.save();
+    ctx.clip();
+    ctx.fillStyle = '#467B4B';
+    ctx.fillRect(0, -48, 10, 48);
+    ctx.restore();
+    drawRoundedRect(ctx, -8, -48, 16, 48, 6);
+    ctx.stroke();
+
+    // Center fold ridge line
+    ctx.strokeStyle = 'rgba(27, 27, 27, 0.45)';
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.moveTo(0, -45);
+    ctx.lineTo(0, -2);
     ctx.stroke();
     ctx.restore();
   }
@@ -732,10 +1409,10 @@ export class OverworldScene {
     state: OverworldState,
     timeSec: number
   ): void {
-    // 1. TENS ROWHOUSE (10-window stacked balsa rowhouse — architectural math landmark!)
-    this.drawTensRowhouse(ctx, 246, 336);
+    // 1. TENS ROWHOUSE (3D 10-window gabled cardboard townhouse — comfortably within y >= 150!)
+    this.drawTensRowhouse(ctx, 246, 332);
 
-    // 2. HUNDREDS CLOCKHALL (Architect Una Studio at x: 0.31, y: 0.36)
+    // 2. HUNDREDS CLOCKHALL (Architect Una Studio at x: 0.31, y: 0.36 — spire & label safely below top HUD!)
     this.drawHundredsClockhall(
       ctx,
       0.31 * STAGE_W,
@@ -762,8 +1439,8 @@ export class OverworldScene {
       timeSec
     );
 
-    // 5. ONES KIOSK (1-window red/white striped awning booth — foreground left math landmark!)
-    this.drawOnesKiosk(ctx, 212, 578);
+    // 5. ONES KIOSK (3D 1-window striped awning booth — foreground left landmark!)
+    this.drawOnesKiosk(ctx, 196, 568);
 
     // 6. ORIGAMI PRESS STATION (x: 0.36, y: 0.67)
     this.drawOrigamiPress(
@@ -778,47 +1455,116 @@ export class OverworldScene {
   private drawTensRowhouse(ctx: CanvasRenderingContext2D, x: number, y: number): void {
     ctx.save();
     ctx.translate(x, y);
+    ctx.lineJoin = 'round';
 
-    // Shadow
-    ctx.fillStyle = 'rgba(27, 27, 27, 0.18)';
-    ctx.fillRect(-44, -6, 94, 14);
-
-    // Tall balsa facade
-    ctx.fillStyle = KRAFT_LIGHT;
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = 2;
-    ctx.fillRect(-42, -130, 84, 130);
-    ctx.strokeRect(-42, -130, 84, 130);
-
-    // Pitched roof
+    // 45-degree cast ground shadow onto plaza
     ctx.beginPath();
-    ctx.moveTo(-48, -130);
-    ctx.lineTo(0, -162);
-    ctx.lineTo(48, -130);
+    ctx.moveTo(-36, 0);
+    ctx.lineTo(44, 0);
+    ctx.lineTo(74, 18);
+    ctx.lineTo(-4, 18);
     ctx.closePath();
-    ctx.fillStyle = KRAFT_DARK;
+    ctx.fillStyle = 'rgba(38, 24, 10, 0.22)';
+    ctx.fill();
+
+    // Extruded shaded left 3D side wall (matching 03_decimal_boulevard.jpg 2.5D perspective!)
+    ctx.beginPath();
+    ctx.moveTo(-54, -10);
+    ctx.lineTo(-36, 0);
+    ctx.lineTo(-36, -114);
+    ctx.lineTo(-54, -124);
+    ctx.closePath();
+    ctx.fillStyle = '#B88F64';
+    ctx.fill();
+    ctx.lineWidth = 1.8;
+    ctx.strokeStyle = INK;
+    ctx.stroke();
+
+    // Side wall mini windows
+    ctx.fillStyle = '#4A3524';
+    for (let r = 0; r < 3; r += 1) {
+      ctx.beginPath();
+      ctx.moveTo(-48, -104 + r * 28);
+      ctx.lineTo(-41, -100 + r * 28);
+      ctx.lineTo(-41, -88 + r * 28);
+      ctx.lineTo(-48, -92 + r * 28);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // Main sunlit balsa front facade
+    ctx.fillStyle = '#DFBC90';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.9;
+    ctx.fillRect(-36, -114, 74, 114);
+    ctx.strokeRect(-36, -114, 74, 114);
+
+    // Pitched 3D gable roof + left shaded roof slope + chimney
+    ctx.beginPath();
+    ctx.moveTo(-58, -122);
+    ctx.lineTo(-16, -152);
+    ctx.lineTo(1, -142);
+    ctx.lineTo(-40, -112);
+    ctx.closePath();
+    ctx.fillStyle = '#A0744B';
     ctx.fill();
     ctx.stroke();
 
-    // 10 crisp windows (5 rows x 2 cols = 10!)
+    // Miniature cardboard chimney on roof ridge
+    ctx.fillStyle = '#C99E72';
+    ctx.fillRect(-26, -158, 12, 16);
+    ctx.strokeRect(-26, -158, 12, 16);
+    ctx.fillStyle = '#9C7148';
+    ctx.fillRect(-28, -160, 16, 4);
+    ctx.strokeRect(-28, -160, 16, 4);
+
+    // Front pitched gable triangle
+    ctx.beginPath();
+    ctx.moveTo(-40, -112);
+    ctx.lineTo(1, -142);
+    ctx.lineTo(42, -112);
+    ctx.closePath();
+    ctx.fillStyle = '#C99F72';
+    ctx.fill();
+    ctx.stroke();
+
+    // 10 crisp recessed shadowed windows (5 rows x 2 cols = 10!)
     for (let r = 0; r < 5; r += 1) {
       for (let c = 0; c < 2; c += 1) {
-        const wx = -28 + c * 34;
-        const wy = -120 + r * 20;
-        ctx.fillStyle = '#4A3828';
-        ctx.fillRect(wx, wy, 20, 13);
+        const wx = -26 + c * 32;
+        const wy = -106 + r * 17;
+        // Deep shadowed window recess
+        ctx.fillStyle = '#3F2D1E';
+        ctx.fillRect(wx, wy, 20, 11.5);
+        // Subtle warm glass reflection & cross mullion
+        ctx.fillStyle = 'rgba(255, 240, 205, 0.16)';
+        ctx.fillRect(wx + 2, wy + 2, 7, 4);
+        ctx.strokeStyle = '#9E7852';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(wx + 10, wy);
+        ctx.lineTo(wx + 10, wy + 11.5);
+        ctx.stroke();
         ctx.strokeStyle = INK;
-        ctx.lineWidth = 1.4;
-        ctx.strokeRect(wx, wy, 20, 13);
+        ctx.lineWidth = 1.3;
+        ctx.strokeRect(wx, wy, 20, 11.5);
+        // Sill ledge
+        ctx.fillStyle = BEECH;
+        ctx.fillRect(wx - 1.5, wy + 11.5, 23, 2.2);
       }
     }
 
-    // Red striped awning above door
-    ctx.fillStyle = SCARLET;
-    ctx.fillRect(-24, -22, 48, 10);
-    ctx.strokeRect(-24, -22, 48, 10);
+    // Ground-floor red-and-cream striped awning
+    for (let s = 0; s < 6; s += 1) {
+      ctx.fillStyle = s % 2 === 0 ? SCARLET : IVORY;
+      ctx.fillRect(-28 + s * 9.5, -19, 9.5, 9);
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.1;
+      ctx.strokeRect(-28 + s * 9.5, -19, 9.5, 9);
+    }
 
-    this.drawStationSign(ctx, 0, -172, 'TENS ROWHOUSE', false);
+    // Archival nameplate neatly to upper-left with pointer tick (zero overlap with HUD or Clockhall!)
+    this.drawStationSign(ctx, -68, -116, 'TENS ROWHOUSE', false, 'right');
     ctx.restore();
   }
 
@@ -832,83 +1578,179 @@ export class OverworldScene {
   ): void {
     ctx.save();
     ctx.translate(x, y);
+    ctx.lineJoin = 'round';
 
-    // Shadow
-    ctx.fillStyle = 'rgba(27, 27, 27, 0.2)';
-    ctx.fillRect(-74, -4, 152, 16);
+    // 45-degree cast ground shadow onto plaza
+    ctx.beginPath();
+    ctx.moveTo(-66, 0);
+    ctx.lineTo(68, 0);
+    ctx.lineTo(104, 18);
+    ctx.lineTo(-34, 18);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(38, 24, 10, 0.24)';
+    ctx.fill();
 
-    // Main grand hall body
-    ctx.fillStyle = KRAFT_LIGHT;
+    // Extruded right 3D shaded wing thickness
+    ctx.beginPath();
+    ctx.moveTo(68, 0);
+    ctx.lineTo(80, -8);
+    ctx.lineTo(80, -82);
+    ctx.lineTo(68, -74);
+    ctx.closePath();
+    ctx.fillStyle = '#9D734A';
+    ctx.fill();
+    ctx.lineWidth = 1.8;
+    ctx.strokeStyle = INK;
+    ctx.stroke();
+
+    // Main grand hall layered cardboard body (twin side wings + central hall)
+    ctx.fillStyle = '#DFBC90';
     ctx.strokeStyle = highlighted ? ORANGE : INK;
-    ctx.lineWidth = highlighted ? 3 : 2.2;
-    ctx.fillRect(-68, -90, 136, 90);
-    ctx.strokeRect(-68, -90, 136, 90);
+    ctx.lineWidth = highlighted ? 2.8 : 2;
+    ctx.fillRect(-68, -74, 136, 74);
+    ctx.strokeRect(-68, -74, 136, 74);
 
-    // 10x10 tiny laser-etched facade grid panes on wings (models 100!)
-    ctx.fillStyle = '#6E4C2B';
+    // Twin side pitched gable turrets
+    for (let side = -1; side <= 1; side += 2) {
+      const gx = side * 48;
+      ctx.beginPath();
+      ctx.moveTo(gx - 20, -74);
+      ctx.lineTo(gx, -104);
+      ctx.lineTo(gx + 20, -74);
+      ctx.closePath();
+      ctx.fillStyle = '#C49A6E';
+      ctx.fill();
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+
+      // Tiny turret pinnacle finial
+      ctx.beginPath();
+      ctx.moveTo(gx, -104);
+      ctx.lineTo(gx, -112);
+      ctx.stroke();
+    }
+
+    // 10x10 architectural window grid (5x10 on left wing + 5x10 on right wing = 100 panes!)
+    ctx.fillStyle = '#5B3D22';
     for (let gx = 0; gx < 5; gx += 1) {
-      for (let gy = 0; gy < 5; gy += 1) {
-        ctx.fillRect(-60 + gx * 7, -76 + gy * 10, 4, 6);
-        ctx.fillRect(28 + gx * 7, -76 + gy * 10, 4, 6);
+      for (let gy = 0; gy < 10; gy += 1) {
+        ctx.fillRect(-62 + gx * 6.5, -67 + gy * 6, 4.2, 3.8);
+        ctx.fillRect(32 + gx * 6.5, -67 + gy * 6, 4.2, 3.8);
       }
     }
 
-    // Center gable + clock belfry spire
+    // Central raised gable facade
     ctx.beginPath();
-    ctx.moveTo(-40, -90);
-    ctx.lineTo(0, -124);
-    ctx.lineTo(40, -90);
+    ctx.moveTo(-36, -74);
+    ctx.lineTo(0, -106);
+    ctx.lineTo(36, -74);
+    ctx.lineTo(36, 0);
+    ctx.lineTo(-36, 0);
     ctx.closePath();
-    ctx.fillStyle = BEECH;
+    ctx.fillStyle = '#E7C89E';
     ctx.fill();
+    ctx.strokeStyle = highlighted ? ORANGE : INK;
+    ctx.lineWidth = highlighted ? 2.4 : 1.9;
+    ctx.stroke();
+
+    // Tall central bell-turret & pyramidal spire (top reaches y - 144 = 144px, cleanly below top HUD!)
+    ctx.fillStyle = '#CFA578';
     ctx.strokeStyle = INK;
-    ctx.lineWidth = 2;
-    ctx.stroke();
+    ctx.lineWidth = 1.8;
+    ctx.fillRect(-16, -124, 32, 32);
+    ctx.strokeRect(-16, -124, 32, 32);
 
-    ctx.fillStyle = KRAFT_MID;
-    ctx.fillRect(-20, -158, 40, 42);
-    ctx.strokeRect(-20, -158, 40, 42);
-
+    // Mini upper belfry clock dial
     ctx.beginPath();
-    ctx.moveTo(-24, -158);
-    ctx.lineTo(0, -186);
-    ctx.lineTo(24, -158);
-    ctx.closePath();
-    ctx.fillStyle = KRAFT_DARK;
-    ctx.fill();
-    ctx.stroke();
-
-    // Brass clockface with ticking hands
-    ctx.beginPath();
-    ctx.arc(0, -76, 20, 0, Math.PI * 2);
+    ctx.arc(0, -110, 7.5, 0, Math.PI * 2);
     ctx.fillStyle = IVORY;
     ctx.fill();
-    ctx.lineWidth = 2;
-    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.4;
     ctx.stroke();
 
-    const minAng = timeSec * 0.45;
-    const hrAng = timeSec * 0.08;
+    // Pyramidal spire roof (lit left + shaded right facet)
     ctx.beginPath();
-    ctx.moveTo(0, -76);
-    ctx.lineTo(Math.cos(minAng) * 14, -76 + Math.sin(minAng) * 14);
-    ctx.moveTo(0, -76);
-    ctx.lineTo(Math.cos(hrAng) * 9, -76 + Math.sin(hrAng) * 9);
-    ctx.lineWidth = 2;
-    ctx.stroke();
-
-    // Arched entry doors
-    ctx.fillStyle = '#5A3C22';
-    drawRoundedRect(ctx, -16, -34, 32, 34, 12);
+    ctx.moveTo(-20, -124);
+    ctx.lineTo(0, -148);
+    ctx.lineTo(0, -124);
+    ctx.closePath();
+    ctx.fillStyle = '#B88A5E';
     ctx.fill();
     ctx.stroke();
 
+    ctx.beginPath();
+    ctx.moveTo(0, -148);
+    ctx.lineTo(20, -124);
+    ctx.lineTo(0, -124);
+    ctx.closePath();
+    ctx.fillStyle = '#8C623B';
+    ctx.fill();
+    ctx.stroke();
+
+    // Ornate round brass main clock face with tick marks & live ticking hands
+    ctx.beginPath();
+    ctx.arc(0, -64, 20, 0, Math.PI * 2);
+    ctx.fillStyle = MUSTARD;
+    ctx.fill();
+    ctx.lineWidth = 1.8;
+    ctx.strokeStyle = INK;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(0, -64, 16.5, 0, Math.PI * 2);
+    ctx.fillStyle = IVORY;
+    ctx.fill();
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+
+    // 12 crisp clock dial tick marks
+    ctx.strokeStyle = '#3E2B19';
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    for (let h = 0; h < 12; h += 1) {
+      const a = (h / 12) * Math.PI * 2;
+      const rIn = h % 3 === 0 ? 11.5 : 13;
+      ctx.moveTo(Math.cos(a) * rIn, -64 + Math.sin(a) * rIn);
+      ctx.lineTo(Math.cos(a) * 15, -64 + Math.sin(a) * 15);
+    }
+    ctx.stroke();
+
+    const minAng = timeSec * 0.45 - Math.PI * 0.5;
+    const hrAng = timeSec * 0.08 - Math.PI * 0.25;
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(0, -64);
+    ctx.lineTo(Math.cos(minAng) * 12.5, -64 + Math.sin(minAng) * 12.5);
+    ctx.moveTo(0, -64);
+    ctx.lineTo(Math.cos(hrAng) * 8.5, -64 + Math.sin(hrAng) * 8.5);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(0, -64, 2.2, 0, Math.PI * 2);
+    ctx.fillStyle = MUSTARD;
+    ctx.fill();
+
+    // Arched grand double doors & carved ribbon arch
+    ctx.fillStyle = '#5A3C22';
+    drawRoundedRect(ctx, -15, -34, 30, 34, 11);
+    ctx.fill();
+    ctx.lineWidth = 1.7;
+    ctx.strokeStyle = INK;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(0, -34);
+    ctx.lineTo(0, 0);
+    ctx.stroke();
+
+    // Archival nameplate neatly to upper-right of the spire (y = 172px, matching 03_decimal_boulevard.jpg!)
     this.drawStationSign(
       ctx,
-      0,
-      -198,
+      78,
+      -122,
       defeated ? 'CLOCKHALL ✓ CLEARED' : 'HUNDREDS CLOCKHALL',
-      highlighted
+      highlighted,
+      'left'
     );
     ctx.restore();
   }
@@ -922,43 +1764,66 @@ export class OverworldScene {
     ctx.save();
     ctx.translate(x, y);
 
-    // Shadow
+    // 45-degree cast shadow
     ctx.beginPath();
-    ctx.ellipse(2, 4, 30, 10, 0, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(27, 27, 27, 0.22)';
+    ctx.ellipse(8, 5, 30, 10, 0.12, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(38, 24, 10, 0.24)';
     ctx.fill();
 
-    // Rolled cyan blueprints sticking out the top
+    // Rolled cobalt & sky-blue blueprints sticking out the top with spiral roll ends!
     ctx.save();
-    ctx.rotate(-0.18);
-    ctx.fillStyle = COBALT;
+    ctx.rotate(-0.14);
+    ctx.fillStyle = '#1D4ED8';
     ctx.strokeStyle = INK;
-    ctx.lineWidth = 2;
-    drawRoundedRect(ctx, -14, -68, 16, 40, 4);
+    ctx.lineWidth = 1.7;
+    drawRoundedRect(ctx, -15, -68, 15, 38, 4);
     ctx.fill();
     ctx.stroke();
+    // Blueprint top spiral ellipse
+    ctx.beginPath();
+    ctx.ellipse(-7.5, -66, 7, 3, 0, 0, Math.PI * 2);
+    ctx.fillStyle = '#DBEAFE';
+    ctx.fill();
+    ctx.stroke();
+
     ctx.fillStyle = '#38BDF8';
     drawRoundedRect(ctx, 0, -64, 14, 36, 4);
     ctx.fill();
     ctx.stroke();
+    ctx.beginPath();
+    ctx.ellipse(7, -62, 6.5, 2.8, 0, 0, Math.PI * 2);
+    ctx.fillStyle = '#E0F2FE';
+    ctx.fill();
+    ctx.stroke();
     ctx.restore();
 
-    // Cardboard Drafting Cylinder body
-    ctx.fillStyle = KRAFT_MID;
+    // Cylindrical kraft cardboard tube with 3D curved shading
+    const cylGrad = ctx.createLinearGradient(-22, 0, 22, 0);
+    cylGrad.addColorStop(0, '#DFBC90');
+    cylGrad.addColorStop(0.45, '#C89F72');
+    cylGrad.addColorStop(1, '#966F48');
+    ctx.fillStyle = cylGrad;
     ctx.strokeStyle = highlighted ? ORANGE : INK;
-    ctx.lineWidth = highlighted ? 3 : 2;
+    ctx.lineWidth = highlighted ? 2.8 : 1.9;
     drawRoundedRect(ctx, -22, -46, 44, 50, 8);
     ctx.fill();
     ctx.stroke();
 
-    // Brass strap band
-    ctx.fillStyle = MUSTARD;
-    ctx.fillRect(-22, -26, 44, 9);
+    // Top cylinder rim ellipse
+    ctx.beginPath();
+    ctx.ellipse(0, -43, 21, 5.5, 0, 0, Math.PI * 2);
+    ctx.fillStyle = '#7C5736';
+    ctx.fill();
     ctx.strokeStyle = INK;
     ctx.lineWidth = 1.6;
-    ctx.strokeRect(-22, -26, 44, 9);
+    ctx.stroke();
 
-    this.drawStationSign(ctx, 0, -78, 'DRAFTING TUBE', highlighted);
+    // Brass strap band & buckle
+    ctx.fillStyle = MUSTARD;
+    ctx.fillRect(-22, -26, 44, 8.5);
+    ctx.strokeRect(-22, -26, 44, 8.5);
+
+    this.drawStationSign(ctx, 0, -82, 'DRAFTING TUBE', highlighted, 'down');
     ctx.restore();
   }
 
@@ -972,112 +1837,210 @@ export class OverworldScene {
     ctx.save();
     ctx.translate(x, y);
 
-    // Shadow
+    // 45-degree cast shadow
     ctx.beginPath();
-    ctx.ellipse(2, 5, 36, 12, 0, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(27, 27, 27, 0.22)';
+    ctx.ellipse(8, 6, 38, 12, 0.08, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(38, 24, 10, 0.24)';
     ctx.fill();
 
-    // Wooden pedestal base
-    drawRoundedRect(ctx, -28, -38, 56, 42, 6);
-    ctx.fillStyle = MUSTARD;
-    ctx.fill();
-    ctx.lineWidth = highlighted ? 3 : 2;
-    ctx.strokeStyle = highlighted ? ORANGE : INK;
-    ctx.stroke();
-
-    // Crank dial & chute
+    // Extruded shaded right side of wooden pedestal
     ctx.beginPath();
-    ctx.arc(0, -18, 9, 0, Math.PI * 2);
-    ctx.fillStyle = IVORY;
+    ctx.moveTo(26, -34);
+    ctx.lineTo(36, -40);
+    ctx.lineTo(36, -2);
+    ctx.lineTo(26, 4);
+    ctx.closePath();
+    ctx.fillStyle = '#B8832E';
     ctx.fill();
     ctx.lineWidth = 1.8;
     ctx.strokeStyle = INK;
     ctx.stroke();
-    const crankAng = Math.sin(timeSec * 1.4) * 0.35;
-    ctx.beginPath();
-    ctx.moveTo(-6 * Math.cos(crankAng), -18 - 6 * Math.sin(crankAng));
-    ctx.lineTo(6 * Math.cos(crankAng), -18 + 6 * Math.sin(crankAng));
-    ctx.lineWidth = 2.4;
+
+    // Wooden pedestal front face
+    drawRoundedRect(ctx, -28, -36, 56, 40, 5);
+    ctx.fillStyle = '#E8B24B';
+    ctx.fill();
+    ctx.lineWidth = highlighted ? 2.8 : 1.9;
+    ctx.strokeStyle = highlighted ? ORANGE : INK;
     ctx.stroke();
 
-    // Clear glass capsule globe
-    ctx.beginPath();
-    ctx.arc(0, -64, 28, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(250, 247, 240, 0.78)';
+    // Recessed prize chute & brass coin dial
+    ctx.fillStyle = '#4A331D';
+    drawRoundedRect(ctx, -22, -16, 14, 14, 3);
     ctx.fill();
-    ctx.lineWidth = 2.2;
+    ctx.lineWidth = 1.4;
     ctx.strokeStyle = INK;
     ctx.stroke();
 
-    // Colorful capsules inside the globe
-    for (let i = 0; i < GACHAPON_CAPSULES.length; i += 1) {
-      ctx.beginPath();
-      ctx.arc(GACHAPON_CAPSULES[i][0], GACHAPON_CAPSULES[i][1], 6.5, 0, Math.PI * 2);
-      ctx.fillStyle = GACHAPON_CAPSULES[i][2];
-      ctx.fill();
-      ctx.lineWidth = 1.4;
-      ctx.strokeStyle = INK;
-      ctx.stroke();
-    }
-
-    // Specular highlight arc on glass dome
     ctx.beginPath();
-    ctx.arc(-6, -70, 16, Math.PI * 1.1, Math.PI * 1.55);
-    ctx.strokeStyle = '#FFFFFF';
-    ctx.lineWidth = 2.5;
+    ctx.arc(8, -18, 9, 0, Math.PI * 2);
+    ctx.fillStyle = IVORY;
+    ctx.fill();
+    ctx.lineWidth = 1.7;
+    ctx.stroke();
+    const crankAng = Math.sin(timeSec * 1.4) * 0.35;
+    ctx.beginPath();
+    ctx.moveTo(8 - 6 * Math.cos(crankAng), -18 - 6 * Math.sin(crankAng));
+    ctx.lineTo(8 + 6 * Math.cos(crankAng), -18 + 6 * Math.sin(crankAng));
+    ctx.lineWidth = 2.4;
     ctx.stroke();
 
-    this.drawStationSign(ctx, 0, -104, 'GACHAPON SHOP', highlighted);
+    // Pedestal collar ring
+    ctx.fillStyle = '#C69236';
+    ctx.fillRect(-20, -42, 40, 7);
+    ctx.lineWidth = 1.6;
+    ctx.strokeRect(-20, -42, 40, 7);
+
+    // Translucent curved glass globe dome
+    const glassGrad = ctx.createRadialGradient(-9, -74, 4, 0, -64, 30);
+    glassGrad.addColorStop(0, 'rgba(255, 255, 255, 0.90)');
+    glassGrad.addColorStop(0.65, 'rgba(232, 242, 250, 0.68)');
+    glassGrad.addColorStop(1, 'rgba(176, 198, 218, 0.72)');
+    ctx.beginPath();
+    ctx.arc(0, -64, 28, 0, Math.PI * 2);
+    ctx.fillStyle = glassGrad;
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = INK;
+    ctx.stroke();
+
+    // Colorful glossy Bauhaus spheres packed inside the glass dome
+    for (let i = 0; i < GACHAPON_CAPSULES.length; i += 1) {
+      const cx = GACHAPON_CAPSULES[i][0];
+      const cy = GACHAPON_CAPSULES[i][1];
+      ctx.beginPath();
+      ctx.arc(cx, cy, 6.8, 0, Math.PI * 2);
+      ctx.fillStyle = GACHAPON_CAPSULES[i][2];
+      ctx.fill();
+      ctx.lineWidth = 1.3;
+      ctx.strokeStyle = INK;
+      ctx.stroke();
+      // Tiny sphere highlight dot
+      ctx.beginPath();
+      ctx.arc(cx - 2.2, cy - 2.2, 1.8, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+      ctx.fill();
+    }
+
+    // Crisp curved white specular highlight arc across glass dome
+    ctx.beginPath();
+    ctx.arc(-5, -69, 18, Math.PI * 1.08, Math.PI * 1.54);
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.92)';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    // Brass globe cap finial
+    ctx.fillStyle = MUSTARD;
+    drawRoundedRect(ctx, -12, -96, 24, 6, 3);
+    ctx.fill();
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = INK;
+    ctx.stroke();
+
+    this.drawStationSign(ctx, 48, -94, 'GACHAPON PART SHOP', highlighted, 'left');
     ctx.restore();
   }
 
   private drawOnesKiosk(ctx: CanvasRenderingContext2D, x: number, y: number): void {
     ctx.save();
     ctx.translate(x, y);
+    ctx.lineJoin = 'round';
 
-    // Shadow
-    ctx.fillStyle = 'rgba(27, 27, 27, 0.2)';
-    ctx.fillRect(-38, -2, 82, 12);
+    // 45-degree cast ground shadow
+    ctx.beginPath();
+    ctx.moveTo(-36, 0);
+    ctx.lineTo(38, 0);
+    ctx.lineTo(66, 16);
+    ctx.lineTo(-10, 16);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(38, 24, 10, 0.24)';
+    ctx.fill();
 
-    // Booth base
-    ctx.fillStyle = KRAFT_MID;
+    // Extruded shaded left 3D side wall
+    ctx.beginPath();
+    ctx.moveTo(-52, -10);
+    ctx.lineTo(-36, 0);
+    ctx.lineTo(-36, -58);
+    ctx.lineTo(-52, -68);
+    ctx.closePath();
+    ctx.fillStyle = '#A87E52';
+    ctx.fill();
+    ctx.lineWidth = 1.8;
     ctx.strokeStyle = INK;
-    ctx.lineWidth = 2;
-    ctx.fillRect(-36, -62, 72, 62);
-    ctx.strokeRect(-36, -62, 72, 62);
+    ctx.stroke();
 
-    // Single wide window (models "1"!)
+    // Side wall small display window
+    ctx.beginPath();
+    ctx.moveTo(-47, -50);
+    ctx.lineTo(-40, -46);
+    ctx.lineTo(-40, -28);
+    ctx.lineTo(-47, -32);
+    ctx.closePath();
     ctx.fillStyle = '#3D2B1F';
-    ctx.fillRect(-26, -50, 52, 24);
-    ctx.strokeRect(-26, -50, 52, 24);
+    ctx.fill();
+    ctx.stroke();
 
-    // Red & cream striped awning
+    // Front balsa booth facade
+    ctx.fillStyle = '#D8B184';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.9;
+    ctx.fillRect(-36, -58, 72, 58);
+    ctx.strokeRect(-36, -58, 72, 58);
+
+    // Recessed single wide counter window (models "1"!) + balsa serving ledge
+    ctx.fillStyle = '#3B281B';
+    ctx.fillRect(-26, -46, 52, 24);
+    ctx.strokeRect(-26, -46, 52, 24);
+    ctx.fillStyle = BEECH;
+    ctx.fillRect(-30, -23, 60, 5);
+    ctx.strokeRect(-30, -23, 60, 5);
+
+    // Angled red-and-cream striped canvas awning with cast shadow
+    ctx.fillStyle = 'rgba(27, 18, 10, 0.24)';
+    ctx.fillRect(-36, -46, 74, 6);
     for (let s = 0; s < 6; s += 1) {
+      const sx = -40 + s * 13.6;
       ctx.fillStyle = s % 2 === 0 ? SCARLET : IVORY;
-      ctx.fillRect(-40 + s * 13.3, -64, 13.5, 14);
+      ctx.beginPath();
+      ctx.moveTo(sx + 2, -62);
+      ctx.lineTo(sx + 15.6, -62);
+      ctx.lineTo(sx + 13.6, -47);
+      ctx.lineTo(sx, -47);
+      ctx.closePath();
+      ctx.fill();
       ctx.strokeStyle = INK;
-      ctx.lineWidth = 1.4;
-      ctx.strokeRect(-40 + s * 13.3, -64, 13.5, 14);
+      ctx.lineWidth = 1.3;
+      ctx.stroke();
     }
 
-    // Round wooden "(1)" medallion on roof
+    // Sloped booth roof top
     ctx.beginPath();
-    ctx.arc(0, -80, 14, 0, Math.PI * 2);
+    ctx.moveTo(-54, -68);
+    ctx.lineTo(24, -68);
+    ctx.lineTo(38, -60);
+    ctx.lineTo(-38, -60);
+    ctx.closePath();
+    ctx.fillStyle = '#C99F72';
+    ctx.fill();
+    ctx.stroke();
+
+    // Circular wooden "(1)" rooftop medallion plaque
+    ctx.beginPath();
+    ctx.arc(0, -78, 13.5, 0, Math.PI * 2);
     ctx.fillStyle = BEECH;
     ctx.fill();
-    ctx.lineWidth = 2;
+    ctx.lineWidth = 1.9;
     ctx.strokeStyle = INK;
     ctx.stroke();
     ctx.fillStyle = INK;
     ctx.font = 'bold 15px monospace';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText('1', 0, -79);
+    ctx.fillText('1', 0, -77.5);
     ctx.textAlign = 'left';
     ctx.textBaseline = 'alphabetic';
 
-    this.drawStationSign(ctx, 0, -102, 'ONES KIOSK', false);
+    this.drawStationSign(ctx, 0, -104, 'ONES KIOSK', false, 'down');
     ctx.restore();
   }
 
@@ -1090,49 +2053,98 @@ export class OverworldScene {
   ): void {
     ctx.save();
     ctx.translate(x, y);
+    ctx.lineJoin = 'round';
 
-    // Warm golden healing glow underneath press
+    // Warm golden healing ready-glow underneath press
     const pulse = 0.24 + Math.sin(timeSec * 3.0) * 0.08;
     ctx.save();
     ctx.globalAlpha = pulse;
     ctx.beginPath();
-    ctx.ellipse(0, -8, 48, 22, 0, 0, Math.PI * 2);
+    ctx.ellipse(2, -4, 52, 22, 0, 0, Math.PI * 2);
     ctx.fillStyle = MUSTARD;
     ctx.fill();
     ctx.restore();
 
-    // Base plinth
-    ctx.fillStyle = KRAFT_MID;
-    ctx.strokeStyle = highlighted ? ORANGE : INK;
-    ctx.lineWidth = highlighted ? 3 : 2;
-    ctx.fillRect(-32, -26, 64, 28);
-    ctx.strokeRect(-32, -26, 64, 28);
+    // Cast shadow
+    ctx.beginPath();
+    ctx.ellipse(8, 5, 40, 12, 0.08, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(38, 24, 10, 0.22)';
+    ctx.fill();
 
-    // Twin upright wooden press columns + top beam
-    ctx.fillStyle = BEECH;
+    // 3D Base plinth (extruded right side + front)
+    ctx.beginPath();
+    ctx.moveTo(32, -24);
+    ctx.lineTo(42, -30);
+    ctx.lineTo(42, -4);
+    ctx.lineTo(32, 2);
+    ctx.closePath();
+    ctx.fillStyle = '#9D734A';
+    ctx.fill();
+    ctx.lineWidth = 1.8;
     ctx.strokeStyle = INK;
-    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.fillStyle = '#CDA376';
+    ctx.strokeStyle = highlighted ? ORANGE : INK;
+    ctx.lineWidth = highlighted ? 2.8 : 1.9;
+    ctx.fillRect(-32, -24, 64, 26);
+    ctx.strokeRect(-32, -24, 64, 26);
+
+    // Stacked ivory archival cardstock sheets resting on the press bed!
+    for (let s = 0; s < 3; s += 1) {
+      ctx.fillStyle = s === 2 ? IVORY : '#EBE2CE';
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.2;
+      ctx.fillRect(-20, -29 - s * 3.5, 40, 4);
+      ctx.strokeRect(-20, -29 - s * 3.5, 40, 4);
+    }
+
+    // Twin upright wooden press columns + heavy crossbeam
+    ctx.fillStyle = '#E5C697';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.8;
     ctx.fillRect(-26, -68, 10, 44);
     ctx.strokeRect(-26, -68, 10, 44);
     ctx.fillRect(16, -68, 10, 44);
     ctx.strokeRect(16, -68, 10, 44);
-    ctx.fillRect(-30, -74, 60, 11);
-    ctx.strokeRect(-30, -74, 60, 11);
+    ctx.fillRect(-31, -74, 62, 11);
+    ctx.strokeRect(-31, -74, 62, 11);
 
-    // Animated central wooden screw-press platen
-    const pressY = -44 + Math.sin(timeSec * 2.4) * 4;
+    // Animated vertical threaded golden screw rod + crossbar T-handle
+    const pressY = -44 + Math.sin(timeSec * 2.4) * 3.5;
     ctx.fillStyle = MUSTARD;
-    ctx.fillRect(-4, -86, 8, 42);
-    ctx.strokeRect(-4, -86, 8, 42);
-    // T-handle bar at top
-    ctx.fillRect(-20, -88, 40, 7);
-    ctx.strokeRect(-20, -88, 40, 7);
-    // Platen plate
-    ctx.fillStyle = IVORY;
-    ctx.fillRect(-16, pressY, 32, 8);
-    ctx.strokeRect(-16, pressY, 32, 8);
+    ctx.fillRect(-4.5, -88, 9, 44);
+    ctx.strokeRect(-4.5, -88, 9, 44);
 
-    this.drawStationSign(ctx, 0, -104, 'ORIGAMI PRESS', highlighted);
+    // Crisp helical screw thread lines
+    ctx.strokeStyle = '#6E4C1B';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let ty = -84; ty <= -48; ty += 5) {
+      ctx.moveTo(-4, ty);
+      ctx.lineTo(4, ty + 2.5);
+    }
+    ctx.stroke();
+
+    // T-handle crossbar with wooden end knobs
+    ctx.fillStyle = '#D8AE68';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.7;
+    ctx.fillRect(-22, -90, 44, 6.5);
+    ctx.strokeRect(-22, -90, 44, 6.5);
+    ctx.beginPath();
+    ctx.arc(-23, -86.8, 4.2, 0, Math.PI * 2);
+    ctx.arc(23, -86.8, 4.2, 0, Math.PI * 2);
+    ctx.fillStyle = '#B8843E';
+    ctx.fill();
+    ctx.stroke();
+
+    // Heavy wooden press platen
+    ctx.fillStyle = IVORY;
+    ctx.fillRect(-18, pressY, 36, 7.5);
+    ctx.strokeRect(-18, pressY, 36, 7.5);
+
+    this.drawStationSign(ctx, 22, -108, 'ORIGAMI PRESS STATION', highlighted, 'down');
     ctx.restore();
   }
 
@@ -1141,23 +2153,52 @@ export class OverworldScene {
     x: number,
     y: number,
     label: string,
-    highlighted: boolean
+    highlighted: boolean,
+    pointerDir: 'none' | 'down' | 'left' | 'right' = 'down'
   ): void {
     ctx.save();
-    ctx.font = 'bold 11px "DIN Alternate", "Bahnschrift", sans-serif';
+    ctx.font = 'bold 10.5px "DIN Alternate", "Bahnschrift", sans-serif';
     const w = ctx.measureText(label).width + 18;
     const h = 21;
+    const rx = x - w * 0.5;
+    const ry = y - h * 0.5;
 
-    drawRoundedRect(ctx, x - w * 0.5 + 2, y - h * 0.5 + 2, w, h, 5);
-    ctx.fillStyle = 'rgba(27, 27, 27, 0.24)';
+    // Soft drop shadow
+    drawRoundedRect(ctx, rx + 2, ry + 2.5, w, h, 5.5);
+    ctx.fillStyle = 'rgba(27, 22, 16, 0.24)';
     ctx.fill();
 
-    drawRoundedRect(ctx, x - w * 0.5, y - h * 0.5, w, h, 5);
-    ctx.fillStyle = highlighted ? ORANGE : IVORY;
+    // Archival white-bordered card pill (matching 03_decimal_boulevard.jpg!)
+    drawRoundedRect(ctx, rx, ry, w, h, 5.5);
+    ctx.fillStyle = highlighted ? ORANGE : '#FCF8EE';
     ctx.fill();
-    ctx.lineWidth = 1.8;
-    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.6;
+    ctx.strokeStyle = highlighted ? INK : '#5A4A38';
     ctx.stroke();
+
+    // Subtle directional pointer tick
+    if (pointerDir !== 'none') {
+      ctx.beginPath();
+      if (pointerDir === 'down') {
+        ctx.moveTo(x - 4.5, ry + h - 0.5);
+        ctx.lineTo(x, ry + h + 5);
+        ctx.lineTo(x + 4.5, ry + h - 0.5);
+      } else if (pointerDir === 'left') {
+        ctx.moveTo(rx + 0.5, y - 4);
+        ctx.lineTo(rx - 5.5, y);
+        ctx.lineTo(rx + 0.5, y + 4);
+      } else if (pointerDir === 'right') {
+        ctx.moveTo(rx + w - 0.5, y - 4);
+        ctx.lineTo(rx + w + 5.5, y);
+        ctx.lineTo(rx + w - 0.5, y + 4);
+      }
+      ctx.closePath();
+      ctx.fillStyle = highlighted ? ORANGE : '#FCF8EE';
+      ctx.fill();
+      ctx.strokeStyle = highlighted ? INK : '#5A4A38';
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+    }
 
     ctx.fillStyle = highlighted ? '#FFFFFF' : INK;
     ctx.textAlign = 'center';
@@ -1178,7 +2219,7 @@ export class OverworldScene {
     timeSec: number
   ): void {
     const p = Math.max(0, Math.min(1, unfoldProgress));
-    const bridgeW = 166;
+    const bridgeW = 172;
     const bridgeH = 34;
 
     ctx.save();
@@ -1186,86 +2227,124 @@ export class OverworldScene {
 
     if (p < 0.08) {
       // Folded vertically upright on the left riverbank waiting to Make-10!
-      const sway = Math.sin(timeSec * 2.5) * 0.03;
+      const sway = Math.sin(timeSec * 2.4) * 0.025;
       ctx.save();
       ctx.translate(-bridgeW * 0.44, 0);
       ctx.rotate(sway);
 
-      // Upright wooden folded ruler
-      ctx.fillStyle = MUSTARD;
+      // Cast shadow onto riverbank
+      ctx.fillStyle = 'rgba(20, 18, 12, 0.24)';
+      ctx.fillRect(-10, -80, 28, 86);
+
+      // Upright wooden folded carpenter ruler
+      ctx.fillStyle = '#F2C94C';
       ctx.strokeStyle = highlighted ? ORANGE : INK;
-      ctx.lineWidth = highlighted ? 3 : 2.2;
+      ctx.lineWidth = highlighted ? 2.8 : 2;
       ctx.fillRect(-14, -84, 28, 86);
       ctx.strokeRect(-14, -84, 28, 86);
 
+      // Side wood thickness bevel
+      ctx.fillStyle = '#C99728';
+      ctx.fillRect(10, -84, 4, 86);
+
       // Vertical ticks 1..5 visible on folded half
       ctx.fillStyle = INK;
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.1;
       ctx.font = 'bold 10px monospace';
       ctx.textAlign = 'center';
       for (let n = 1; n <= 5; n += 1) {
         const ty = -10 - (n - 1) * 15;
-        ctx.fillText(String(n), 0, ty);
+        ctx.beginPath();
+        ctx.moveTo(-14, ty - 5);
+        ctx.lineTo(-6, ty - 5);
+        ctx.stroke();
+        ctx.fillText(String(n), 2, ty);
       }
       ctx.restore();
 
-      // Prominent "MAKE 10 TO UNFOLD" badge over the river gap
-      const badgeW = 148;
-      const badgeH = 26;
-      drawRoundedRect(ctx, -badgeW * 0.5 + 2, -badgeH * 0.5 + 2, badgeW, badgeH, 6);
-      ctx.fillStyle = 'rgba(27, 27, 27, 0.3)';
+      // Compact archival "MAKE 10 TO UNFOLD" badge over the river gap
+      const badgeW = 146;
+      const badgeH = 24;
+      drawRoundedRect(ctx, -badgeW * 0.5 + 2, -badgeH * 0.5 + 2.5, badgeW, badgeH, 6);
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.30)';
       ctx.fill();
 
       drawRoundedRect(ctx, -badgeW * 0.5, -badgeH * 0.5, badgeW, badgeH, 6);
-      ctx.fillStyle = highlighted ? ORANGE : IVORY;
+      ctx.fillStyle = highlighted ? ORANGE : '#FCF8EE';
       ctx.fill();
-      ctx.lineWidth = 2;
+      ctx.lineWidth = 1.8;
       ctx.strokeStyle = INK;
       ctx.stroke();
 
       ctx.fillStyle = highlighted ? '#FFFFFF' : SCARLET;
-      ctx.font = 'bold 11px "JetBrains Mono", monospace';
+      ctx.font = 'bold 10.5px "JetBrains Mono", monospace';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText('MAKE 10 TO UNFOLD', 0, 1);
+      ctx.fillText('MAKE 10 TO UNFOLD', 0, 0.5);
     } else {
-      // Smoothly unfolding flat across the river showing crisp 1..10 wooden ruler markings!
+      // Smoothly unfolding flat across the river showing crisp 1..10 carpenter-ruler markings!
       const spanW = bridgeW * (0.28 + 0.72 * p);
       const startX = -bridgeW * 0.5;
-      const tilt = (1 - p) * -0.45;
+      const tilt = (1 - p) * -0.45 - 0.08;
 
       ctx.save();
       ctx.translate(startX, 0);
       ctx.rotate(tilt);
 
-      // Drop shadow over water
-      ctx.fillStyle = 'rgba(15, 23, 42, 0.32)';
-      ctx.fillRect(0, -bridgeH * 0.5 + 6, spanW, bridgeH);
+      // Crisp cast shadow across the cut-paper water strata below
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.34)';
+      ctx.fillRect(3, -bridgeH * 0.5 + 8, spanW, bridgeH);
 
-      // Yellow wooden carpenter-ruler plank
-      ctx.fillStyle = '#F2C94C';
-      ctx.strokeStyle = highlighted ? ORANGE : INK;
-      ctx.lineWidth = highlighted ? 2.8 : 2.2;
+      // Yellow wooden carpenter-ruler top plank
+      const rulerGrad = ctx.createLinearGradient(0, -bridgeH * 0.5, 0, bridgeH * 0.5);
+      rulerGrad.addColorStop(0, '#F7D768');
+      rulerGrad.addColorStop(0.75, '#EAB93E');
+      rulerGrad.addColorStop(1, '#C99628');
+      ctx.fillStyle = rulerGrad;
       ctx.fillRect(0, -bridgeH * 0.5, spanW, bridgeH);
+
+      // Front wooden plank thickness edge
+      ctx.fillStyle = '#B88422';
+      ctx.fillRect(0, bridgeH * 0.5 - 4.5, spanW, 4.5);
+
+      ctx.strokeStyle = highlighted ? ORANGE : INK;
+      ctx.lineWidth = highlighted ? 2.6 : 2;
       ctx.strokeRect(0, -bridgeH * 0.5, spanW, bridgeH);
 
-      // Ruler tick marks and numerals 1..10
+      // Millimeter / half-cm hash marks & bold 1..10 numerals
       const step = spanW / 10;
       ctx.strokeStyle = INK;
       ctx.fillStyle = INK;
-      ctx.lineWidth = 1.3;
-      ctx.font = 'bold 11px "JetBrains Mono", monospace';
+      ctx.font = 'bold 11.5px "JetBrains Mono", monospace';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       for (let n = 1; n <= 10; n += 1) {
-        const tx = (n - 0.5) * step;
+        const xRight = n * step;
+        const xMid = (n - 0.5) * step;
+        // Major tick
+        ctx.lineWidth = 1.3;
         ctx.beginPath();
-        ctx.moveTo(n * step, -bridgeH * 0.5);
-        ctx.lineTo(n * step, -bridgeH * 0.5 + 7);
+        ctx.moveTo(xRight, -bridgeH * 0.5);
+        ctx.lineTo(xRight, -bridgeH * 0.5 + 8);
+        // Half tick
+        ctx.moveTo(xMid, -bridgeH * 0.5);
+        ctx.lineTo(xMid, -bridgeH * 0.5 + 4.5);
         ctx.stroke();
         if (p > 0.55) {
-          ctx.fillText(String(n), tx, 3);
+          ctx.fillText(String(n), xMid, 2.5);
         }
       }
+
+      // Central antique-brass carpenter ruler fold-hinge rivet at "5|6"
+      ctx.beginPath();
+      ctx.arc(spanW * 0.5, -2, 3.2, 0, Math.PI * 2);
+      ctx.fillStyle = '#B88934';
+      ctx.fill();
+      ctx.lineWidth = 1.1;
+      ctx.strokeStyle = INK;
+      ctx.stroke();
+
       ctx.restore();
     }
 
@@ -1354,11 +2433,15 @@ export class OverworldScene {
     const hop = state.playerMoving ? Math.abs(Math.sin(timeSec * 11)) * 7 : Math.sin(timeSec * 2.5) * 1.5;
     const tilt = state.playerMoving ? Math.sin(timeSec * 11) * 0.07 : 0;
 
-    // Grounded soft elliptical drop shadow
+    // Two-layer grounded elliptical contact drop shadow
     ctx.save();
     ctx.beginPath();
-    ctx.ellipse(x, y + 3, 22, 7.5, 0, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(27, 27, 27, 0.28)';
+    ctx.ellipse(x + 4, y + 4.5, 26, 8.5, 0, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(27, 22, 16, 0.16)';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(x, y + 3, 21, 7, 0, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(20, 16, 12, 0.30)';
     ctx.fill();
     ctx.restore();
 
@@ -1367,12 +2450,24 @@ export class OverworldScene {
     ctx.rotate(tilt);
     ctx.scale(flipX, 1);
 
-    // Crisp white cardstock die-cut backing silhouette (Paper Mario sticker rim!)
+    // Crisp white cardstock die-cut sticker rim contoured around Toymaker Kid & set-square!
     ctx.save();
-    ctx.fillStyle = IVORY;
+    ctx.fillStyle = '#FCF9F1';
     ctx.strokeStyle = INK;
-    ctx.lineWidth = 2.2;
-    drawRoundedRect(ctx, -20, -64, 42, 66, 14);
+    ctx.lineWidth = 2.1;
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-26, -12);
+    ctx.lineTo(-26, -64);
+    ctx.lineTo(-10, -56);
+    ctx.quadraticCurveTo(0, -68, 13, -58);
+    ctx.lineTo(20, -49);
+    ctx.lineTo(15, -38);
+    ctx.lineTo(18, -14);
+    ctx.lineTo(14, 3);
+    ctx.lineTo(-14, 3);
+    ctx.lineTo(-16, -11);
+    ctx.closePath();
     ctx.fill();
     ctx.stroke();
     ctx.restore();

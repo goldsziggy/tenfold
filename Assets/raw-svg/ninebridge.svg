@@ -6,82 +6,285 @@
     <clipPath id="clip-wing"><rect x="0" y="0" width="224" height="232"/></clipPath>
     <clipPath id="clip-limb"><rect x="0" y="0" width="176" height="232"/></clipPath>
     <clipPath id="clip-eyelet"><rect x="0" y="0" width="48" height="48"/></clipPath>
-    <pattern id="riso-hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-      <line x1="0" y1="0" x2="0" y2="8" stroke="#1B1B1B" stroke-opacity="0.11" stroke-width="1.5"/>
+    
+    <pattern id="riso-hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(42)">
+      <line x1="0" y1="0" x2="0" y2="7" stroke="#1B1B1B" stroke-opacity="0.09" stroke-width="1.3"/>
     </pattern>
+    <pattern id="riso-dots" width="8" height="8" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="0.9" fill="#1B1B1B" fill-opacity="0.09"/>
+      <circle cx="6" cy="6" r="0.9" fill="#1B1B1B" fill-opacity="0.07"/>
+    </pattern>
+    <pattern id="wood-grain" width="18" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(-14)">
+      <path d="M 0 3 Q 9 1.5, 18 3 M 0 8.5 Q 9 10, 18 8.5" fill="none" stroke="#754C29" stroke-opacity="0.18" stroke-width="1.1"/>
+    </pattern>
+    <pattern id="paper-fold-grain" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(25)">
+      <line x1="0" y1="0" x2="0" y2="10" stroke="#1B1B1B" stroke-opacity="0.055" stroke-width="1"/>
+    </pattern>
+    <linearGradient id="grad-gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F6CF65"/>
+      <stop offset="55%" stop-color="#E5A93C"/>
+      <stop offset="100%" stop-color="#B57B1B"/>
+    </linearGradient>
+    <linearGradient id="grad-tape" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FCE07A"/>
+      <stop offset="60%" stop-color="#F0BF42"/>
+      <stop offset="100%" stop-color="#D49A24"/>
+    </linearGradient>
+    <linearGradient id="grad-brass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#EBC978"/>
+      <stop offset="50%" stop-color="#D4A44C"/>
+      <stop offset="100%" stop-color="#7A561E"/>
+    </linearGradient>
+    <linearGradient id="grad-bakelite" x1="0" y1="0" x2="0.8" y2="1">
+      <stop offset="0%" stop-color="#FFFDF6"/>
+      <stop offset="55%" stop-color="#FAF5E6"/>
+      <stop offset="100%" stop-color="#EFE7D4"/>
+    </linearGradient>
+    <linearGradient id="grad-beech" x1="0" y1="0" x2="0.6" y2="1">
+      <stop offset="0%" stop-color="#F0D9B5"/>
+      <stop offset="55%" stop-color="#E3C598"/>
+      <stop offset="100%" stop-color="#C89F72"/>
+    </linearGradient>
+    <linearGradient id="grad-scarlet" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0%" stop-color="#E85D3F"/>
+      <stop offset="55%" stop-color="#D14124"/>
+      <stop offset="100%" stop-color="#9A2B15"/>
+    </linearGradient>
+    <linearGradient id="grad-steel" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#EEF1F4"/>
+      <stop offset="55%" stop-color="#D4D9DF"/>
+      <stop offset="100%" stop-color="#8F98A3"/>
+    </linearGradient>
+  
   </defs>
   <g id="base_torso" transform="translate(16, 16)" clip-path="url(#clip-torso)" stroke-linejoin="round" stroke-linecap="round">
     
-        <!-- 9-Unit Scarlet & Beechwood Arch Hound (9 numbered cubes + dashed [+1?] ghost socket!) -->
-        <!-- Left pillar: cubes 1, 2, 3 -->
+        <!-- 9-Unit 3D Isometric Scarlet & Beechwood Arch Hound (9 countable wood cubes!) -->
         
-          <rect x="46" y="174" width="32" height="32" rx="4" fill="#E3C598" stroke="#1B1B1B" stroke-width="2.8"/>
-          <text x="62" y="190" dy="0.35em" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="15" fill="#1B1B1B" text-anchor="middle" >1</text>
+          
+    <!-- Top isometric face -->
+    <polygon points="44,174 51,168 83,168 76,174" fill="#F0D9B5" stroke="#1B1B1B" stroke-width="2.3" stroke-linejoin="round"/>
+    <!-- Right isometric side face -->
+    <polygon points="76,174 83,168 83,200 76,206" fill="#C89F72" stroke="#1B1B1B" stroke-width="2.3" stroke-linejoin="round"/>
+    <!-- Front face -->
+    <rect x="44" y="174" width="32" height="32" fill="url(#grad-beech)" stroke="#1B1B1B" stroke-width="2.3" stroke-linejoin="round"/>
+    <rect x="44" y="174" width="32" height="32" fill="url(#wood-grain)"/>
+    
+    <line x1="46" y1="176" x2="74" y2="176" stroke="#FFFDF6" stroke-opacity="0.35" stroke-width="1.3"/>
+  
+          
+    <circle cx="60" cy="190" r="3.3" fill="#D4A44C" stroke="#1B1B1B" stroke-width="1.3"/>
+    <circle cx="59.1" cy="189.1" r="1.1" fill="#FFFDF6"/>
+  
         
-          <rect x="46" y="140" width="32" height="32" rx="4" fill="#D14124" stroke="#1B1B1B" stroke-width="2.8"/>
-          <text x="62" y="156" dy="0.35em" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="15" fill="#FFFDF6" text-anchor="middle" >2</text>
+          
+    <!-- Top isometric face -->
+    <polygon points="44,140 51,134 83,134 76,140" fill="#E85D3F" stroke="#1B1B1B" stroke-width="2.3" stroke-linejoin="round"/>
+    <!-- Right isometric side face -->
+    <polygon points="76,140 83,134 83,166 76,172" fill="#9A2B15" stroke="#1B1B1B" stroke-width="2.3" stroke-linejoin="round"/>
+    <!-- Front face -->
+    <rect x="44" y="140" width="32" height="32" fill="#D14124" stroke="#1B1B1B" stroke-width="2.3" stroke-linejoin="round"/>
+    <rect x="44" y="140" width="32" height="32" fill="url(#wood-grain)"/>
+    
+    <line x1="46" y1="142" x2="74" y2="142" stroke="#FFFDF6" stroke-opacity="0.35" stroke-width="1.3"/>
+  
+          
+    <circle cx="60" cy="156" r="3.3" fill="#D4A44C" stroke="#1B1B1B" stroke-width="1.3"/>
+    <circle cx="59.1" cy="155.1" r="1.1" fill="#FFFDF6"/>
+  
         
-          <rect x="46" y="106" width="32" height="32" rx="4" fill="#E3C598" stroke="#1B1B1B" stroke-width="2.8"/>
-          <text x="62" y="122" dy="0.35em" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="15" fill="#1B1B1B" text-anchor="middle" >3</text>
+          
+    <!-- Top isometric face -->
+    <polygon points="44,106 51,100 83,100 76,106" fill="#F0D9B5" stroke="#1B1B1B" stroke-width="2.3" stroke-linejoin="round"/>
+    <!-- Right isometric side face -->
+    <polygon points="76,106 83,100 83,132 76,138" fill="#C89F72" stroke="#1B1B1B" stroke-width="2.3" stroke-linejoin="round"/>
+    <!-- Front face -->
+    <rect x="44" y="106" width="32" height="32" fill="url(#grad-beech)" stroke="#1B1B1B" stroke-width="2.3" stroke-linejoin="round"/>
+    <rect x="44" y="106" width="32" height="32" fill="url(#wood-grain)"/>
+    
+    <line x1="46" y1="108" x2="74" y2="108" stroke="#FFFDF6" stroke-opacity="0.35" stroke-width="1.3"/>
+  
+          
+    <circle cx="60" cy="122" r="3.3" fill="#D4A44C" stroke="#1B1B1B" stroke-width="1.3"/>
+    <circle cx="59.1" cy="121.1" r="1.1" fill="#FFFDF6"/>
+  
         
-          <rect x="80" y="94" width="32" height="32" rx="4" fill="#D14124" stroke="#1B1B1B" stroke-width="2.8"/>
-          <text x="96" y="110" dy="0.35em" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="15" fill="#FFFDF6" text-anchor="middle" >4</text>
+          
+    <!-- Top isometric face -->
+    <polygon points="78,94 85,88 117,88 110,94" fill="#E85D3F" stroke="#1B1B1B" stroke-width="2.3" stroke-linejoin="round"/>
+    <!-- Right isometric side face -->
+    <polygon points="110,94 117,88 117,120 110,126" fill="#9A2B15" stroke="#1B1B1B" stroke-width="2.3" stroke-linejoin="round"/>
+    <!-- Front face -->
+    <rect x="78" y="94" width="32" height="32" fill="#D14124" stroke="#1B1B1B" stroke-width="2.3" stroke-linejoin="round"/>
+    <rect x="78" y="94" width="32" height="32" fill="url(#wood-grain)"/>
+    
+    <line x1="80" y1="96" x2="108" y2="96" stroke="#FFFDF6" stroke-opacity="0.35" stroke-width="1.3"/>
+  
+          
+    <circle cx="94" cy="110" r="3.3" fill="#D4A44C" stroke="#1B1B1B" stroke-width="1.3"/>
+    <circle cx="93.1" cy="109.1" r="1.1" fill="#FFFDF6"/>
+  
         
-          <rect x="114" y="94" width="32" height="32" rx="4" fill="#E8684A" stroke="#1B1B1B" stroke-width="2.8"/>
-          <text x="130" y="110" dy="0.35em" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="15" fill="#1B1B1B" text-anchor="middle" >5</text>
+          
+    <!-- Top isometric face -->
+    <polygon points="112,94 119,88 151,88 144,94" fill="#FF8657" stroke="#1B1B1B" stroke-width="2.3" stroke-linejoin="round"/>
+    <!-- Right isometric side face -->
+    <polygon points="144,94 151,88 151,120 144,126" fill="#D14124" stroke="#1B1B1B" stroke-width="2.3" stroke-linejoin="round"/>
+    <!-- Front face -->
+    <rect x="112" y="94" width="32" height="32" fill="#E85D3F" stroke="#1B1B1B" stroke-width="2.3" stroke-linejoin="round"/>
+    <rect x="112" y="94" width="32" height="32" fill="url(#wood-grain)"/>
+    
+    <line x1="114" y1="96" x2="142" y2="96" stroke="#FFFDF6" stroke-opacity="0.35" stroke-width="1.3"/>
+  
+          
+    <circle cx="128" cy="110" r="3.3" fill="#D4A44C" stroke="#1B1B1B" stroke-width="1.3"/>
+    <circle cx="127.1" cy="109.1" r="1.1" fill="#FFFDF6"/>
+  
         
-          <rect x="148" y="106" width="32" height="32" rx="4" fill="#E3C598" stroke="#1B1B1B" stroke-width="2.8"/>
-          <text x="164" y="122" dy="0.35em" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="15" fill="#1B1B1B" text-anchor="middle" >6</text>
+          
+    <!-- Top isometric face -->
+    <polygon points="146,106 153,100 185,100 178,106" fill="#F0D9B5" stroke="#1B1B1B" stroke-width="2.3" stroke-linejoin="round"/>
+    <!-- Right isometric side face -->
+    <polygon points="178,106 185,100 185,132 178,138" fill="#C89F72" stroke="#1B1B1B" stroke-width="2.3" stroke-linejoin="round"/>
+    <!-- Front face -->
+    <rect x="146" y="106" width="32" height="32" fill="url(#grad-beech)" stroke="#1B1B1B" stroke-width="2.3" stroke-linejoin="round"/>
+    <rect x="146" y="106" width="32" height="32" fill="url(#wood-grain)"/>
+    
+    <line x1="148" y1="108" x2="176" y2="108" stroke="#FFFDF6" stroke-opacity="0.35" stroke-width="1.3"/>
+  
+          
+    <circle cx="162" cy="122" r="3.3" fill="#D4A44C" stroke="#1B1B1B" stroke-width="1.3"/>
+    <circle cx="161.1" cy="121.1" r="1.1" fill="#FFFDF6"/>
+  
         
-          <rect x="148" y="140" width="32" height="32" rx="4" fill="#D14124" stroke="#1B1B1B" stroke-width="2.8"/>
-          <text x="164" y="156" dy="0.35em" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="15" fill="#FFFDF6" text-anchor="middle" >7</text>
+          
+    <!-- Top isometric face -->
+    <polygon points="146,140 153,134 185,134 178,140" fill="#E85D3F" stroke="#1B1B1B" stroke-width="2.3" stroke-linejoin="round"/>
+    <!-- Right isometric side face -->
+    <polygon points="178,140 185,134 185,166 178,172" fill="#9A2B15" stroke="#1B1B1B" stroke-width="2.3" stroke-linejoin="round"/>
+    <!-- Front face -->
+    <rect x="146" y="140" width="32" height="32" fill="#D14124" stroke="#1B1B1B" stroke-width="2.3" stroke-linejoin="round"/>
+    <rect x="146" y="140" width="32" height="32" fill="url(#wood-grain)"/>
+    
+    <line x1="148" y1="142" x2="176" y2="142" stroke="#FFFDF6" stroke-opacity="0.35" stroke-width="1.3"/>
+  
+          
+    <circle cx="162" cy="156" r="3.3" fill="#D4A44C" stroke="#1B1B1B" stroke-width="1.3"/>
+    <circle cx="161.1" cy="155.1" r="1.1" fill="#FFFDF6"/>
+  
         
-          <rect x="80" y="128" width="32" height="32" rx="4" fill="#E5A93C" stroke="#1B1B1B" stroke-width="2.8"/>
-          <text x="96" y="144" dy="0.35em" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="15" fill="#1B1B1B" text-anchor="middle" >8</text>
+          
+    <!-- Top isometric face -->
+    <polygon points="78,128 85,122 117,122 110,128" fill="#F6CF65" stroke="#1B1B1B" stroke-width="2.3" stroke-linejoin="round"/>
+    <!-- Right isometric side face -->
+    <polygon points="110,128 117,122 117,154 110,160" fill="#B57B1B" stroke="#1B1B1B" stroke-width="2.3" stroke-linejoin="round"/>
+    <!-- Front face -->
+    <rect x="78" y="128" width="32" height="32" fill="#E5A93C" stroke="#1B1B1B" stroke-width="2.3" stroke-linejoin="round"/>
+    <rect x="78" y="128" width="32" height="32" fill="url(#wood-grain)"/>
+    
+    <line x1="80" y1="130" x2="108" y2="130" stroke="#FFFDF6" stroke-opacity="0.35" stroke-width="1.3"/>
+  
+          
+    <circle cx="94" cy="144" r="3.3" fill="#D4A44C" stroke="#1B1B1B" stroke-width="1.3"/>
+    <circle cx="93.1" cy="143.1" r="1.1" fill="#FFFDF6"/>
+  
         
-          <rect x="114" y="128" width="32" height="32" rx="4" fill="#C89F72" stroke="#1B1B1B" stroke-width="2.8"/>
-          <text x="130" y="144" dy="0.35em" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="15" fill="#1B1B1B" text-anchor="middle" >9</text>
+          
+    <!-- Top isometric face -->
+    <polygon points="112,128 119,122 151,122 144,128" fill="#E3C598" stroke="#1B1B1B" stroke-width="2.3" stroke-linejoin="round"/>
+    <!-- Right isometric side face -->
+    <polygon points="144,128 151,122 151,154 144,160" fill="#946B40" stroke="#1B1B1B" stroke-width="2.3" stroke-linejoin="round"/>
+    <!-- Front face -->
+    <rect x="112" y="128" width="32" height="32" fill="#C89F72" stroke="#1B1B1B" stroke-width="2.3" stroke-linejoin="round"/>
+    <rect x="112" y="128" width="32" height="32" fill="url(#wood-grain)"/>
+    
+    <line x1="114" y1="130" x2="142" y2="130" stroke="#FFFDF6" stroke-opacity="0.35" stroke-width="1.3"/>
+  
+          
+    <circle cx="128" cy="144" r="3.3" fill="#D4A44C" stroke="#1B1B1B" stroke-width="1.3"/>
+    <circle cx="127.1" cy="143.1" r="1.1" fill="#FFFDF6"/>
+  
         
-        <!-- Missing 10th Cube Ghost Socket [+1?] atop the arch! -->
-        <rect x="97" y="54" width="34" height="34" rx="5" fill="#FFFDF6" fill-opacity="0.7" stroke="#2563EB" stroke-width="2.6" stroke-dasharray="5,3"/>
-        <text x="114" y="71" dy="0.35em" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="13" fill="#2563EB" text-anchor="middle" >+1?</text>
+        <!-- Missing 10th Cube Ghost Socket atop arch (symmetrical "+" emblem!) -->
+        <rect x="95" y="50" width="34" height="34" rx="4" fill="#FFFDF6" fill-opacity="0.72" stroke="#2563EB" stroke-width="2.4" stroke-dasharray="5,3"/>
+        <line x1="112" y1="60" x2="112" y2="74" stroke="#2563EB" stroke-width="2.6" stroke-linecap="round"/>
+        <line x1="105" y1="67" x2="119" y2="67" stroke="#2563EB" stroke-width="2.6" stroke-linecap="round"/>
       
   </g>
   <g id="head_dial" transform="translate(264, 16)" clip-path="url(#clip-head)" stroke-linejoin="round" stroke-linecap="round">
     
-        <!-- Boxy Beechwood & Scarlet Arch-Hound Head -->
-        <rect x="36" y="88" width="94" height="68" rx="10" fill="#D14124" stroke="#1B1B1B" stroke-width="3.2"/>
-        <rect x="44" y="96" width="78" height="52" rx="6" fill="#E3C598" stroke="#1B1B1B" stroke-width="2.2"/>
-        <!-- Blocky hound ear -->
-        <rect x="38" y="64" width="28" height="44" rx="6" fill="#9A2B15" stroke="#1B1B1B" stroke-width="2.8"/>
-        <!-- Eyes & snout -->
-        <circle cx="96" cy="118" r="6" fill="#1B1B1B"/>
-        <circle cx="98" cy="116" r="2" fill="#FFFDF6"/>
-        <rect x="122" y="114" width="22" height="24" rx="6" fill="#1B1B1B"/>
-        <line x1="88" y1="138" x2="114" y2="138" stroke="#1B1B1B" stroke-width="2.8"/>
+        <!-- 3D Beveled Beechwood & Scarlet Arch-Hound Head -->
+        
+    <!-- 3D extruded bakelite depth slab -->
+    <rect x="41" y="93" width="92" height="66" rx="9" fill="#9A2B15" stroke="#1B1B1B" stroke-width="2.5"/>
+    <!-- Side bevel bridge corners -->
+    <polygon points="123.3,90 130.3,95 132,155.4 125,150.4" fill="#9A2B15"/>
+    <!-- Main front ivory bakelite face -->
+    <rect x="34" y="88" width="92" height="66" rx="9" fill="#D14124" stroke="#1B1B1B" stroke-width="2.5"/>
+    <!-- Subtle inner molded bevel rim -->
+    <rect x="38" y="92" width="84" height="58" rx="6" fill="none" stroke="#C6B99B" stroke-opacity="0.55" stroke-width="1.3"/>
+    <!-- Top-left polished bakelite specular highlight -->
+    <path d="M 43 91.2 L 117 91.2" fill="none" stroke="#FFFDF6" stroke-width="2" stroke-linecap="round" stroke-opacity="0.9"/>
+  
+        <rect x="42" y="96" width="76" height="50" rx="5" fill="url(#grad-beech)" stroke="#1B1B1B" stroke-width="2"/>
+        <rect x="42" y="96" width="76" height="50" rx="5" fill="url(#wood-grain)"/>
+        <!-- Floppy block-wood ear -->
+        
+    <!-- 3D extruded bakelite depth slab -->
+    <rect x="38" y="68" width="28" height="44" rx="6" fill="#6E1E0F" stroke="#1B1B1B" stroke-width="2.5"/>
+    <!-- Side bevel bridge corners -->
+    <polygon points="60.2,66 64.2,70 65,109.6 61,105.6" fill="#6E1E0F"/>
+    <!-- Main front ivory bakelite face -->
+    <rect x="34" y="64" width="28" height="44" rx="6" fill="#9A2B15" stroke="#1B1B1B" stroke-width="2.5"/>
+    <!-- Subtle inner molded bevel rim -->
+    <rect x="36.5" y="66.5" width="23" height="39" rx="3" fill="none" stroke="#C6B99B" stroke-opacity="0.55" stroke-width="1.3"/>
+    <!-- Top-left polished bakelite specular highlight -->
+    <path d="M 40 67.2 L 56 67.2" fill="none" stroke="#FFFDF6" stroke-width="2" stroke-linecap="round" stroke-opacity="0.9"/>
+  
+        <!-- Eye & glossy block nose -->
+        <circle cx="94" cy="118" r="6" fill="#1B1B1B"/>
+        <circle cx="96" cy="116" r="2.1" fill="#FFFDF6"/>
+        <rect x="120" y="112" width="22" height="22" rx="5" fill="#1B1B1B"/>
+        <rect x="124" y="115" width="7" height="4" rx="1.5" fill="#FFFDF6" fill-opacity="0.45"/>
+        <line x1="86" y1="138" x2="112" y2="138" stroke="#1B1B1B" stroke-width="2.5"/>
       
   </g>
   <g id="wing_flap" transform="translate(16, 264)" clip-path="url(#clip-wing)" stroke-linejoin="round" stroke-linecap="round">
     
-        <!-- Wagging wooden block tail -->
-        <polygon points="168,126 116,84 102,118 158,144" fill="#D14124" stroke="#1B1B1B" stroke-width="3"/>
-        <text x="134" y="114" dy="0.35em" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="16" fill="#FFFDF6" text-anchor="middle" >9</text>
+        <!-- Wagging scarlet wooden block tail -->
+        <polygon points="168,126 118,86 104,118 158,144" fill="#D14124" stroke="#1B1B1B" stroke-width="2.5"/>
+        <polygon points="168,126 118,86 104,118 158,144" fill="url(#wood-grain)"/>
+        
+    <circle cx="136" cy="118" r="3.5" fill="#D4A44C" stroke="#1B1B1B" stroke-width="1.3"/>
+    <circle cx="135.0" cy="117.0" r="1.2" fill="#FFFDF6"/>
+  
       
   </g>
   <g id="fore_limb" transform="translate(264, 264)" clip-path="url(#clip-limb)" stroke-linejoin="round" stroke-linecap="round">
     
         <!-- Front arch pillar paw -->
-        <rect x="34" y="16" width="32" height="44" rx="6" fill="#E3C598" stroke="#1B1B1B" stroke-width="3"/>
-        <rect x="34" y="48" width="38" height="14" rx="4" fill="#1B1B1B"/>
+        
+    <!-- 3D extruded bakelite depth slab -->
+    <rect x="37" y="20" width="30" height="42" rx="5" fill="#C89F72" stroke="#1B1B1B" stroke-width="2.5"/>
+    <!-- Side bevel bridge corners -->
+    <polygon points="60.5,18 65.5,22 66,60 61,56" fill="#C89F72"/>
+    <!-- Main front ivory bakelite face -->
+    <rect x="32" y="16" width="30" height="42" rx="5" fill="url(#grad-beech)" stroke="#1B1B1B" stroke-width="2.5"/>
+    <!-- Subtle inner molded bevel rim -->
+    <rect x="34.5" y="18.5" width="25" height="37" rx="3" fill="none" stroke="#C6B99B" stroke-opacity="0.55" stroke-width="1.3"/>
+    <!-- Top-left polished bakelite specular highlight -->
+    <path d="M 37 19.2 L 57 19.2" fill="none" stroke="#FFFDF6" stroke-width="2" stroke-linecap="round" stroke-opacity="0.9"/>
+  
+        <rect x="32" y="46" width="36" height="12" rx="3" fill="#1B1B1B"/>
       
   </g>
   <g id="brass_eyelet" transform="translate(452, 264)" clip-path="url(#clip-eyelet)" stroke-linejoin="round" stroke-linecap="round">
     
-    <circle cx="24" cy="24" r="14" fill="#E5A93C" stroke="#1B1B1B" stroke-width="2.6"/>
-    <circle cx="24" cy="24" r="10.2" fill="#F6CF75" stroke="#B87C1E" stroke-width="1.5"/>
-    <path d="M 16 18 A 10 10 0 0 1 30 16" fill="none" stroke="#FFFDF6" stroke-width="2" stroke-linecap="round"/>
-    <circle cx="24" cy="24" r="5.2" fill="#1B1B1B"/>
-    <circle cx="24" cy="24" r="2.2" fill="#FAF7F0"/>
+    <circle cx="24" cy="24" r="6.2" fill="url(#grad-brass)" stroke="#1B1B1B" stroke-width="1.8"/>
+    <circle cx="24" cy="24" r="4.4" fill="none" stroke="#EBC978" stroke-width="0.9" stroke-opacity="0.85"/>
+    <path d="M 20.6 21.4 A 4.4 4.4 0 0 1 26.8 20.8" fill="none" stroke="#FFFDF6" stroke-width="1.3" stroke-linecap="round"/>
+    <circle cx="24" cy="24" r="2.3" fill="#7A561E" stroke="#1B1B1B" stroke-width="1"/>
+    <circle cx="24.2" cy="24.2" r="1.1" fill="#3D290D"/>
   
   </g>
 </svg>
