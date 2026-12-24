@@ -12,7 +12,8 @@
     "test": "vitest run",
     "build:assets": "node scripts/build-fallback-cutouts.mjs && node scripts/fetch-bake-open-assets.mjs",
     "build:zip": "pnpm run build && node scripts/package-zip.mjs",
-    "test:e2e": "node tests/e2e/verify-tenfold.mjs"
+    "test:e2e": "node tests/e2e/verify-tenfold.mjs",
+    "record:video": "node scripts/record-play-video.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",
