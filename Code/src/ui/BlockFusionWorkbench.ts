@@ -6,13 +6,15 @@
  * keycaps, and the Save Transfer & Cozy hardware strip.
  */
 
-import type { TenfoldSaveData } from '../contracts/tenfold.types.ts';
+import type { GradeLevel, TenfoldSaveData } from '../contracts/tenfold.types.ts';
+import { getGradeProfile, normalizeGradeLevel } from '../engine/progression/GradeDifficulty.ts';
 
 export interface BlockFusionCallbacks {
   onFuseUnitMites: () => void;
   onExportSave: () => string;
   onImportSave: (jsonText: string) => { ok: boolean; message: string };
   onToggleCozy: () => void;
+  onGradeChange?: (gradeLevel: GradeLevel) => void;
   onFlipCard?: () => void;
 }
 
@@ -48,6 +50,8 @@ export class BlockFusionWorkbench {
   // Save Transfer & Cozy Hardware Strip
   private readonly cozyBtn: HTMLButtonElement;
   private readonly cozyLabelEl: HTMLSpanElement;
+  private readonly gradeSliderEl: HTMLInputElement;
+  private readonly gradeBadgeEl: HTMLSpanElement;
   private readonly transferStatusEl: HTMLSpanElement;
   private readonly fileInputEl: HTMLInputElement;
   private readonly pasteDrawerEl: HTMLDivElement;
@@ -263,7 +267,33 @@ export class BlockFusionWorkbench {
     this.cozyBtn.append(cTrack, this.cozyLabelEl);
     this.cozyBtn.addEventListener('click', () => this.callbacks.onToggleCozy());
 
-    btnRow.append(exportBtn, importFileBtn, pasteToggleBtn, this.cozyBtn);
+    const gradeWrap = document.createElement('label');
+    gradeWrap.className = 'tf-grade-slider-wrap tf-folio-grade-wrap';
+    gradeWrap.title = 'Slide math difficulty from Grade 1 to Grade 3';
+
+    this.gradeBadgeEl = document.createElement('span');
+    this.gradeBadgeEl.className = 'tf-grade-pill';
+    this.gradeBadgeEl.textContent = 'G1';
+
+    this.gradeSliderEl = document.createElement('input');
+    this.gradeSliderEl.type = 'range';
+    this.gradeSliderEl.id = 'folio-grade-slider';
+    this.gradeSliderEl.className = 'tf-grade-range';
+    this.gradeSliderEl.min = '1';
+    this.gradeSliderEl.max = '3';
+    this.gradeSliderEl.step = '0.5';
+    this.gradeSliderEl.value = '1';
+    this.gradeSliderEl.setAttribute('aria-label', 'Folio Grade Level Slider (Grade 1 to Grade 3)');
+    this.gradeSliderEl.addEventListener('input', () => {
+      const next = normalizeGradeLevel(Number(this.gradeSliderEl.value));
+      const profile = getGradeProfile(next);
+      this.gradeBadgeEl.textContent = profile.shortLabel;
+      this.transferStatusEl.textContent = `${profile.label.toUpperCase()} · ${profile.arrayUnlocked ? '[× ARRAY] ACTIVE' : 'STANDARD'}`;
+      this.callbacks.onGradeChange?.(next);
+    });
+    gradeWrap.append(this.gradeBadgeEl, this.gradeSliderEl);
+
+    btnRow.append(exportBtn, importFileBtn, pasteToggleBtn, gradeWrap, this.cozyBtn);
 
     // Hidden file input
     this.fileInputEl = document.createElement('input');
@@ -355,6 +385,11 @@ export class BlockFusionWorkbench {
     this.cozyBtn.classList.toggle('is-on', save.cozyMode);
     this.cozyBtn.setAttribute('aria-pressed', String(save.cozyMode));
     this.cozyLabelEl.textContent = save.cozyMode ? 'COZY ON' : 'COZY OFF';
+
+    const gradeProfile = getGradeProfile(save.gradeLevel);
+    this.gradeSliderEl.value = String(gradeProfile.gradeLevel);
+    this.gradeBadgeEl.textContent = gradeProfile.shortLabel;
+    this.gradeBadgeEl.classList.toggle('is-high', gradeProfile.gradeLevel >= 2.5);
   }
 
   public triggerFuseShortcut(): void {

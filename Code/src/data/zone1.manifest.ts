@@ -8,7 +8,8 @@ import type {
 } from '../contracts/tenfold.types.ts';
 
 /**
- * 6-Zone K-3 Mathematics Curriculum Spine (Zone 1 playable in M1, Zones 2-6 registered for M2).
+ * 6-Zone Pop-Up Storybook World Spine (Difficulty scales dynamically via the Grade 1..3 slider
+ * across every zone, rather than locking higher math behind later zones).
  */
 export const SIX_ZONE_MANIFEST: ZoneManifestEntry[] = [
   {
@@ -16,9 +17,9 @@ export const SIX_ZONE_MANIFEST: ZoneManifestEntry[] = [
     number: 1,
     name: 'Ten-Frame Table',
     plazaName: 'Unitville Plaza',
-    gradeBand: 'K-1',
-    mathFocus: 'Subitizing 1-10, Number Bonds to 10, Even/Odd & Gap Counting',
-    mechanicSummary: 'Single & 2-lane 1-10 boards; Make-10 latches crack balsa Ten-Frame shields.',
+    gradeBand: 'Grades 1-3 (Adaptive)',
+    mathFocus: 'Ten-Frame Boards, Ruler Bridges & Adaptive Grade 1-3 Equations',
+    mechanicSummary: 'Single & 2-lane 1-10 boards scaling seamlessly from Make-10 to Multiplication Arrays via the Grade Slider.',
     architectName: 'Architect Una',
     bossAceBlueprintId: 'decastag',
     playableInMilestone1: true,
@@ -28,8 +29,8 @@ export const SIX_ZONE_MANIFEST: ZoneManifestEntry[] = [
     number: 2,
     name: 'Decimal Boulevard',
     plazaName: 'Placeport Square',
-    gradeBand: 'Grade 1-2',
-    mathFocus: 'Base-10 Place Value (1s/10s/100s), Teen Numbers & Bridging-10',
+    gradeBand: 'Grades 1-3 (Adaptive)',
+    mathFocus: 'Base-10 Architectural Plazas & Rolling Ten-Rod Lanes',
     mechanicSummary: 'Overflowing 10 Ones welds into heavy [10] Rod boulders rolling down lanes.',
     architectName: 'Architect Decima',
     bossAceBlueprintId: 'rodtower10',
@@ -40,9 +41,9 @@ export const SIX_ZONE_MANIFEST: ZoneManifestEntry[] = [
     number: 3,
     name: 'Unbundle Canyon',
     plazaName: 'Regroup Gorge',
-    gradeBand: 'Grade 2',
-    mathFocus: 'Subtraction as Distance, Missing Subtrahends & Borrowing (23 - 8)',
-    mechanicSummary: 'Recessed lock-shields require unbundling a [10] Rod into ten [1] cubes.',
+    gradeBand: 'Grades 1-3 (Adaptive)',
+    mathFocus: 'Canyon Distance Bridges & Unbundling Lock-Shields',
+    mechanicSummary: 'Recessed lock-shields reward slicing and unbundling Ten-Rods into complementary parts.',
     architectName: 'Architect Minus',
     bossAceBlueprintId: 'cranefold',
     playableInMilestone1: false,
@@ -52,9 +53,9 @@ export const SIX_ZONE_MANIFEST: ZoneManifestEntry[] = [
     number: 4,
     name: 'Array Workshop',
     plazaName: 'Gridiron Yard',
-    gradeBand: 'Grade 2-3',
-    mathFocus: 'Skip-Counting (2s, 5s, 10s), Equal Groups & Multiplication Arrays',
-    mechanicSummary: '[x ARRAY] keycap stamps rectangular area presses across multi-lane grids.',
+    gradeBand: 'Grades 1-3 (Adaptive)',
+    mathFocus: 'Multi-Lane Matrix Workshops & Rectangular Area Presses',
+    mechanicSummary: 'Workshop grid tiles reward equal-group combos and rectangular area layouts.',
     architectName: 'Architect Tess',
     bossAceBlueprintId: 'clackstack',
     playableInMilestone1: false,
@@ -64,8 +65,8 @@ export const SIX_ZONE_MANIFEST: ZoneManifestEntry[] = [
     number: 5,
     name: 'Pendulum Plaza',
     plazaName: 'Chronos Exchange',
-    gradeBand: 'Grade 2-3',
-    mathFocus: 'Analog Clocks (5-min), Coins (1c/5c/10c/25c), Measurement & Balance',
+    gradeBand: 'Grades 1-3 (Adaptive)',
+    mathFocus: 'Clockwork Dials, Twin-Pan Balance Bridges & Measurement',
     mechanicSummary: 'Rotating 12-hour dial platforms & twin-pan coin/weight balance bridges.',
     architectName: 'Architect Horatio',
     bossAceBlueprintId: 'metrowl',
@@ -76,8 +77,8 @@ export const SIX_ZONE_MANIFEST: ZoneManifestEntry[] = [
     number: 6,
     name: 'Prism Conservatory',
     plazaName: 'Euclid Atrium',
-    gradeBand: 'Grade 3',
-    mathFocus: 'Unit Fractions (1/2, 1/3, 1/4, 1/8), Symmetry, Angles & Mystery [x]',
+    gradeBand: 'Grades 1-3 (Adaptive)',
+    mathFocus: 'Origami Prism Beams, Symmetry & Geometric Mirrors',
     mechanicSummary: 'Origami prism beams split whole blocks into halves/quarters that recombine.',
     architectName: 'Master Geometer Euclid',
     bossAceBlueprintId: 'trigonix',

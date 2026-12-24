@@ -146,6 +146,7 @@ async function main() {
       );
     }
     await page.waitForSelector('#btn-title-start', { state: 'visible', timeout: 8000 });
+    await page.screenshot({ path: path.join(qaDir, '00_title_grade_slider.png') });
     await page.click('#btn-title-start');
     await page.waitForSelector('#overworld-bar', { state: 'visible' });
     await page.waitForTimeout(350);
@@ -200,9 +201,18 @@ async function main() {
     const chosenBlockIndex = await page.evaluate(() => {
       const snap = window.TenfoldAPI.state.getSnapshot();
       const gap = snap.battle.gap;
+      const lethalVal = snap.battle.targetStability + snap.battle.targetArmor;
       const buttons = Array.from(document.querySelectorAll('#hud-bottom .tf-snap-block:not([hidden])'));
-      const nonBullseyeIdx = buttons.findIndex((b) => Number(b.dataset.value) !== gap);
-      return nonBullseyeIdx >= 0 ? nonBullseyeIdx : 0;
+      const safeIdx = buttons.findIndex((b) => {
+        const v = Number(b.dataset.value);
+        return v !== gap && v !== lethalVal && v < lethalVal;
+      });
+      if (safeIdx >= 0) return safeIdx;
+      const nonLethalIdx = buttons.findIndex((b) => {
+        const v = Number(b.dataset.value);
+        return v !== gap && v !== lethalVal;
+      });
+      return nonLethalIdx >= 0 ? nonLethalIdx : 0;
     });
 
     const visibleBlocks = page.locator('#hud-bottom .tf-snap-block:not([hidden])');
@@ -299,9 +309,24 @@ async function main() {
     const shot5 = path.join(qaDir, '05_looseleaf_drafts.png');
     await page.screenshot({ path: shot5 });
 
-    // Close Drafts to Overworld and measure 60-frame requestAnimationFrame budget
+    // Close Drafts to Overworld, verify Grade 1 -> Grade 3 slider sync, and measure 60-frame budget
     await page.keyboard.press('Escape');
     await page.waitForSelector('#overworld-bar', { state: 'visible' });
+
+    const gradeRpcRes = await page.evaluate(() =>
+      window.TenfoldAPI?.rpc({
+        jsonrpc: '2.0',
+        id: 2,
+        method: 'settings.setGradeLevel',
+        params: { gradeLevel: 3 },
+      })
+    );
+    assert(
+      gradeRpcRes && !gradeRpcRes.error && gradeRpcRes.result?.gradeLevel === 3 && gradeRpcRes.result?.arrayUnlocked === true,
+      `Expected Grade 3 RPC scaling with arrayUnlocked=true, got ${JSON.stringify(gradeRpcRes)}`
+    );
+    const hudSliderVal = await page.locator('#hud-grade-slider').inputValue();
+    assert(hudSliderVal === '3', `Expected #hud-grade-slider synced to 3, got ${hudSliderVal}`);
 
     const frameStats = await page.evaluate(async () => {
       const deltas = [];
@@ -335,18 +360,20 @@ async function main() {
       };
     });
 
-    // 6. Verify ?visualTheme=obsidian URL parameter harmonization
-    await page.goto(`${activeUrl}?visualTheme=obsidian`, { waitUntil: 'networkidle' });
+    // 6. Verify ?visualTheme=obsidian&gradeLevel=2.5 URL parameter harmonization
+    await page.goto(`${activeUrl}?visualTheme=obsidian&gradeLevel=2.5`, { waitUntil: 'networkidle' });
     await page.waitForSelector('#tenfold-app');
     const themeCheck = await page.evaluate(() => ({
       appDataTheme: document.getElementById('tenfold-app')?.getAttribute('data-theme'),
       htmlDataTheme: document.documentElement.getAttribute('data-theme'),
       apiVisualTheme: window.TenfoldAPI?.state.getSnapshot().visualTheme,
+      apiGradeLevel: window.TenfoldAPI?.state.getSnapshot().gradeLevel,
     }));
 
     assert(themeCheck.appDataTheme === 'obsidian', `Expected #tenfold-app data-theme="obsidian", got ${themeCheck.appDataTheme}`);
     assert(themeCheck.htmlDataTheme === 'obsidian', `Expected <html> data-theme="obsidian", got ${themeCheck.htmlDataTheme}`);
     assert(themeCheck.apiVisualTheme === 'obsidian', `Expected snapshot.visualTheme="obsidian", got ${themeCheck.apiVisualTheme}`);
+    assert(themeCheck.apiGradeLevel === 2.5, `Expected snapshot.gradeLevel=2.5 from URL, got ${themeCheck.apiGradeLevel}`);
 
     // Final error checks
     assert(consoleErrors.length === 0, `Encountered console.error(s): ${consoleErrors.join(' | ')}`);

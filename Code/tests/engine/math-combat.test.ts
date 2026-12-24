@@ -18,12 +18,19 @@ import {
   fuseTenRod,
   pushOperator,
   selectEnemyTarget,
+  setBattleGradeLevel,
   setCozyMode,
   submitLatchDigit,
   tickLatch,
   undoLastRailToken,
   useTapePatch,
 } from '../../src/engine/combat/BattleEngine.ts';
+import {
+  getBridgePuzzleForGrade,
+  getGradeProfile,
+  normalizeGradeLevel,
+  scaleEnemyStatsForGrade,
+} from '../../src/engine/progression/GradeDifficulty.ts';
 import {
   AdaptiveBlockDealer,
   canReachTargetWithAddSubSplit,
@@ -305,29 +312,31 @@ describe('AdaptiveBlockDealer', () => {
 });
 
 describe('BalanceLatch', () => {
-  it('defaults to Make-10 in Zone 1, respects compass bonus, and pauses in Cozy Mode', () => {
+  it('defaults to Make-10 at Grade 1, respects compass bonus, and pauses in Cozy Mode', () => {
     const latch = createBalanceLatch({
       incomingDamage: 4,
-      zoneNumber: 1,
+      gradeLevel: 1,
       cozyMode: true,
       compassBonusMs: 2500,
       rng: seededRng(7),
     });
+    const expectedDur = getGradeProfile(1).latchDurationMs + 2500;
     expect(latch.mode).toBe('make_10');
-    expect(latch.durationMs).toBe(BASE_LATCH_DURATION_MS + 2500);
+    expect(latch.durationMs).toBe(expectedDur);
     expect(latch.leftValue + latch.missingAnswer).toBe(10);
     expect(latch.cozyPaused).toBe(true);
 
     // Ticking while Cozy Mode is active does not decrement time
     const tickedCozy = tickBalanceLatch(latch, 5000);
-    expect(tickedCozy.timeRemainingMs).toBe(10000);
+    expect(tickedCozy.timeRemainingMs).toBe(expectedDur);
     expect(tickedCozy.resolved).toBe(false);
   });
 
   it('supports sub_to_10, make_20, and mul_array modes plus timeout and rebound resolution', () => {
     const subLatch = createBalanceLatch({
       incomingDamage: 3,
-      zoneNumber: 3,
+      gradeLevel: 2,
+      mode: 'sub_to_10',
       cozyMode: false,
       rng: seededRng(11),
     });
@@ -352,7 +361,7 @@ describe('BalanceLatch', () => {
     expect(parry.latch.success).toBe(true);
 
     // Timeout resolves as failure
-    const timedOut = tickBalanceLatch(subLatch, BASE_LATCH_DURATION_MS + 100);
+    const timedOut = tickBalanceLatch(subLatch, subLatch.durationMs + 100);
     expect(timedOut.resolved).toBe(true);
     expect(timedOut.success).toBe(false);
     expect(timedOut.timeRemainingMs).toBe(0);
@@ -587,13 +596,14 @@ describe('BattleEngine', () => {
 
     // Toggle Cozy Mode on mid-latch -> timer pauses
     state = setCozyMode(state, true);
+    const latchDur = state.latch!.durationMs;
     const paused = tickLatch(state, 99999, dealer);
     expect(paused.phase).toBe('balance_latch');
-    expect(paused.latch?.timeRemainingMs).toBe(BASE_LATCH_DURATION_MS);
+    expect(paused.latch?.timeRemainingMs).toBe(latchDur);
 
     // Toggle Cozy Mode off and let timer expire -> player takes damage
     state = setCozyMode(paused, false);
-    state = tickLatch(state, BASE_LATCH_DURATION_MS + 100, dealer, { rng: seededRng(203) });
+    state = tickLatch(state, latchDur + 100, dealer, { rng: seededRng(203) });
     expect(state.phase).toBe('player_input');
     expect(state.player.hp).toBeLessThan(11);
 
@@ -605,7 +615,7 @@ describe('BattleEngine', () => {
     };
     state = addBlockFromHandToRail(state, 'h2');
     state = fireEquation(state, dealer, { rng: seededRng(204) });
-    state = tickLatch(state, BASE_LATCH_DURATION_MS + 100, dealer, { rng: seededRng(205) });
+    state = tickLatch(state, (state.latch?.durationMs ?? BASE_LATCH_DURATION_MS) + 100, dealer, { rng: seededRng(205) });
     expect(state.phase).toBe('defeat');
     expect(state.player.hp).toBe(0);
   });
@@ -742,5 +752,78 @@ describe('ProgressionEngine', () => {
     expect(run.completed).toBe(true);
     expect(run.active).toBe(false);
     expect(run.draftSquadIds).toContain('pipcub');
+  });
+});
+
+describe('Grade 1 -> Grade 3 Difficulty Scaling (Zone-Independent)', () => {
+  it('snaps slider values to 0.5 detents and scales Zone 1 combat & [x ARRAY] cleanly', () => {
+    expect(normalizeGradeLevel(0.2)).toBe(1);
+    expect(normalizeGradeLevel(1.4)).toBe(1.5);
+    expect(normalizeGradeLevel(2.1)).toBe(2);
+    expect(normalizeGradeLevel(2.6)).toBe(2.5);
+    expect(normalizeGradeLevel(4.8)).toBe(3);
+
+    const g1 = getGradeProfile(1);
+    const g3 = getGradeProfile(3);
+    expect(g1.arrayUnlocked).toBe(false);
+    expect(g3.arrayUnlocked).toBe(true);
+    expect(g3.dealTenRods).toBe(true);
+
+    // Enemy stats stay strictly within countable 10-pip Visible Quantity caps (Stability <= 30, Armor <= 6)
+    const pipG1 = scaleEnemyStatsForGrade(FIGURA_BY_ID.pipcub, 1, false);
+    const pipG3 = scaleEnemyStatsForGrade(FIGURA_BY_ID.pipcub, 3, false);
+    const bossG3 = scaleEnemyStatsForGrade(FIGURA_BY_ID.decastag, 3, true);
+    expect(pipG3.stability).toBeGreaterThan(pipG1.stability);
+    expect(pipG3.stability).toBeLessThanOrEqual(26);
+    expect(bossG3.stability).toBeLessThanOrEqual(30);
+    expect(bossG3.armor).toBeLessThanOrEqual(6);
+
+    // Zone 1 battle at Grade 3 unlocks [x ARRAY] immediately and deals Ten-Rods / higher-value blocks
+    const save = createInitialSave(1000);
+    const dealer = new AdaptiveBlockDealer();
+    let battleG3 = createBattleState({
+      zoneId: 'zone-1',
+      encounterId: 'enc-g3',
+      encounterKind: 'wild',
+      playerSquadMember: save.squad[0],
+      enemyBlueprints: [FIGURA_BY_ID.clackstack],
+      gradeLevel: 3,
+      dealer,
+      rng: seededRng(777),
+    });
+    expect(battleG3.gradeLevel).toBe(3);
+    expect(battleG3.arrayUnlocked).toBe(true);
+    expect(battleG3.player.maxHp).toBeGreaterThan(save.squad[0].maxHp);
+    expect(battleG3.enemies[0].stability).toBeGreaterThan(FIGURA_BY_ID.clackstack.baseStability);
+
+    // Exact-Multiple-of-10 capture (e.g. 4 x 5 = 20 on exact_ten Clackstack at Grade 3)
+    battleG3 = { ...battleG3, hand: [blk(4, 'm1'), blk(5, 'm2')] };
+    battleG3 = addBlockFromHandToRail(battleG3, 'm1');
+    battleG3 = pushOperator(battleG3, 'x');
+    battleG3 = addBlockFromHandToRail(battleG3, 'm2');
+    expect(battleG3.lastEvaluation.result).toBe(20);
+    expect(battleG3.lastEvaluation.willExactTenCapture).toBe(true);
+
+    // Live Grade slider mid-battle rebalances smoothly
+    const downgraded = setBattleGradeLevel(battleG3, 1);
+    expect(downgraded.gradeLevel).toBe(1);
+    expect(downgraded.arrayUnlocked).toBe(false);
+
+    // Ruler Bridge puzzles scale from Make-10 (G1) to Multiplication Factor (G3)
+    expect(getBridgePuzzleForGrade('bridge_lock_1', 1).answer).toBe(4); // 6 + 4 = 10
+    expect(getBridgePuzzleForGrade('bridge_lock_1', 2).answer).toBe(8); // 12 + 8 = 20
+    expect(getBridgePuzzleForGrade('bridge_lock_1', 3).answer).toBe(6); // 4 x 6 = 24
+  });
+
+  it('produces Grade 3 multiplication Balance Latches regardless of zone', () => {
+    const latchG3 = createBalanceLatch({
+      incomingDamage: 4,
+      gradeLevel: 3,
+      rng: () => 0.05, // selects first mode in G3: mul_array
+    });
+    expect(latchG3.mode).toBe('mul_array');
+    expect(latchG3.leftValue * latchG3.missingAnswer).toBe(latchG3.targetTotal);
+    expect(latchG3.missingAnswer).toBeGreaterThanOrEqual(1);
+    expect(latchG3.missingAnswer).toBeLessThanOrEqual(9);
   });
 });

@@ -1,16 +1,18 @@
-import type { SnapBlock, TargetFact } from '../../contracts/tenfold.types.ts';
+import type { GradeLevel, SnapBlock, TargetFact } from '../../contracts/tenfold.types.ts';
+import { getGradeProfile } from '../progression/GradeDifficulty.ts';
 
 export interface DealHandOptions {
   gap: number;
   targetStability: number;
   captureMode: 'exact_zero' | 'exact_ten';
+  gradeLevel?: GradeLevel;
   handSize?: number;
   hasTenMagnet?: boolean;
   rng?: () => number;
 }
 
-function clampBlockValue(v: number): number {
-  return Math.max(1, Math.min(9, Math.round(v)));
+function clampBlockValue(v: number, allowTen = false): number {
+  return Math.max(1, Math.min(allowTen ? 10 : 9, Math.round(v)));
 }
 
 function pickRandomInt(min: number, max: number, rng: () => number): number {
@@ -26,19 +28,20 @@ function hasMakeTenPair(values: number[]): boolean {
   return false;
 }
 
-function canReachViaAddSub(values: number[], target: number): boolean {
+function canReachViaAddSub(values: number[], target: number, allowMul = false): boolean {
   if (target <= 0) return false;
   if (values.includes(target)) return true;
 
-  // Check pairs (a + b, |a - b|)
+  // Check pairs (a + b, |a - b|, and a * b when arrays unlocked)
   for (let i = 0; i < values.length; i += 1) {
     for (let j = i + 1; j < values.length; j += 1) {
       if (values[i] + values[j] === target) return true;
       if (Math.abs(values[i] - values[j]) === target) return true;
+      if (allowMul && values[i] * values[j] === target) return true;
     }
   }
 
-  // Check triples with +/- (covers bridging-10 and targets > 10)
+  // Check triples with +/- (and a * b +/- c when arrays unlocked)
   for (let i = 0; i < values.length; i += 1) {
     for (let j = i + 1; j < values.length; j += 1) {
       for (let k = j + 1; k < values.length; k += 1) {
@@ -53,6 +56,17 @@ function canReachViaAddSub(values: number[], target: number): boolean {
         ) {
           return true;
         }
+        if (
+          allowMul &&
+          (a * b + c === target ||
+            a * b - c === target ||
+            a * c + b === target ||
+            a * c - b === target ||
+            b * c + a === target ||
+            b * c - a === target)
+        ) {
+          return true;
+        }
       }
     }
   }
@@ -61,11 +75,15 @@ function canReachViaAddSub(values: number[], target: number): boolean {
 }
 
 /**
- * Checks whether `values` can form `target` via `+`, `-`, or 1 clean Split.
+ * Checks whether `values` can form `target` via `+`, `-`, `x` (when unlocked), or 1 clean Split.
  */
-export function canReachTargetWithAddSubSplit(values: number[], target: number): boolean {
+export function canReachTargetWithAddSubSplit(
+  values: number[],
+  target: number,
+  allowMul = false
+): boolean {
   if (target <= 0) return false;
-  if (canReachViaAddSub(values, target)) return true;
+  if (canReachViaAddSub(values, target, allowMul)) return true;
 
   // Check 1 clean Split of any single block v >= 2 into [left, v - left]
   for (let i = 0; i < values.length; i += 1) {
@@ -78,7 +96,7 @@ export function canReachTargetWithAddSubSplit(values: number[], target: number):
     const rest = values.filter((_, idx) => idx !== i);
     for (let left = 1; left < v; left += 1) {
       const right = v - left;
-      if (canReachViaAddSub([...rest, left, right], target)) {
+      if (canReachViaAddSub([...rest, left, right], target, allowMul)) {
         return true;
       }
     }
@@ -192,7 +210,9 @@ export class AdaptiveBlockDealer {
   }
 
   dealHand(options: DealHandOptions): SnapBlock[] {
-    const handSize = Math.max(3, options.handSize ?? 5);
+    const profile = getGradeProfile(options.gradeLevel ?? 1);
+    const allowMul = profile.arrayUnlocked;
+    const handSize = Math.max(3, options.handSize ?? (profile.gradeLevel >= 2 ? 5 : 5));
     const rng = options.rng ?? Math.random;
     const gap = Math.max(1, Math.trunc(options.gap));
     const targetStability = Math.max(1, Math.trunc(options.targetStability));
@@ -215,6 +235,27 @@ export class AdaptiveBlockDealer {
       }
     }
 
+    // 2b. Grade-scaled tactile hand seeding:
+    // - Grade 2+: seed a golden [10] Ten-Rod for place-value regrouping & unbundling when target >= 10
+    if (profile.dealTenRods && targetStability >= 10 && values.length < handSize - 2) {
+      values.push(10);
+    }
+    // - Grade 2.5 & 3: seed a clean factor pair when multiplication arrays are unlocked & target >= 12
+    if (allowMul && targetStability >= 12 && values.length + 2 <= handSize) {
+      const factorPairs: Array<[number, number]> = [];
+      for (let a = 2; a <= 7; a += 1) {
+        for (let b = 2; b <= 9; b += 1) {
+          if (a * b === targetStability || Math.abs(a * b - targetStability) <= 2) {
+            factorPairs.push([a, b]);
+          }
+        }
+      }
+      if (factorPairs.length > 0) {
+        const [fa, fb] = factorPairs[Math.floor(rng() * factorPairs.length)];
+        values.push(fa, fb);
+      }
+    }
+
     // 3. Guarantee Make-10 complementary pair when Ten-Magnet or Exact-Ten capture mode is active
     if (needMakeTen && !hasMakeTenPair(values)) {
       const existingPartner = values.find((v) => v >= 1 && v <= 9);
@@ -230,7 +271,7 @@ export class AdaptiveBlockDealer {
     }
 
     // 4. Guarantee solvable path to exact `gap`
-    if (!canReachTargetWithAddSubSplit(values, gap)) {
+    if (!canReachTargetWithAddSubSplit(values, gap, allowMul)) {
       const remainingSlots = handSize - values.length;
       if (remainingSlots >= 2) {
         const [a, b] = pickPairForTarget(gap, rng);
@@ -264,11 +305,12 @@ export class AdaptiveBlockDealer {
 
     // 5. Fill remaining slots with varied 1..9 blocks (preferring fact parts or stability helpers)
     const extraFactCandidates = activeFact ? extractFactBlockCandidates(activeFact) : [];
+    const minRoll = profile.gradeLevel >= 2.5 ? 2 : 1;
     while (values.length < handSize) {
       // If stability isn't reachable yet and fits cleanly, help make stability reachable too
       if (
-        targetStability <= 18 &&
-        !canReachTargetWithAddSubSplit(values, targetStability)
+        targetStability <= 24 &&
+        !canReachTargetWithAddSubSplit(values, targetStability, allowMul)
       ) {
         let stabilityHelper: number | null = null;
         for (const existing of values) {
@@ -276,6 +318,13 @@ export class AdaptiveBlockDealer {
           if (diff >= 1 && diff <= 9) {
             stabilityHelper = diff;
             break;
+          }
+          if (allowMul && existing >= 2 && targetStability % existing === 0) {
+            const factor = targetStability / existing;
+            if (factor >= 2 && factor <= 9) {
+              stabilityHelper = factor;
+              break;
+            }
           }
         }
         if (stabilityHelper !== null) {
@@ -291,18 +340,18 @@ export class AdaptiveBlockDealer {
         continue;
       }
 
-      values.push(pickRandomInt(1, 9, rng));
+      values.push(pickRandomInt(minRoll, 9, rng));
     }
 
     // Final safety guarantee: ensure gap OR targetStability is always solvable (and Make-10 if requested)
     if (needMakeTen && !hasMakeTenPair(values)) {
-      const anchor = clampBlockValue(values[0]);
+      const anchor = clampBlockValue(values.find((v) => v >= 1 && v <= 9) ?? values[0]);
       values[values.length - 1] = clampBlockValue(10 - anchor);
     }
 
     if (
-      !canReachTargetWithAddSubSplit(values, gap) &&
-      !canReachTargetWithAddSubSplit(values, targetStability)
+      !canReachTargetWithAddSubSplit(values, gap, allowMul) &&
+      !canReachTargetWithAddSubSplit(values, targetStability, allowMul)
     ) {
       values[values.length - 1] = clampBlockValue(gap);
     }
@@ -315,9 +364,13 @@ export class AdaptiveBlockDealer {
       values[j] = tmp;
     }
 
-    return values.map((value) => ({
-      id: `blk-${this.nextBlockId++}`,
-      value: clampBlockValue(value),
-    }));
+    return values.map((value) => {
+      const clamped = clampBlockValue(value, profile.dealTenRods);
+      return {
+        id: `blk-${this.nextBlockId++}`,
+        value: clamped,
+        ...(clamped === 10 ? { isTenRod: true } : {}),
+      };
+    });
   }
 }

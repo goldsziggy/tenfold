@@ -1,10 +1,12 @@
 import type {
   BlockSticker,
   FolioEntry,
+  GradeLevel,
   SquadFigura,
   TargetFact,
   TenfoldSaveData,
 } from '../contracts/tenfold.types.ts';
+import { normalizeGradeLevel } from '../engine/progression/GradeDifficulty.ts';
 
 export const TENFOLD_SAVE_DB_NAME = 'tenfold_save_v1';
 export const TENFOLD_SAVE_STORE_NAME = 'saves';
@@ -153,6 +155,10 @@ function mergeSaveWithDefaults(
         ? raw.activeZoneId
         : base.activeZoneId,
     cozyMode: typeof raw.cozyMode === 'boolean' ? raw.cozyMode : base.cozyMode,
+    gradeLevel:
+      typeof raw.gradeLevel === 'number' && Number.isFinite(raw.gradeLevel)
+        ? normalizeGradeLevel(raw.gradeLevel)
+        : (base.gradeLevel as GradeLevel),
     unlockedZones: sanitizeStringArray(raw.unlockedZones, base.unlockedZones),
     unlockedBridges: sanitizeStringArray(raw.unlockedBridges, base.unlockedBridges),
     squad: Array.isArray(raw.squad) ? sanitizeSquad(raw.squad, base.squad) : base.squad,

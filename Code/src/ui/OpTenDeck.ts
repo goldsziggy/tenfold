@@ -6,10 +6,12 @@
 
 import type {
   BattleState,
+  GradeLevel,
   RailOp,
   TenfoldSaveData,
 } from '../contracts/tenfold.types.ts';
 import { TOTAL_LOCKED_ROSTER } from '../data/zone1.manifest.ts';
+import { getGradeProfile, normalizeGradeLevel } from '../engine/progression/GradeDifficulty.ts';
 import { SplitFlapDisplay } from './SplitFlapDisplay.ts';
 
 export interface OpTenCallbacks {
@@ -23,6 +25,7 @@ export interface OpTenCallbacks {
   onFireClick: () => void;
   onTapePatchClick: () => void;
   onToggleCozy: () => void;
+  onGradeChange?: (gradeLevel: GradeLevel) => void;
   onToggleMute: () => void;
   onOpenFolio: () => void;
   onRetreat: () => void;
@@ -115,8 +118,10 @@ export class OpTenDeck {
   private readonly playerHpRows: HTMLDivElement[] = [];
   private readonly playerHpPips: HTMLSpanElement[] = [];
 
-  // Top Center Strip (Mode, Cozy, Mute, Folio, Retreat)
+  // Top Center Strip (Mode, Grade Slider, Cozy, Mute, Folio, Retreat)
   private readonly modePillEl: HTMLSpanElement;
+  private readonly gradeSliderEl: HTMLInputElement;
+  private readonly gradeBadgeEl: HTMLSpanElement;
   private readonly cozyToggleBtn: HTMLButtonElement;
   private readonly cozyStateEl: HTMLSpanElement;
   private readonly muteToggleBtn: HTMLButtonElement;
@@ -331,7 +336,32 @@ export class OpTenDeck {
     this.retreatBtn.hidden = true;
     this.retreatBtn.addEventListener('click', () => this.callbacks.onRetreat());
 
-    controlRow.append(this.cozyToggleBtn, this.muteToggleBtn, this.folioBtn, this.retreatBtn);
+    const gradeWrap = document.createElement('label');
+    gradeWrap.className = 'tf-grade-slider-wrap';
+    gradeWrap.title = 'Slide math difficulty from Grade 1 to Grade 3';
+
+    this.gradeBadgeEl = document.createElement('span');
+    this.gradeBadgeEl.className = 'tf-grade-pill';
+    this.gradeBadgeEl.textContent = 'G1';
+
+    this.gradeSliderEl = document.createElement('input');
+    this.gradeSliderEl.type = 'range';
+    this.gradeSliderEl.id = 'hud-grade-slider';
+    this.gradeSliderEl.className = 'tf-grade-range';
+    this.gradeSliderEl.min = '1';
+    this.gradeSliderEl.max = '3';
+    this.gradeSliderEl.step = '0.5';
+    this.gradeSliderEl.value = '1';
+    this.gradeSliderEl.setAttribute('aria-label', 'Grade Level Difficulty Slider (Grade 1 to Grade 3)');
+    this.gradeSliderEl.addEventListener('input', () => {
+      const nextGrade = normalizeGradeLevel(Number(this.gradeSliderEl.value));
+      this.updateGradeControl(nextGrade);
+      this.callbacks.onGradeChange?.(nextGrade);
+    });
+
+    gradeWrap.append(this.gradeBadgeEl, this.gradeSliderEl);
+
+    controlRow.append(gradeWrap, this.cozyToggleBtn, this.muteToggleBtn, this.folioBtn, this.retreatBtn);
     centerPod.append(this.modePillEl, controlRow);
 
     // --- Right Putty-White Hardware Pod (Target / Overworld Split-Flap Odometer) ---
@@ -751,8 +781,9 @@ export class OpTenDeck {
     this.updateHpPips(hp, maxHp);
     this.updatePatchButton(save.inventory.tapePatches, hp < maxHp);
     this.updateCozyControl(save.cozyMode);
+    this.updateGradeControl(save.gradeLevel);
 
-    this.modePillEl.textContent = `OVERWORLD · ${zoneLabel.toUpperCase()}`;
+    this.modePillEl.textContent = `OVERWORLD · ${getGradeProfile(save.gradeLevel).shortLabel} · ${zoneLabel.toUpperCase()}`;
     this.retreatBtn.hidden = true;
 
     this.targetFlap.setText(zoneLabel.slice(0, 16));
@@ -784,10 +815,12 @@ export class OpTenDeck {
       isPlayerInput && player.hp < player.maxHp
     );
     this.updateCozyControl(battle.cozyMode);
+    this.updateGradeControl(battle.gradeLevel);
 
     // Top Center
     const gap = enemy ? Math.max(0, Math.abs(enemy.col - player.col)) : 0;
-    this.modePillEl.textContent = `BATTLE · TURN ${pad2(battle.turn)} · GAP ${pad2(gap)}`;
+    const gradeProfile = getGradeProfile(battle.gradeLevel);
+    this.modePillEl.textContent = `BATTLE · ${gradeProfile.shortLabel} · TURN ${pad2(battle.turn)} · GAP ${pad2(gap)}`;
     this.retreatBtn.hidden = false;
     this.retreatBtn.disabled = battle.phase === 'animating';
 
@@ -797,7 +830,11 @@ export class OpTenDeck {
 
     if (enemy) {
       const targetText =
-        enemy.captureMode === 'exact_ten' ? 'TARGET: EXACT 10' : 'TARGET: EXACT 0 ';
+        enemy.captureMode === 'exact_ten'
+          ? gradeProfile.exactMultipleOfTen
+            ? 'TARGET: EXACT 10s'
+            : 'TARGET: EXACT 10'
+          : 'TARGET: EXACT 0 ';
       this.targetFlap.setText(targetText);
       const multiTag =
         battle.enemies.length > 1
@@ -978,8 +1015,10 @@ export class OpTenDeck {
       this.handHintEl.textContent = 'BALANCE LATCH — TYPE MISSING DIGIT 0-9';
     } else if (splitActive) {
       this.handHintEl.textContent = `PRESS DIGIT 1-${splitTargetValue - 1} TO SPLIT`;
+    } else if (battle.arrayUnlocked) {
+      this.handHintEl.textContent = '[0-9] BLOCK · [+/-] [X] OP · [S] SPLIT · [F] FUSE';
     } else {
-      this.handHintEl.textContent = '[1-9] BLOCK · [+/-] OP · [S] SPLIT · [F] FUSE';
+      this.handHintEl.textContent = '[0-9] BLOCK · [+/-] OP · [S] SPLIT · [F] FUSE';
     }
   }
 
@@ -1066,6 +1105,13 @@ export class OpTenDeck {
     this.cozyToggleBtn.classList.toggle('is-on', cozyMode);
     this.cozyToggleBtn.setAttribute('aria-pressed', String(cozyMode));
     this.cozyStateEl.textContent = cozyMode ? 'COZY ON' : 'COZY OFF';
+  }
+
+  private updateGradeControl(gradeLevel: GradeLevel): void {
+    const profile = getGradeProfile(gradeLevel);
+    this.gradeSliderEl.value = String(profile.gradeLevel);
+    this.gradeBadgeEl.textContent = profile.shortLabel;
+    this.gradeBadgeEl.classList.toggle('is-high', profile.gradeLevel >= 2.5);
   }
 
   private updateStampsFolio(save: TenfoldSaveData): void {

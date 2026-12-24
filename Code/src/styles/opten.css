@@ -1766,3 +1766,129 @@
   text-align: center;
   align-items: center;
 }
+
+/* ============================================================================
+   GRADE 1 -> GRADE 3 TACTILE OP-TEN HARDWARE SLIDER
+   Zero backdrop-filter, crisp machined charcoal rail & Signal-Orange fader cap
+   ============================================================================ */
+
+.tf-grade-slider-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 7px 2px 5px;
+  background: #ECEAE4;
+  border: 1.5px solid var(--tf-ink-carbon);
+  border-radius: 6px;
+  box-shadow: inset 0 1px 0 #FFFFFF;
+}
+
+.tf-grade-pill {
+  font-family: var(--tf-font-mono);
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  color: #FAF7F0;
+  background: var(--tf-mat-viridian);
+  border-radius: 3px;
+  padding: 2px 5px;
+  min-width: 24px;
+  text-align: center;
+}
+
+.tf-grade-pill.is-high {
+  background: var(--tf-signal-orange);
+}
+
+.tf-grade-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 68px;
+  height: 14px;
+  background: transparent;
+  cursor: pointer;
+  margin: 0;
+}
+
+.tf-grade-range::-webkit-slider-runnable-track {
+  height: 6px;
+  background: var(--tf-rail-groove);
+  border: 1px solid #15171B;
+  border-radius: 3px;
+}
+
+.tf-grade-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  margin-top: -5px;
+  border-radius: 3px;
+  background: var(--tf-signal-orange);
+  border: 1.5px solid var(--tf-ink-carbon);
+  box-shadow: 0 1px 0 rgba(27, 27, 27, 0.35);
+}
+
+.tf-grade-range::-moz-range-track {
+  height: 6px;
+  background: var(--tf-rail-groove);
+  border: 1px solid #15171B;
+  border-radius: 3px;
+}
+
+.tf-grade-range::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  background: var(--tf-signal-orange);
+  border: 1.5px solid var(--tf-ink-carbon);
+}
+
+.tf-title-grade-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 9px 11px;
+  background: #ECEAE4;
+  border: 2px solid var(--tf-ink-carbon);
+  border-radius: 8px;
+  box-shadow: inset 0 1px 0 #FFFFFF;
+}
+
+.tf-title-grade-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--tf-font-mono);
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+}
+
+.tf-title-grade-slider-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.tf-title-grade-slider-row .tf-grade-range {
+  flex: 1;
+  width: auto;
+}
+
+.tf-title-grade-stops {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--tf-font-mono);
+  font-size: 9px;
+  font-weight: 800;
+  color: #4A4D54;
+}
+
+.tf-title-grade-focus {
+  font-family: var(--tf-font-sans);
+  font-size: 11px;
+  font-weight: 600;
+  color: #1B4D3E;
+}

@@ -83,7 +83,8 @@ export function evaluateRail(
   targetArmor: number,
   captureMode: 'exact_zero' | 'exact_ten',
   abacusMultiplier = 1,
-  isWild = true
+  isWild = true,
+  exactMultipleOfTen = false
 ): EquationEvaluation {
   const emptyBase = (
     expression: string,
@@ -175,7 +176,9 @@ export function evaluateRail(
       : 0;
 
   const willExactTenCapture =
-    isWild && captureMode === 'exact_ten' && result === 10;
+    isWild &&
+    captureMode === 'exact_ten' &&
+    (exactMultipleOfTen ? result > 0 && result % 10 === 0 : result === 10);
   const willExactZeroCapture =
     isWild && !willExactTenCapture && targetStability > 0 && damagePreview === targetStability;
   const willTriggerMercyRemainder =

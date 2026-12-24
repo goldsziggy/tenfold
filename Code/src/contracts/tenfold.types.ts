@@ -20,6 +20,25 @@ export type MathSkillTag =
 
 export type VisualTheme = 'default' | 'obsidian' | 'toybox' | 'fieldcraft' | 'maker';
 
+export type GradeLevel = 1 | 1.5 | 2 | 2.5 | 3;
+
+export interface GradeDifficultyProfile {
+  gradeLevel: GradeLevel;
+  label: string;
+  shortLabel: string;
+  mathFocus: string;
+  arrayUnlocked: boolean;
+  dealTenRods: boolean;
+  stabilityScale: number;
+  armorBonus: number;
+  enemyDamageBonus: number;
+  playerHpBonus: number;
+  latchDurationMs: number;
+  latchModes: LatchMode[];
+  exactMultipleOfTen: boolean;
+  stampMultiplier: number;
+}
+
 export type GameMode = 'title' | 'overworld' | 'battle' | 'folio' | 'station' | 'drafts';
 
 export type HingePartId =
@@ -192,6 +211,7 @@ export interface BattleState {
   backspaceCountThisEncounter: number;
   equationsFired: number;
   cozyMode: boolean;
+  gradeLevel: GradeLevel;
   latch: BalanceLatchState | null;
   lastEvaluation: EquationEvaluation;
   combatLog: string[];
@@ -284,6 +304,7 @@ export interface DraftRunState {
   zoneId: string;
   targetSkill: MathSkillTag | 'mixed';
   cozyMode: boolean;
+  gradeLevel: GradeLevel;
   currentNodeIndex: number;
   nodes: DraftRunNode[];
   relics: string[];
@@ -316,6 +337,7 @@ export interface TenfoldSaveData {
   stamps: number;
   activeZoneId: string;
   cozyMode: boolean;
+  gradeLevel: GradeLevel;
   unlockedZones: string[];
   unlockedBridges: string[];
   squad: SquadFigura[];
@@ -389,6 +411,7 @@ export interface TenfoldSnapshot {
   zoneId: string;
   stamps: number;
   cozyMode: boolean;
+  gradeLevel: GradeLevel;
   folioCapturedCount: number;
   folioTotalRoster: number;
   unitMiteCount: number;
@@ -449,7 +472,16 @@ export interface TenfoldAPIContract {
       targetSkill?: MathSkillTag | 'mixed';
       cozyMode?: boolean;
       classId?: DraftClassId;
+      gradeLevel?: GradeLevel;
     }) => DraftRunState;
+  };
+  settings: {
+    getGradeLevel: () => GradeLevel;
+    setGradeLevel: (gradeLevel: number) => {
+      gradeLevel: GradeLevel;
+      label: string;
+      arrayUnlocked: boolean;
+    };
   };
   rpc: (request: JsonRpcRequest) => JsonRpcResponse;
 }

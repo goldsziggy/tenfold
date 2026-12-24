@@ -36,6 +36,7 @@ function createDefaultSave(): TenfoldSaveData {
     stamps: 10,
     activeZoneId: 'zone-1',
     cozyMode: false,
+    gradeLevel: 1,
     unlockedZones: ['zone-1'],
     unlockedBridges: [],
     squad: [
@@ -336,6 +337,7 @@ describe('TenfoldAPI', () => {
         zoneId: opts.zone ?? 'zone-1',
         targetSkill: (opts.targetSkill as DraftRunState['targetSkill']) ?? 'mixed',
         cozyMode: Boolean(opts.cozyMode),
+        gradeLevel: 1,
         currentNodeIndex: 0,
         nodes: [],
         relics: ['Bone Folder Creaser'],
@@ -350,6 +352,7 @@ describe('TenfoldAPI', () => {
       zoneId: 'zone-1',
       stamps: 25,
       cozyMode: false,
+      gradeLevel: 1,
       folioCapturedCount: 2,
       folioTotalRoster: 150,
       unitMiteCount: 3,
@@ -538,6 +541,7 @@ describe('TenfoldAPI', () => {
           zoneId: 'zone-1',
           stamps: 0,
           cozyMode: false,
+          gradeLevel: 1,
           folioCapturedCount: 0,
           folioTotalRoster: 150,
           unitMiteCount: 0,
@@ -563,6 +567,7 @@ describe('TenfoldAPI', () => {
           zoneId: 'zone-1',
           targetSkill: 'mixed',
           cozyMode: false,
+          gradeLevel: 1,
           currentNodeIndex: 0,
           nodes: [],
           relics: [],
@@ -622,5 +627,87 @@ describe('ThemeHarmonizer', () => {
     } finally {
       vi.unstubAllGlobals();
     }
+  });
+});
+
+describe('Grade 1 to Grade 3 Difficulty API & Persistence', () => {
+  it('supports settings.setGradeLevel direct & JSON-RPC 2.0 calls and persists gradeLevel', async () => {
+    const store = new IndexedDbStore('tenfold_grade_persist_test', TENFOLD_SAVE_STORE_NAME, TENFOLD_SAVE_KEY);
+    const save = createDefaultSave();
+    save.gradeLevel = 2.5;
+    await store.saveGame(save);
+
+    const reloaded = await store.loadSave(createDefaultSave);
+    expect(reloaded.gradeLevel).toBe(2.5);
+
+    const exported = store.exportSaveJson(reloaded);
+    const imported = store.importSaveJson(exported, createDefaultSave);
+    expect(imported.gradeLevel).toBe(2.5);
+
+    let activeGrade = reloaded.gradeLevel;
+    const api = createTenfoldAPI({
+      getSnapshot: () => ({
+        mode: 'overworld',
+        visualTheme: 'default',
+        zoneId: 'zone-1',
+        stamps: 10,
+        cozyMode: false,
+        gradeLevel: activeGrade,
+        folioCapturedCount: 1,
+        folioTotalRoster: 150,
+        unitMiteCount: 0,
+        squad: reloaded.squad,
+        queuedFactsCount: 0,
+        battle: null,
+        draft: null,
+      }),
+      getTacticalGap: () => ({
+        active: false,
+        playerCol: 1,
+        targetCol: 1,
+        gap: 0,
+        targetName: '',
+        targetStability: 0,
+        targetArmor: 0,
+        captureMode: 'exact_zero',
+      }),
+      getFolio: () => reloaded.folio,
+      startCustomDraft: (opts) => ({
+        active: true,
+        classId: opts.classId ?? 'origami_folder',
+        zoneId: opts.zone ?? 'zone-1',
+        targetSkill: opts.targetSkill ?? 'mixed',
+        cozyMode: Boolean(opts.cozyMode),
+        gradeLevel: opts.gradeLevel ?? activeGrade,
+        currentNodeIndex: 0,
+        nodes: [],
+        relics: [],
+        draftSquadIds: ['flapkit'],
+        completed: false,
+      }),
+      getGradeLevel: () => activeGrade,
+      setGradeLevel: (g) => {
+        activeGrade = g;
+      },
+    });
+
+    const direct = api.settings.setGradeLevel(3);
+    expect(direct.gradeLevel).toBe(3);
+    expect(direct.arrayUnlocked).toBe(true);
+    expect(api.settings.getGradeLevel()).toBe(3);
+
+    const rpcRes = api.rpc({
+      jsonrpc: '2.0',
+      id: 'g-1',
+      method: 'settings.setGradeLevel',
+      params: { gradeLevel: 1.5 },
+    });
+    expect(rpcRes.error).toBeUndefined();
+    expect(rpcRes.result).toEqual({
+      gradeLevel: 1.5,
+      label: 'Grade 1+',
+      arrayUnlocked: false,
+    });
+    expect(api.state.getSnapshot().gradeLevel).toBe(1.5);
   });
 });

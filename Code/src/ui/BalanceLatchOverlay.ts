@@ -175,13 +175,16 @@ export class BalanceLatchOverlay {
 
     // Countable pip sockets (up to 20)
     const isSub = latch.mode === 'sub_to_10';
-    const maxVisible = Math.max(
-      10,
-      Math.min(
-        MAX_LATCH_PIPS,
-        isSub ? Math.max(latch.leftValue, latch.targetTotal) : latch.targetTotal
-      )
-    );
+    const isMul = latch.mode === 'mul_array';
+    const maxVisible = isMul
+      ? Math.max(10, Math.min(MAX_LATCH_PIPS, latch.leftValue + latch.missingAnswer))
+      : Math.max(
+          10,
+          Math.min(
+            MAX_LATCH_PIPS,
+            isSub ? Math.max(latch.leftValue, latch.targetTotal) : latch.targetTotal
+          )
+        );
     const filledCount = isSub ? latch.targetTotal : latch.leftValue;
     const ghostStart = filledCount;
     const ghostEnd = Math.min(maxVisible, filledCount + latch.missingAnswer);

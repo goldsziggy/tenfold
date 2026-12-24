@@ -7,6 +7,7 @@ import type {
   FiguraBlueprint,
   FolioEntry,
   GachaponItem,
+  GradeLevel,
   MathSkillTag,
   OverworldState,
   SquadFigura,
@@ -20,6 +21,8 @@ import {
   SIX_ZONE_MANIFEST,
   ZONE1_WILD_SPAWNS,
 } from '../../data/zone1.manifest.ts';
+
+import { normalizeGradeLevel } from './GradeDifficulty.ts';
 
 let squadInstanceCounter = 1;
 
@@ -73,6 +76,7 @@ export function createInitialSave(now = Date.now()): TenfoldSaveData {
     stamps: 30,
     activeZoneId: 'zone-1',
     cozyMode: false,
+    gradeLevel: 1,
     unlockedZones: ['zone-1'],
     unlockedBridges: [],
     squad: [starterLead, starterSecond],
@@ -394,6 +398,7 @@ export interface CreateDraftRunOptions {
   zoneId?: string;
   targetSkill?: MathSkillTag | 'mixed';
   cozyMode?: boolean;
+  gradeLevel?: GradeLevel;
 }
 
 const DRAFT_BLUEPRINT_TEMPLATE: Array<{
@@ -451,6 +456,7 @@ export function createDraftRun(options: CreateDraftRunOptions): DraftRunState {
     zoneId,
     targetSkill,
     cozyMode: Boolean(options.cozyMode),
+    gradeLevel: normalizeGradeLevel(options.gradeLevel ?? 1),
     currentNodeIndex: 0,
     nodes,
     relics: [classDef.relic],

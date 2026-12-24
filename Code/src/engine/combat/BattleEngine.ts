@@ -3,6 +3,7 @@ import type {
   BattleState,
   EncounterKind,
   FiguraBlueprint,
+  GradeLevel,
   RailOp,
   RailToken,
   SnapBlock,
@@ -10,6 +11,12 @@ import type {
 } from '../../contracts/tenfold.types.ts';
 import { FIGURA_BY_ID } from '../../data/zone1.manifest.ts';
 import { AdaptiveBlockDealer } from '../dealer/AdaptiveDealer.ts';
+import {
+  getGradeProfile,
+  normalizeGradeLevel,
+  scaleEnemyStatsForGrade,
+  scalePlayerHpForGrade,
+} from '../progression/GradeDifficulty.ts';
 import {
   evaluateRail,
   fuseTenInHand,
@@ -31,6 +38,7 @@ export interface CreateBattleStateOptions {
   playerSquadMember: SquadFigura;
   enemyBlueprints: FiguraBlueprint[];
   cozyMode?: boolean;
+  gradeLevel?: GradeLevel;
   dealer: AdaptiveBlockDealer;
   hasTenMagnet?: boolean;
   arrayUnlocked?: boolean;
@@ -76,6 +84,7 @@ function appendLog(log: string[], ...entries: string[]): string[] {
 function recomputeEvaluation(state: BattleState): BattleState {
   const target = getActiveEnemy(state);
   const gap = target ? Math.max(1, Math.abs(target.col - state.player.col)) : 1;
+  const profile = getGradeProfile(state.gradeLevel);
   const evalResult = evaluateRail(
     state.rail,
     gap,
@@ -83,7 +92,8 @@ function recomputeEvaluation(state: BattleState): BattleState {
     target?.armor ?? 0,
     target?.captureMode ?? 'exact_zero',
     state.abacusMultiplier,
-    target?.isWild ?? true
+    target?.isWild ?? true,
+    profile.exactMultipleOfTen
   );
   return {
     ...state,
@@ -94,15 +104,17 @@ function recomputeEvaluation(state: BattleState): BattleState {
 function calculateStampReward(
   encounterKind: EncounterKind,
   enemyCount: number,
-  exactCaptureBonus: boolean
+  exactCaptureBonus: boolean,
+  gradeLevel: GradeLevel = 1
 ): number {
+  const profile = getGradeProfile(gradeLevel);
   const base =
     encounterKind === 'boss'
       ? 40
       : encounterKind === 'apprentice'
         ? 24
         : 16;
-  const total = base + Math.max(0, enemyCount - 1) * 6;
+  const total = Math.round((base + Math.max(0, enemyCount - 1) * 6) * profile.stampMultiplier);
   return exactCaptureBonus ? Math.round(total * 1.25) : total;
 }
 
@@ -130,8 +142,15 @@ export function createBattleState(options: CreateBattleStateOptions): BattleStat
     dealer,
   } = options;
 
+  const gradeLevel = normalizeGradeLevel(options.gradeLevel ?? 1);
+  const gradeProfile = getGradeProfile(gradeLevel);
   const lanes = options.lanes ?? (enemyBlueprints.length > 1 ? 2 : 1);
   const playerBp = FIGURA_BY_ID[playerSquadMember.blueprintId];
+  const scaledPlayerHp = scalePlayerHpForGrade(
+    playerSquadMember.hp,
+    playerSquadMember.maxHp,
+    gradeLevel
+  );
 
   const player: BattleCombatant = {
     id: playerSquadMember.instanceId,
@@ -141,10 +160,10 @@ export function createBattleState(options: CreateBattleStateOptions): BattleStat
     assetId: playerBp?.assetId ?? playerSquadMember.blueprintId,
     col: 1,
     lane: 0,
-    hp: playerSquadMember.hp,
-    maxHp: playerSquadMember.maxHp,
-    stability: playerSquadMember.hp,
-    maxStability: playerSquadMember.maxHp,
+    hp: scaledPlayerHp.hp,
+    maxHp: scaledPlayerHp.maxHp,
+    stability: scaledPlayerHp.hp,
+    maxStability: scaledPlayerHp.maxHp,
     armor: playerSquadMember.armor,
     captureMode: playerBp?.captureMode ?? 'exact_zero',
     isBoss: false,
@@ -160,6 +179,7 @@ export function createBattleState(options: CreateBattleStateOptions): BattleStat
     const isWild =
       encounterKind === 'wild' ||
       (encounterKind === 'draft_node' && bp.id !== 'decastag');
+    const scaled = scaleEnemyStatsForGrade(bp, gradeLevel, isBoss);
 
     return {
       id: `enemy-${bp.id}-${idx + 1}`,
@@ -169,11 +189,11 @@ export function createBattleState(options: CreateBattleStateOptions): BattleStat
       assetId: bp.assetId,
       col,
       lane,
-      hp: bp.baseHp,
-      maxHp: bp.baseHp,
-      stability: bp.baseStability,
-      maxStability: bp.baseStability,
-      armor: bp.baseArmor,
+      hp: scaled.hp,
+      maxHp: scaled.hp,
+      stability: scaled.stability,
+      maxStability: scaled.stability,
+      armor: scaled.armor,
       captureMode: bp.captureMode,
       isBoss,
       isWild,
@@ -187,9 +207,13 @@ export function createBattleState(options: CreateBattleStateOptions): BattleStat
     gap: initialGap,
     targetStability: leadEnemy?.stability ?? 5,
     captureMode: leadEnemy?.captureMode ?? 'exact_zero',
+    gradeLevel,
     hasTenMagnet: options.hasTenMagnet,
     rng: options.rng,
   });
+
+  const arrayUnlocked =
+    options.arrayUnlocked !== undefined ? Boolean(options.arrayUnlocked) : gradeProfile.arrayUnlocked;
 
   const initialState: BattleState = {
     zoneId,
@@ -206,11 +230,12 @@ export function createBattleState(options: CreateBattleStateOptions): BattleStat
     splitPendingBlockId: null,
     abacusMultiplier: 1,
     tenCharge: 0,
-    arrayUnlocked: Boolean(options.arrayUnlocked),
+    arrayUnlocked,
     splitCountThisEncounter: 0,
     backspaceCountThisEncounter: 0,
     equationsFired: 0,
     cozyMode: Boolean(options.cozyMode),
+    gradeLevel,
     latch: null,
     lastEvaluation: evaluateRail(
       [],
@@ -219,10 +244,11 @@ export function createBattleState(options: CreateBattleStateOptions): BattleStat
       leadEnemy?.armor ?? 0,
       leadEnemy?.captureMode ?? 'exact_zero',
       1,
-      leadEnemy?.isWild ?? true
+      leadEnemy?.isWild ?? true,
+      gradeProfile.exactMultipleOfTen
     ),
     combatLog: [
-      `Encounter engaged: ${enemies.map((e) => e.name).join(' & ')} on the 1-10 Ruler!`,
+      `[${gradeProfile.label}] Encounter engaged: ${enemies.map((e) => e.name).join(' & ')} on the 1-10 Ruler!`,
     ],
     rewardStamps: 0,
     capturedBlueprintId: null,
@@ -328,7 +354,7 @@ export function pushOperator(state: BattleState, op: RailOp): BattleState {
   if (op === 'x' && !state.arrayUnlocked) {
     return {
       ...state,
-      combatLog: appendLog(state.combatLog, 'Array [x] operator unlocks in Zone 4!'),
+      combatLog: appendLog(state.combatLog, 'Array [×] operator unlocks at Grade 2+ / Grade 3 on the Grade Slider!'),
     };
   }
   if (state.rail.length === 0) return state;
@@ -469,6 +495,54 @@ export function setCozyMode(state: BattleState, cozyMode: boolean): BattleState 
   };
 }
 
+export function setBattleGradeLevel(state: BattleState, rawGrade: number): BattleState {
+  const gradeLevel = normalizeGradeLevel(rawGrade);
+  const profile = getGradeProfile(gradeLevel);
+  const nextEnemies = state.enemies.map((enemy) => {
+    if (enemy.stability <= 0) return { ...enemy };
+    const bp = FIGURA_BY_ID[enemy.blueprintId];
+    if (!bp) return { ...enemy };
+    const scaled = scaleEnemyStatsForGrade(bp, gradeLevel, enemy.isBoss);
+    const ratio = enemy.maxStability > 0 ? enemy.stability / enemy.maxStability : 1;
+    const nextStab = Math.max(1, Math.min(scaled.stability, Math.round(scaled.stability * ratio)));
+    return {
+      ...enemy,
+      maxStability: scaled.stability,
+      stability: nextStab,
+      maxHp: scaled.hp,
+      hp: Math.max(1, Math.min(scaled.hp, Math.round(scaled.hp * ratio))),
+      armor: scaled.armor,
+    };
+  });
+
+  const playerBp = FIGURA_BY_ID[state.player.blueprintId];
+  const basePlayerMax = playerBp?.baseHp ?? 15;
+  const playerRatio = state.player.maxHp > 0 ? state.player.hp / state.player.maxHp : 1;
+  const scaledPlayer = scalePlayerHpForGrade(
+    Math.round(basePlayerMax * playerRatio),
+    basePlayerMax,
+    gradeLevel
+  );
+
+  return recomputeEvaluation({
+    ...state,
+    gradeLevel,
+    arrayUnlocked: profile.arrayUnlocked,
+    player: {
+      ...state.player,
+      hp: scaledPlayer.hp,
+      maxHp: scaledPlayer.maxHp,
+      stability: scaledPlayer.hp,
+      maxStability: scaledPlayer.maxHp,
+    },
+    enemies: nextEnemies,
+    combatLog: appendLog(
+      state.combatLog,
+      `Grade Slider set to ${profile.label} (${profile.arrayUnlocked ? '[× ARRAY] ACTIVE' : profile.mathFocus}).`
+    ),
+  });
+}
+
 export function useTapePatch(state: BattleState): BattleState {
   if (state.phase === 'defeat' || state.phase === 'victory' || state.phase === 'captured') {
     return state;
@@ -504,6 +578,7 @@ export function fireEquation(
 
   const target = state.enemies[targetIdx];
   const gap = Math.max(1, Math.abs(target.col - state.player.col));
+  const gradeProfile = getGradeProfile(state.gradeLevel);
   const evaluation = evaluateRail(
     state.rail,
     gap,
@@ -511,7 +586,8 @@ export function fireEquation(
     target.armor,
     target.captureMode,
     state.abacusMultiplier,
-    target.isWild
+    target.isWild,
+    gradeProfile.exactMultipleOfTen
   );
 
   if (!evaluation.valid || evaluation.result === null || evaluation.result <= 0) {
@@ -541,8 +617,12 @@ export function fireEquation(
   let capturedFoil = state.capturedFoil;
   let exactCaptureAchieved = false;
 
-  // Path A: Wild Exact-Ten Fold-Capture (captureMode === 'exact_ten' && result === 10)
-  if (nextTarget.isWild && nextTarget.captureMode === 'exact_ten' && evaluation.result === 10) {
+  // Path A: Wild Exact-Ten Fold-Capture (Exact 10 on G1-G1+, Exact 10/20/30 on G2-G3)
+  if (
+    nextTarget.isWild &&
+    nextTarget.captureMode === 'exact_ten' &&
+    evaluation.willExactTenCapture
+  ) {
     nextTarget.stability = 0;
     nextTarget.hp = 0;
     exactCaptureAchieved = true;
@@ -670,7 +750,8 @@ export function fireEquation(
     const rewardStamps = calculateStampReward(
       state.encounterKind,
       nextEnemies.length,
-      exactCaptureAchieved
+      exactCaptureAchieved,
+      state.gradeLevel
     );
     const nextPhase = capturedBlueprintId ? 'captured' : 'victory';
     return {
@@ -697,10 +778,13 @@ export function fireEquation(
   // Surviving enemy telegraphs counter-strike -> transition to Balance-Latch phase
   const attacker = nextEnemies[nextAliveIdx];
   const attackerBp = FIGURA_BY_ID[attacker.blueprintId];
-  const incomingDamage = Math.max(2, Math.round((attackerBp?.tensionForce ?? 5) / 2));
+  const scaledAttacker = attackerBp
+    ? scaleEnemyStatsForGrade(attackerBp, state.gradeLevel, attacker.isBoss)
+    : { incomingDamage: Math.max(2, 2 + gradeProfile.enemyDamageBonus) };
+  const incomingDamage = scaledAttacker.incomingDamage;
   const latch = createBalanceLatch({
     incomingDamage,
-    zoneNumber: opts?.zoneNumber ?? 1,
+    gradeLevel: state.gradeLevel,
     cozyMode: state.cozyMode,
     compassBonusMs: opts?.compassBonusMs ?? 0,
     targetFacts: dealer.getQueuedFacts(),
@@ -794,7 +878,8 @@ function resolveLatchOutcome(
       const rewardStamps = calculateStampReward(
         state.encounterKind,
         nextEnemies.length,
-        exactCaptureAchieved
+        exactCaptureAchieved,
+        state.gradeLevel
       );
       return {
         ...state,
@@ -817,6 +902,7 @@ function resolveLatchOutcome(
       gap: nextGap,
       targetStability: nextTarget.stability,
       captureMode: nextTarget.captureMode,
+      gradeLevel: state.gradeLevel,
       hasTenMagnet: opts?.hasTenMagnet,
       rng: opts?.rng,
     });
@@ -871,6 +957,7 @@ function resolveLatchOutcome(
     gap: nextGap,
     targetStability: nextTarget.stability,
     captureMode: nextTarget.captureMode,
+    gradeLevel: state.gradeLevel,
     hasTenMagnet: opts?.hasTenMagnet,
     rng: opts?.rng,
   });

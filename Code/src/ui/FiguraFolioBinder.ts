@@ -8,6 +8,7 @@
 import type {
   FiguraBlueprint,
   FiguraFamily,
+  GradeLevel,
   MathSkillTag,
   TenfoldSaveData,
 } from '../contracts/tenfold.types.ts';
@@ -25,6 +26,7 @@ export interface FiguraFolioCallbacks {
   onExportSave: () => string;
   onImportSave: (jsonText: string) => { ok: boolean; message: string };
   onToggleCozy: () => void;
+  onGradeChange?: (gradeLevel: GradeLevel) => void;
 }
 
 const FAMILIES: readonly FiguraFamily[] = [
@@ -411,6 +413,7 @@ export class FiguraFolioBinder {
       onExportSave: () => this.callbacks.onExportSave(),
       onImportSave: (jsonText) => this.callbacks.onImportSave(jsonText),
       onToggleCozy: () => this.callbacks.onToggleCozy(),
+      onGradeChange: (gradeLevel) => this.callbacks.onGradeChange?.(gradeLevel),
       onFlipCard: () => this.cycleCard(1),
     });
 

@@ -4,6 +4,7 @@ import type {
   DraftRunState,
   FiguraBlueprint,
   GameMode,
+  GradeLevel,
   OverworldState,
   OverworldStationId,
   RailOp,
@@ -37,6 +38,7 @@ import {
   getTacticalGap,
   pushOperator,
   selectEnemyTarget,
+  setBattleGradeLevel,
   setCozyMode,
   submitLatchDigit,
   tickLatch,
@@ -46,6 +48,13 @@ import {
   type LatchResolutionOptions,
 } from '../engine/combat/BattleEngine.ts';
 import { AdaptiveBlockDealer } from '../engine/dealer/AdaptiveDealer.ts';
+import {
+  getBridgePuzzleForGrade,
+  getGradeProfile,
+  normalizeGradeLevel,
+  parseGradeLevelFromSearch,
+  scaleEnemyStatsForGrade,
+} from '../engine/progression/GradeDifficulty.ts';
 import {
   buyGachaponItem,
   completeDraftNode,
@@ -157,6 +166,9 @@ export class GameCoordinator {
   private titleCozyBtn!: HTMLButtonElement;
   private titleCozyLabelEl!: HTMLSpanElement;
   private titleStatsEl!: HTMLSpanElement;
+  private titleGradeSliderEl!: HTMLInputElement;
+  private titleGradeBadgeEl!: HTMLSpanElement;
+  private titleGradeFocusEl!: HTMLSpanElement;
 
   // Pre-allocated movement key state for zero-GC 60fps loop
   private readonly moveKeys = { up: false, down: false, left: false, right: false };
@@ -208,6 +220,7 @@ export class GameCoordinator {
         onFireClick: () => this.handleFireEquation(),
         onTapePatchClick: () => this.handleTapePatch(),
         onToggleCozy: () => this.toggleCozyMode(),
+        onGradeChange: (grade) => this.setGradeLevel(grade),
         onToggleMute: () => this.toggleMute(),
         onOpenFolio: () => this.toggleFolio(),
         onRetreat: () => this.retreatFromBattle(),
@@ -227,6 +240,7 @@ export class GameCoordinator {
       onExportSave: () => this.store.exportSaveJson(this.save),
       onImportSave: (jsonText) => this.handleImportSave(jsonText),
       onToggleCozy: () => this.toggleCozyMode(),
+      onGradeChange: (grade) => this.setGradeLevel(grade),
     });
 
     // Unified Hardware Keyboard Controller
@@ -265,11 +279,18 @@ export class GameCoordinator {
       },
       getQueuedFacts: () => this.dealer.getQueuedFacts(),
       startCustomDraft: (opts) => this.startCustomDraftRun(opts),
+      getGradeLevel: () => this.save.gradeLevel,
+      setGradeLevel: (grade) => this.setGradeLevel(grade),
     });
   }
 
   public async start(): Promise<void> {
     this.save = await this.store.loadSave(() => createInitialSave());
+    const urlGrade = parseGradeLevelFromSearch();
+    if (urlGrade !== null && urlGrade !== this.save.gradeLevel) {
+      this.save = { ...this.save, gradeLevel: urlGrade };
+      this.persistSave();
+    }
     if (this.save.missedFacts.length > 0) {
       this.dealer.queueTargetFacts(this.save.missedFacts);
     }
@@ -567,11 +588,66 @@ export class GameCoordinator {
 
     footerRow.append(this.titleCozyBtn, hint);
 
+    const titleGradeBox = document.createElement('div');
+    titleGradeBox.className = 'tf-title-grade-box';
+
+    const titleGradeHead = document.createElement('div');
+    titleGradeHead.className = 'tf-title-grade-head';
+    const titleGradeLabel = document.createElement('span');
+    titleGradeLabel.textContent = 'MATH DIFFICULTY SLIDER (GRADE 1 → GRADE 3)';
+    this.titleGradeBadgeEl = document.createElement('span');
+    this.titleGradeBadgeEl.className = 'tf-grade-pill';
+    this.titleGradeBadgeEl.textContent = 'G1';
+    titleGradeHead.append(titleGradeLabel, this.titleGradeBadgeEl);
+
+    const sliderRow = document.createElement('div');
+    sliderRow.className = 'tf-title-grade-slider-row';
+    const g1Label = document.createElement('span');
+    g1Label.style.fontFamily = 'var(--tf-font-mono)';
+    g1Label.style.fontSize = '10px';
+    g1Label.style.fontWeight = '900';
+    g1Label.textContent = 'G1';
+
+    this.titleGradeSliderEl = document.createElement('input');
+    this.titleGradeSliderEl.type = 'range';
+    this.titleGradeSliderEl.id = 'title-grade-slider';
+    this.titleGradeSliderEl.className = 'tf-grade-range';
+    this.titleGradeSliderEl.min = '1';
+    this.titleGradeSliderEl.max = '3';
+    this.titleGradeSliderEl.step = '0.5';
+    this.titleGradeSliderEl.value = '1';
+    this.titleGradeSliderEl.setAttribute('aria-label', 'Grade Level Difficulty Slider (Grade 1 to Grade 3)');
+    this.titleGradeSliderEl.addEventListener('input', () => {
+      this.setGradeLevel(Number(this.titleGradeSliderEl.value));
+    });
+
+    const g3Label = document.createElement('span');
+    g3Label.style.fontFamily = 'var(--tf-font-mono)';
+    g3Label.style.fontSize = '10px';
+    g3Label.style.fontWeight = '900';
+    g3Label.textContent = 'G3';
+    sliderRow.append(g1Label, this.titleGradeSliderEl, g3Label);
+
+    const stopsRow = document.createElement('div');
+    stopsRow.className = 'tf-title-grade-stops';
+    for (const stopText of ['G1', 'G1+', 'G2', 'G2+', 'G3']) {
+      const stop = document.createElement('span');
+      stop.textContent = stopText;
+      stopsRow.appendChild(stop);
+    }
+
+    this.titleGradeFocusEl = document.createElement('span');
+    this.titleGradeFocusEl.className = 'tf-title-grade-focus';
+    this.titleGradeFocusEl.textContent = 'Grade 1: Subitizing 1-10, Number Bonds to 10 & Gap Counting';
+
+    titleGradeBox.append(titleGradeHead, sliderRow, stopsRow, this.titleGradeFocusEl);
+
     contentCol.append(
       kicker,
       title,
       tagline,
       this.titleStatsEl,
+      titleGradeBox,
       startBtn,
       secondaryRow,
       footerRow
@@ -584,7 +660,12 @@ export class GameCoordinator {
 
   private syncTitleOverlay(): void {
     const capturedCount = Object.values(this.save.folio).filter((e) => e.captured).length;
-    this.titleStatsEl.textContent = `ZONE 1: TEN-FRAME TABLE · FOLIO ${capturedCount}/${TOTAL_LOCKED_ROSTER} · ${this.save.stamps} STAMPS`;
+    const profile = getGradeProfile(this.save.gradeLevel);
+    this.titleStatsEl.textContent = `ZONE 1: TEN-FRAME TABLE · ${profile.label.toUpperCase()} · FOLIO ${capturedCount}/${TOTAL_LOCKED_ROSTER} · ${this.save.stamps} STAMPS`;
+    this.titleGradeSliderEl.value = String(profile.gradeLevel);
+    this.titleGradeBadgeEl.textContent = profile.shortLabel;
+    this.titleGradeBadgeEl.classList.toggle('is-high', profile.gradeLevel >= 2.5);
+    this.titleGradeFocusEl.textContent = `${profile.label}: ${profile.mathFocus}${profile.arrayUnlocked ? ' · [× ARRAY] UNLOCKED' : ''}`;
     this.titleCozyBtn.classList.toggle('is-on', this.save.cozyMode);
     this.titleCozyBtn.setAttribute('aria-pressed', String(this.save.cozyMode));
     this.titleCozyLabelEl.textContent = this.save.cozyMode
@@ -908,39 +989,23 @@ export class GameCoordinator {
 
       card.appendChild(grid);
     } else if (modal.kind === 'bridge_lock_1' || modal.kind === 'bridge_lock_2') {
-      const leftVal = modal.kind === 'bridge_lock_1' ? 6 : 7;
-      const answer = 10 - leftVal;
-      titleEl.textContent =
-        modal.kind === 'bridge_lock_1'
-          ? 'RULER BRIDGE 1-10 — MAKE-10 UNFOLD LOCK'
-          : 'NORTH RULER SPAN — MAKE-10 UNFOLD LOCK';
+      const puzzle = getBridgePuzzleForGrade(modal.kind, this.save.gradeLevel);
+      titleEl.textContent = puzzle.title;
 
       const prompt = document.createElement('div');
       prompt.className = 'tf-latch-prompt';
       prompt.textContent = modal.unlocked
-        ? `BRIDGE UNFOLDED: [ ${leftVal} + ${answer} = 10 ]`
-        : `COMPLETE THE 10-UNIT RULER: [ ${leftVal} + _ = 10 ]`;
+        ? `BRIDGE UNFOLDED: [ ${puzzle.solvedEquation} ]`
+        : `SOLVE TO UNFOLD RULER: [ ${puzzle.equationPrompt} ]`;
       card.appendChild(prompt);
 
-      // Countable 10-frame pips
-      const pipStage = document.createElement('div');
-      pipStage.className = 'tf-latch-pip-stage';
-      const pipRow = document.createElement('div');
-      pipRow.className = 'tf-latch-pip-row';
-      for (let i = 0; i < 10; i += 1) {
-        const pip = document.createElement('span');
-        pip.className = 'tf-latch-pip';
-        if (i < leftVal) {
-          pip.classList.add('is-filled-red');
-        } else if (modal.unlocked) {
-          pip.classList.add('is-latched');
-        } else {
-          pip.classList.add('is-ghost-orange');
-        }
-        pipRow.appendChild(pip);
-      }
-      pipStage.appendChild(pipRow);
-      card.appendChild(pipStage);
+      const hintEl = document.createElement('div');
+      hintEl.style.fontFamily = 'var(--tf-font-mono)';
+      hintEl.style.fontSize = '11px';
+      hintEl.style.fontWeight = '700';
+      hintEl.style.color = '#1B4D3E';
+      hintEl.textContent = puzzle.hint;
+      card.appendChild(hintEl);
 
       if (modal.feedback) {
         const fb = document.createElement('div');
@@ -974,21 +1039,24 @@ export class GameCoordinator {
         card.appendChild(doneBtn);
       }
     } else if (modal.kind === 'architect_studio') {
-      titleEl.textContent = 'GRAND ARCHITECT UNA — ZONE 1 STUDIO TRIAL';
+      const gradeProfile = getGradeProfile(this.save.gradeLevel);
+      const decaStats = scaleEnemyStatsForGrade(FIGURA_BY_ID.decastag, this.save.gradeLevel, true);
+      const triStats = scaleEnemyStatsForGrade(FIGURA_BY_ID.triling, this.save.gradeLevel, true);
+      titleEl.textContent = `GRAND ARCHITECT UNA — ${gradeProfile.label.toUpperCase()} STUDIO TRIAL`;
 
       const desc = document.createElement('p');
       desc.style.margin = '0';
       desc.style.fontSize = '13px';
       desc.style.lineHeight = '1.45';
       desc.textContent =
-        'Step into the Hundreds Clockhall to face Architect Una\'s flagship 10-Antler construct, Decastag, flanked by her apprentice Triling across a 2-lane pop-up board. Clear the Trial to unlock Zone 2!';
+        'Step into the Hundreds Clockhall to face Architect Una\'s flagship 10-Antler construct, Decastag, flanked by her apprentice Triling across a 2-lane pop-up board. Enemy stats and latches scale to your active Grade Slider!';
       card.appendChild(desc);
 
       const status = document.createElement('div');
       status.className = 'tf-latch-cozy-badge';
       status.textContent = this.overworld.architectDefeated
-        ? 'ZONE 1 STUDIO CLEARED — REMATCH READY!'
-        : 'TARGET: DECASTAG (STAB 16, ARM 4) + TRILING (STAB 7, ARM 1)';
+        ? `ZONE 1 STUDIO CLEARED (${gradeProfile.shortLabel}) — REMATCH READY!`
+        : `TARGET (${gradeProfile.shortLabel}): DECASTAG (STAB ${decaStats.stability}, ARM ${decaStats.armor}) + TRILING (STAB ${triStats.stability}, ARM ${triStats.armor})`;
       card.appendChild(status);
 
       const launchBtn = document.createElement('button');
@@ -1073,9 +1141,8 @@ export class GameCoordinator {
       return;
     }
 
-    const leftVal = this.stationModal.kind === 'bridge_lock_1' ? 6 : 7;
-    const expected = 10 - leftVal;
-    if (digit === expected) {
+    const puzzle = getBridgePuzzleForGrade(this.stationModal.kind, this.save.gradeLevel);
+    if (digit === puzzle.answer) {
       const res = unlockOverworldBridge(this.save, this.overworld, this.stationModal.kind);
       this.save = res.save;
       this.overworld = res.overworld;
@@ -1084,7 +1151,7 @@ export class GameCoordinator {
       this.stationModal = {
         kind: this.stationModal.kind,
         unlocked: true,
-        feedback: `EXACT 10! ${leftVal} + ${expected} = 10 — WOODEN RULER BRIDGE UNFOLDED!`,
+        feedback: `EXACT MATCH! ${puzzle.solvedEquation} — WOODEN RULER BRIDGE UNFOLDED!`,
       };
       this.renderStationModal();
     } else {
@@ -1092,7 +1159,7 @@ export class GameCoordinator {
       this.stationModal = {
         kind: this.stationModal.kind,
         unlocked: false,
-        feedback: `${leftVal} + ${digit} = ${leftVal + digit}. Count the dashed orange pips to reach 10!`,
+        feedback: `Not quite [${digit}]! Solve ${puzzle.equationPrompt} to unfold the ruler bridge.`,
       };
       this.renderStationModal();
     }
@@ -1112,6 +1179,7 @@ export class GameCoordinator {
         zoneId: this.save.activeZoneId,
         targetSkill: 'mixed',
         cozyMode: this.save.cozyMode,
+        gradeLevel: this.save.gradeLevel,
       });
     }
     this.draftsSelectedNodeIndex = this.draftRun.currentNodeIndex;
@@ -1124,6 +1192,13 @@ export class GameCoordinator {
     const zoneId = opts.zone ?? 'zone-1';
     const targetSkill = opts.targetSkill ?? 'mixed';
     const cozyMode = opts.cozyMode ?? this.save.cozyMode;
+    const gradeLevel =
+      opts.gradeLevel !== undefined ? normalizeGradeLevel(opts.gradeLevel) : this.save.gradeLevel;
+
+    if (opts.gradeLevel !== undefined && gradeLevel !== this.save.gradeLevel) {
+      this.save = { ...this.save, gradeLevel };
+      this.persistSave();
+    }
 
     if (opts.cozyMode !== undefined && opts.cozyMode !== this.save.cozyMode) {
       this.save = { ...this.save, cozyMode: opts.cozyMode };
@@ -1138,6 +1213,7 @@ export class GameCoordinator {
       zoneId,
       targetSkill,
       cozyMode,
+      gradeLevel,
     });
     this.draftRun = run;
     this.draftsSelectedNodeIndex = 0;
@@ -1179,8 +1255,33 @@ export class GameCoordinator {
     sub.style.fontSize = '11px';
     sub.style.fontWeight = '700';
     sub.style.color = '#1B4D3E';
-    sub.textContent = `ZONE: ${run.zoneId.toUpperCase()} · FOCUS: ${String(run.targetSkill).toUpperCase()} · COZY: ${run.cozyMode ? 'ON' : 'OFF'}`;
+    const gradeProfile = getGradeProfile(run.gradeLevel);
+    sub.textContent = `ZONE: ${run.zoneId.toUpperCase()} · ${gradeProfile.label.toUpperCase()} · FOCUS: ${String(run.targetSkill).toUpperCase()} · COZY: ${run.cozyMode ? 'ON' : 'OFF'}`;
     titleWrap.append(title, sub);
+
+    const headerActions = document.createElement('div');
+    headerActions.style.display = 'flex';
+    headerActions.style.alignItems = 'center';
+    headerActions.style.gap = '8px';
+
+    const draftGradeWrap = document.createElement('label');
+    draftGradeWrap.className = 'tf-grade-slider-wrap';
+    const draftGradeBadge = document.createElement('span');
+    draftGradeBadge.className = `tf-grade-pill${gradeProfile.gradeLevel >= 2.5 ? ' is-high' : ''}`;
+    draftGradeBadge.textContent = gradeProfile.shortLabel;
+    const draftGradeSlider = document.createElement('input');
+    draftGradeSlider.type = 'range';
+    draftGradeSlider.id = 'drafts-grade-slider';
+    draftGradeSlider.className = 'tf-grade-range';
+    draftGradeSlider.min = '1';
+    draftGradeSlider.max = '3';
+    draftGradeSlider.step = '0.5';
+    draftGradeSlider.value = String(gradeProfile.gradeLevel);
+    draftGradeSlider.setAttribute('aria-label', 'Draft Grade Level Slider (Grade 1 to Grade 3)');
+    draftGradeSlider.addEventListener('input', () => {
+      this.setGradeLevel(Number(draftGradeSlider.value));
+    });
+    draftGradeWrap.append(draftGradeBadge, draftGradeSlider);
 
     const closeBtn = document.createElement('button');
     closeBtn.type = 'button';
@@ -1188,7 +1289,8 @@ export class GameCoordinator {
     closeBtn.textContent = '[ESC] EXIT TO SPREAD';
     closeBtn.addEventListener('click', () => this.setMode('overworld'));
 
-    header.append(titleWrap, closeBtn);
+    headerActions.append(draftGradeWrap, closeBtn);
+    header.append(titleWrap, headerActions);
     card.appendChild(header);
 
     // 4 Toymaker Kit Classes
@@ -1237,6 +1339,7 @@ export class GameCoordinator {
           zoneId: run.zoneId,
           targetSkill: run.targetSkill,
           cozyMode: this.save.cozyMode,
+          gradeLevel: this.save.gradeLevel,
         });
         this.draftsSelectedNodeIndex = 0;
         this.draftsNotice = `EQUIPPED ${cls.name.toUpperCase()} KIT (${cls.relic})`;
@@ -1363,6 +1466,7 @@ export class GameCoordinator {
         zoneId: run.zoneId,
         targetSkill: run.targetSkill,
         cozyMode: this.save.cozyMode,
+        gradeLevel: this.save.gradeLevel,
       });
       this.draftsSelectedNodeIndex = 0;
       this.draftsNotice = 'FRESH 8-NODE BLUEPRINT DRAFTED!';
@@ -1506,6 +1610,8 @@ export class GameCoordinator {
     }
     const freshLead = this.getActiveLeadSquadMember();
 
+    const activeGrade = this.draftRun?.active ? this.draftRun.gradeLevel : this.save.gradeLevel;
+
     this.battle = createBattleState({
       zoneId: this.save.activeZoneId,
       encounterId: opts.encounterId,
@@ -1513,9 +1619,9 @@ export class GameCoordinator {
       playerSquadMember: freshLead,
       enemyBlueprints: opts.enemyBlueprints,
       cozyMode: this.draftRun?.active ? this.draftRun.cozyMode : this.save.cozyMode,
+      gradeLevel: activeGrade,
       dealer: this.dealer,
       hasTenMagnet: this.hasTenMagnet(),
-      arrayUnlocked: this.save.unlockedZones.includes('zone-4'),
       enemyPositions: opts.enemyPositions,
       lanes: opts.lanes,
     });
@@ -2145,6 +2251,33 @@ export class GameCoordinator {
     }
   }
 
+  private setGradeLevel(rawGrade: number): void {
+    const nextGrade: GradeLevel = normalizeGradeLevel(rawGrade);
+    if (nextGrade === this.save.gradeLevel && (!this.battle || this.battle.gradeLevel === nextGrade)) {
+      return;
+    }
+    this.save = { ...this.save, gradeLevel: nextGrade };
+    if (this.battle) {
+      this.battle = setBattleGradeLevel(this.battle, nextGrade);
+      this.opTenDeck.updateBattle(this.battle, this.save);
+    } else if (this.mode === 'overworld') {
+      this.opTenDeck.updateOverworld(this.save, `${this.overworld.plazaTitle} · Z1`);
+    }
+    if (this.draftRun) {
+      this.draftRun = { ...this.draftRun, gradeLevel: nextGrade };
+      if (this.mode === 'drafts') {
+        this.renderDraftsModal();
+      }
+    }
+    if (this.mode === 'station' && this.stationModal) {
+      this.renderStationModal();
+    }
+    this.folioBinder.update(this.save);
+    this.syncTitleOverlay();
+    this.soundPool.play('split_flap_tick', 0.65);
+    this.persistSave();
+  }
+
   private toggleCozyMode(): void {
     const nextCozy = !this.save.cozyMode;
     this.save = { ...this.save, cozyMode: nextCozy };
@@ -2189,6 +2322,7 @@ export class GameCoordinator {
       zoneId: this.save.activeZoneId,
       stamps: this.save.stamps,
       cozyMode: this.save.cozyMode,
+      gradeLevel: this.save.gradeLevel,
       folioCapturedCount: capturedCount,
       folioTotalRoster: TOTAL_LOCKED_ROSTER,
       unitMiteCount: this.save.unitMiteCount,

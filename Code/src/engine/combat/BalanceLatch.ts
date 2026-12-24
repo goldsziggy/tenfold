@@ -1,14 +1,20 @@
 import type {
   BalanceLatchState,
+  GradeLevel,
   LatchMode,
   TargetFact,
 } from '../../contracts/tenfold.types.ts';
+import {
+  getGradeProfile,
+  pickLatchModeForGrade,
+} from '../progression/GradeDifficulty.ts';
 
 export const BASE_LATCH_DURATION_MS = 7500;
 
 export interface CreateBalanceLatchOptions {
   incomingDamage: number;
-  zoneNumber?: number;
+  gradeLevel?: GradeLevel;
+  zoneNumber?: number; // deprecated fallback, difficulty scales by gradeLevel
   cozyMode?: boolean;
   compassBonusMs?: number;
   targetFacts?: TargetFact[];
@@ -90,7 +96,8 @@ function buildLatchFromFact(
 
 function buildLatchForMode(
   mode: LatchMode,
-  rng: () => number
+  rng: () => number,
+  gradeLevel: GradeLevel = 1
 ): { mode: LatchMode; leftValue: number; targetTotal: number; missingAnswer: number; promptLabel: string } {
   switch (mode) {
     case 'make_10': {
@@ -127,31 +134,26 @@ function buildLatchForMode(
       };
     }
     case 'mul_array': {
-      const leftValue = pickRandomInt(2, 5, rng);
-      const missingAnswer = pickRandomInt(2, 9, rng);
+      const isGrade3 = gradeLevel >= 3;
+      const leftValue = isGrade3 ? pickRandomInt(3, 8, rng) : pickRandomInt(2, 5, rng);
+      const missingAnswer = isGrade3 ? pickRandomInt(3, 9, rng) : pickRandomInt(2, 6, rng);
       const targetTotal = leftValue * missingAnswer;
       return {
         mode: 'mul_array',
         leftValue,
         targetTotal,
         missingAnswer,
-        promptLabel: `${leftValue} x _ = ${targetTotal}`,
+        promptLabel: `${leftValue} × _ = ${targetTotal}`,
       };
     }
   }
 }
 
-function defaultModeForZone(zoneNumber: number, rng: () => number): LatchMode {
-  if (zoneNumber <= 1) return 'make_10';
-  if (zoneNumber === 2) return rng() < 0.5 ? 'make_10' : 'make_20';
-  if (zoneNumber === 3) return 'sub_to_10';
-  return 'mul_array';
-}
-
 export function createBalanceLatch(options: CreateBalanceLatchOptions): BalanceLatchState {
   const rng = options.rng ?? Math.random;
-  const zoneNumber = options.zoneNumber ?? 1;
-  const durationMs = BASE_LATCH_DURATION_MS + Math.max(0, options.compassBonusMs ?? 0);
+  const gradeLevel: GradeLevel = options.gradeLevel ?? 1;
+  const profile = getGradeProfile(gradeLevel);
+  const durationMs = profile.latchDurationMs + Math.max(0, options.compassBonusMs ?? 0);
   const incomingDamage = Math.max(1, Math.round(options.incomingDamage));
 
   let problem: {
@@ -169,8 +171,8 @@ export function createBalanceLatch(options: CreateBalanceLatchOptions): BalanceL
   }
 
   if (!problem) {
-    const mode = options.mode ?? defaultModeForZone(zoneNumber, rng);
-    problem = buildLatchForMode(mode, rng);
+    const mode = options.mode ?? pickLatchModeForGrade(gradeLevel, rng);
+    problem = buildLatchForMode(mode, rng, gradeLevel);
   }
 
   return {

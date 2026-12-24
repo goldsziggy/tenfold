@@ -4,6 +4,7 @@ import type {
   FiguraBlueprint,
   FiguraFamily,
   FolioEntry,
+  GradeLevel,
   JsonRpcRequest,
   JsonRpcResponse,
   MathSkillTag,
@@ -12,6 +13,7 @@ import type {
   TenfoldSnapshot,
 } from '../contracts/tenfold.types.ts';
 import { FIGURA_BLUEPRINTS } from '../data/zone1.manifest.ts';
+import { getGradeProfile, normalizeGradeLevel } from '../engine/progression/GradeDifficulty.ts';
 
 export const TENFOLD_API_VERSION = '1.0.0';
 
@@ -56,6 +58,7 @@ export interface CustomDraftOptions {
   targetSkill?: MathSkillTag | 'mixed';
   cozyMode?: boolean;
   classId?: DraftClassId;
+  gradeLevel?: GradeLevel;
 }
 
 export interface BlueprintQueryFilter {
@@ -71,6 +74,8 @@ export interface TenfoldApiHooks {
   onQueueTargetFacts?: (facts: TargetFact[]) => void;
   getQueuedFacts?: () => TargetFact[];
   startCustomDraft: (opts: CustomDraftOptions) => DraftRunState;
+  getGradeLevel?: () => GradeLevel;
+  setGradeLevel?: (gradeLevel: GradeLevel) => void;
 }
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
@@ -125,6 +130,26 @@ function rpcSuccess(id: string | number | null, result: unknown): JsonRpcRespons
 
 export function createTenfoldAPI(hooks: TenfoldApiHooks): TenfoldAPIContract {
   const internalQueue: TargetFact[] = [];
+  let internalGradeLevel: GradeLevel = 1;
+
+  const getGradeLevel = (): GradeLevel =>
+    hooks.getGradeLevel ? hooks.getGradeLevel() : internalGradeLevel;
+
+  const setGradeLevel = (
+    rawGrade: number
+  ): { gradeLevel: GradeLevel; label: string; arrayUnlocked: boolean } => {
+    const normalized = normalizeGradeLevel(rawGrade);
+    internalGradeLevel = normalized;
+    if (hooks.setGradeLevel) {
+      hooks.setGradeLevel(normalized);
+    }
+    const profile = getGradeProfile(normalized);
+    return {
+      gradeLevel: profile.gradeLevel,
+      label: profile.label,
+      arrayUnlocked: profile.arrayUnlocked,
+    };
+  };
 
   const getQueuedFacts = (): TargetFact[] => {
     const source = hooks.getQueuedFacts ? hooks.getQueuedFacts() : internalQueue;
@@ -205,6 +230,10 @@ export function createTenfoldAPI(hooks: TenfoldApiHooks): TenfoldAPIContract {
     },
     run: {
       startCustomDraft: (opts) => hooks.startCustomDraft(opts ?? {}),
+    },
+    settings: {
+      getGradeLevel,
+      setGradeLevel,
     },
     rpc: (request: JsonRpcRequest): JsonRpcResponse => {
       if (!isPlainObject(request)) {
@@ -351,7 +380,31 @@ export function createTenfoldAPI(hooks: TenfoldApiHooks): TenfoldAPIContract {
               }
               opts.classId = params.classId as DraftClassId;
             }
+            if (params.gradeLevel !== undefined) {
+              if (typeof params.gradeLevel !== 'number' || !Number.isFinite(params.gradeLevel)) {
+                return rpcError(
+                  id,
+                  JSON_RPC_INVALID_PARAMS,
+                  'Invalid params: "gradeLevel" must be a finite number between 1 and 3.'
+                );
+              }
+              opts.gradeLevel = normalizeGradeLevel(params.gradeLevel);
+            }
             return rpcSuccess(id, api.run.startCustomDraft(opts));
+          }
+
+          case 'settings.getGradeLevel':
+            return rpcSuccess(id, getGradeProfile(api.settings.getGradeLevel()));
+
+          case 'settings.setGradeLevel': {
+            if (typeof params.gradeLevel !== 'number' || !Number.isFinite(params.gradeLevel)) {
+              return rpcError(
+                id,
+                JSON_RPC_INVALID_PARAMS,
+                'Invalid params: "gradeLevel" must be a finite number between 1 and 3.'
+              );
+            }
+            return rpcSuccess(id, api.settings.setGradeLevel(params.gradeLevel));
           }
 
           default:
